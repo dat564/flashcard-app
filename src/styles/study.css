@@ -105,3 +105,16 @@
 }
 .known-btn:hover { color: var(--ink); }
 .break-actions { display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; }
+
+/* Chế độ điền câu (cloze) */
+.face .cloze { font-size: 1.25rem; line-height: 1.55; text-align: center; padding: 0 .5rem; font-weight: 500; }
+.face .cloze-gap { display: inline-block; min-width: 4.5em; border-bottom: 2px solid var(--accent, #6366f1); margin: 0 .15em; letter-spacing: .1em; color: var(--accent, #6366f1); }
+
+/* Thẻ "Từ mới": từ tiếng Anh nổi bật, nghĩa nhỏ hơn; nút "Tiếp tục" chiếm cả hàng */
+.rating.single { grid-template-columns: 1fr; }
+.face .intro-word { font-size: clamp(34px, 7vw, 64px); }
+.face .meaning.intro-meaning { font-size: clamp(18px, 2.6vw, 26px); font-weight: 700; }
+@media (max-width: 760px) {
+  .face .intro-word { font-size: clamp(32px, 10vw, 50px); }
+  .face .meaning.intro-meaning { font-size: clamp(18px, 5.4vw, 24px); }
+}

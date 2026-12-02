@@ -78,8 +78,16 @@ describe("useDeck — thứ tự từ mới", () => {
       useDeck({ progress: { cards, stats: {}, settings, lists }, deckId, newLimit: 20, today: "2026-06-10" })
     ).result.current;
 
-  it("mặc định học từ phổ biến trước", () => {
+  it("mặc định ưu tiên từ TOEIC: từ ưu tiên 1 trước, từ đời thường (ưu tiên 3) sau cùng", () => {
     const d = run({});
+    const pr = d.newWords.map((w) => w.p ?? 2);
+    expect(pr.slice(0, 20).every((p) => p === 1)).toBe(true);
+    expect(pr).toEqual([...pr].sort((a, b) => a - b)); // không có từ ưu tiên 3 nằm trước ưu tiên 1/2
+    expect(d.dueQueue.slice(0, 20).map((w) => w.id)).toEqual(d.newWords.slice(0, 20).map((w) => w.id));
+  });
+
+  it("chế độ \"phổ biến trước\" học từ thông dụng trước", () => {
+    const d = run({ newOrder: "common" });
     const firstLevels = d.newWords.slice(0, 20).map(levelOf);
     expect(firstLevels.every((l) => l === 1)).toBe(true);
     expect(d.dueQueue.slice(0, 20).map((w) => w.id)).toEqual(d.newWords.slice(0, 20).map((w) => w.id));

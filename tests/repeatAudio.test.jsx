@@ -64,7 +64,7 @@ afterEach(() => vi.useRealTimers());
 
 function setup() {
   return renderHook(() => {
-    const [progress, setProgress] = useState({ cards: {}, stats: {}, settings: {} });
+    const [progress, setProgress] = useState({ cards: {}, stats: {}, settings: { introNew: false } });
     const speech = useSpeech();
     const wordById = new Map(WORDS.map((w) => [w.id, w]));
     const data = {

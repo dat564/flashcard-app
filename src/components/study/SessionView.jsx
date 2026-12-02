@@ -1,9 +1,11 @@
 import { ArrowLeftRight, Check, Undo2, X } from "lucide-react";
 import { isHard } from "../../lib/srs";
+import { makeBlank } from "../../lib/quiz";
 import FlashCard from "./FlashCard";
 import RatingBar from "./RatingBar";
 
-function badgeOf(card, practice) {
+function badgeOf(card, practice, intro) {
+  if (intro) return ["new", "Từ mới · đọc & nghe"];
   if (isHard(card)) return ["hard", "Từ khó"];
   if (practice) return ["practice", "Luyện tập"];
   return card ? ["review", "Ôn tập"] : ["new", "Từ mới"];
@@ -16,6 +18,8 @@ export default function SessionView({ study, data, speech }) {
     current,
     showAnswer,
     enVi,
+    cloze,
+    isIntro,
     practice,
     relearning,
     undo,
@@ -35,7 +39,7 @@ export default function SessionView({ study, data, speech }) {
         </span>
         <button className="chip btn" onClick={study.toggleDirection}>
           <ArrowLeftRight size={14} />
-          {enVi ? "Anh → Việt" : "Việt → Anh"}
+          {enVi ? "Anh → Việt" : cloze ? "Điền câu" : "Việt → Anh"}
         </button>
         <button
           className="icon-btn sm"
@@ -63,7 +67,8 @@ export default function SessionView({ study, data, speech }) {
             const w = wordById.get(session[i]);
             if (!w) return null;
             const top = i === index;
-            const [badge, label] = badgeOf(cards[w.id], practice);
+            const intro = top && isIntro;
+            const [badge, label] = badgeOf(cards[w.id], practice, intro);
             return (
               <div
                 key={`${session[i]}-${i}`}
@@ -74,7 +79,9 @@ export default function SessionView({ study, data, speech }) {
                 <FlashCard
                   word={w}
                   flipped={top && showAnswer}
-                  enVi={enVi}
+                  enVi={enVi || intro}
+                  intro={intro}
+                  blank={cloze && !intro ? makeBlank(w) : null}
                   badge={badge}
                   label={label}
                   speak={speech.speak}
@@ -100,12 +107,17 @@ export default function SessionView({ study, data, speech }) {
         card={cards[current.id]}
         practice={practice}
         relearning={relearning}
+        intro={isIntro}
         onRate={study.commit}
       />
       <p className="gesture-hint">
-        Vuốt thẻ sang <b className="g">phải = đã nhớ</b> · sang{" "}
+        {isIntro ? (
+          <>Đọc to từ này một lần, rồi bấm <b className="g">Tiếp tục</b> (hoặc vuốt thẻ)</>
+        ) : (
+          <>Vuốt thẻ sang <b className="g">phải = đã nhớ</b> · sang{" "}
         <b className="r">trái = chưa nhớ</b>
-        <span className="kb-hint"> · Space để lật</span>
+        <span className="kb-hint"> · Space để lật</span></>
+        )}
       </p>
     </>
   );

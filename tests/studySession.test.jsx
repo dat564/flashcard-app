@@ -16,7 +16,7 @@ const TODAY = "2026-06-10";
 // Dựng hook cùng state tiến độ thật, giống App.jsx
 function setup(initial = {}) {
   return renderHook(() => {
-    const [progress, setProgress] = useState({ cards: {}, stats: {}, ...initial });
+    const [progress, setProgress] = useState({ cards: {}, stats: {}, settings: { introNew: false }, ...initial });
     const wordById = new Map(WORDS.map((w) => [w.id, w]));
     const data = {
       cards: progress.cards,

@@ -1,0 +1,669 @@
+# word | pos | ipa | nghĩa | câu ví dụ | chủ đề
+# Chạy: python scripts/build_toeic_core.py  → src/data/words/words-toeic-core.json
+agenda|n.|/ə'dʒendə/|chương trình nghị sự, nội dung họp|Please review the agenda before tomorrow's meeting.|office
+deadline|n.|/'dedlain/|hạn chót|The deadline for the report has been extended to Friday.|office
+minutes|n.|/'minits/|biên bản cuộc họp|Ms. Park will take the minutes during the board meeting.|office
+supervisor|n.|/'su:pəvaizə/|người giám sát, quản lý trực tiếp|Please submit the form to your supervisor for approval.|office
+postpone|v.|/pəus'təun/|hoãn lại|The seminar has been postponed until next month.|office
+reschedule|v.|/ri:'ʃedju:l/|dời lịch, sắp xếp lại lịch|We need to reschedule the interview for Thursday.|office
+attendee|n.|/ətən'di:/|người tham dự|All attendees must register at the front desk.|events
+memo|n.|/'meməu/|bản ghi nhớ, thông báo nội bộ|A memo about the new policy was sent to all staff.|office
+correspondence|n.|/kɔri'spɔndəns/|thư từ, việc trao đổi thư tín|Please keep all correspondence with clients on file.|office
+proofread|v.|/'pru:fri:d/|đọc soát lỗi|Could you proofread the contract before it is sent out?|office
+submit|v.|/səb'mit/|nộp, đệ trình|Applicants must submit their résumés by March 5.|office
+circulate|v.|/'sə:kjuleit/|lưu hành, chuyển đi một vòng|The manager circulated the new schedule to all employees.|office
+delegate|v.|/'deligeit/|ủy quyền, giao việc|Good managers know how to delegate tasks to their team.|office
+relocate|v.|/ri:ləu'keit/|chuyển địa điểm|The company plans to relocate its headquarters to Seoul.|facilities
+headquarters|n.|/hed'kwɔ:təz/|trụ sở chính|The firm's headquarters are located in downtown Chicago.|office
+subsidiary|n.|/səb'sidjəri/|công ty con|The subsidiary will begin operations in Brazil next year.|finance
+stationery|n.|/'steiʃənri/|văn phòng phẩm|Order more stationery before the supplies run out.|office
+photocopier|n.|/'fəutəu kɔpiə/|máy photocopy|The photocopier on the second floor is out of order.|office
+coordinate|v.|/kəu'ɔ:dineit/|phối hợp, điều phối|She coordinates the work of three regional offices.|office
+finalize|v.|/'fainəlaiz/|hoàn tất, chốt|We hope to finalize the budget by the end of the week.|office
+oversee|v.|/əuvə'si:/|giám sát|Mr. Lee will oversee the construction of the new plant.|office
+commute|v.|/kə'mju:t/|đi làm hằng ngày (đi lại)|Many employees commute to work by train.|travel
+recruit|v.|/ri'kru:t/|tuyển dụng|The company plans to recruit fifty new engineers this year.|hr
+recruitment|n.|/ri'kru:tmənt/|việc tuyển dụng|The recruitment process usually takes about six weeks.|hr
+resign|v.|/ri'zain/|từ chức, xin nghỉ việc|The director resigned after ten years with the firm.|hr
+resignation|n.|/rezig'neiʃən/|đơn từ chức; sự từ chức|She submitted her resignation to the personnel manager.|hr
+vacancy|n.|/'veikənsi/|vị trí còn trống; phòng trống|There is a vacancy in the accounting department.|hr
+applicant|n.|/'æplikənt/|ứng viên|Each applicant must provide two letters of reference.|hr
+orientation|n.|/ɔ:rien'teiʃən/|buổi định hướng cho nhân viên mới|New employees will attend orientation on Monday morning.|hr
+trainee|n.|/trei'ni:/|thực tập sinh, người được đào tạo|The trainees will shadow senior staff for two weeks.|hr
+compensation|n.|/kɔmpen'seiʃən/|tiền bồi thường; lương thưởng|The package includes health insurance and overtime compensation.|hr
+personnel|n.|/pə:sə'nel/|nhân sự, toàn bộ nhân viên|Only authorized personnel may enter the laboratory.|hr
+workforce|n.|/'wə:kfɔ:s/|lực lượng lao động|The company has expanded its workforce by 15 percent.|hr
+overtime|n.|/'əuvətaim/|giờ làm thêm|Employees will be paid extra for overtime work.|hr
+internship|n.|/'intə:nʃip/|kỳ thực tập|She completed a summer internship at a law firm.|hr
+mentor|n.|/'mentɔ:/|người cố vấn, người hướng dẫn|Each new hire is assigned a mentor for the first month.|hr
+payroll|n.|/'peirəul/|bảng lương|Please send your timesheet to the payroll department.|hr
+shift|n.|/ʃift/|ca làm việc|Workers on the night shift receive an additional allowance.|hr
+commend|v.|/kə'mend/|khen ngợi|The manager commended her for her outstanding performance.|hr
+evaluate|v.|/i'væljueit/|đánh giá|Supervisors evaluate each employee's performance every year.|hr
+invoice|n.|/'invɔis/|hóa đơn|Please pay the invoice within thirty days of receipt.|finance
+refund|n.|/'ri:fʌnd/|tiền hoàn lại; hoàn tiền|Customers may request a full refund within two weeks.|finance
+reimburse|v.|/ri:im'bə:s/|hoàn trả (chi phí)|The company will reimburse you for travel expenses.|finance
+reimbursement|n.|/ri:im'bə:smənt/|khoản hoàn chi phí|Reimbursement requests must include original receipts.|finance
+revenue|n.|/'revənju:/|doanh thu|Annual revenue rose by 12 percent last year.|finance
+expenditure|n.|/ik'spenditʃə/|khoản chi tiêu|Government expenditure on education has increased.|finance
+fiscal|adj.|/'fiskəl/|thuộc tài chính, thuộc năm tài chính|The fiscal year begins on April 1.|finance
+quarterly|adj.|/'kwɔ:təli/|hằng quý|The quarterly report will be released next week.|finance
+audit|n.|/'ɔ:dit/|cuộc kiểm toán|An outside firm will conduct the annual audit.|finance
+accountant|n.|/ə'kauntənt/|kế toán viên|The accountant prepared the tax documents for the company.|finance
+overdue|adj.|/əuvə'dju:/|quá hạn|Your payment is overdue; please settle the balance.|finance
+installment|n.|/in'stɔ:lmənt/|đợt trả góp|You can pay the fee in three monthly installments.|finance
+subsidy|n.|/'sʌbsidi/|trợ cấp|The farmers received a government subsidy.|finance
+surplus|n.|/'sə:pləs/|thặng dư|The city reported a budget surplus this year.|finance
+deficit|n.|/'defisit/|thâm hụt|The company is working to reduce its deficit.|finance
+dividend|n.|/'dividend/|cổ tức|Shareholders will receive a dividend of two dollars per share.|finance
+shareholder|n.|/'ʃeəhəuldə/|cổ đông|The shareholders approved the merger at the annual meeting.|finance
+merger|n.|/'mə:dʒə/|vụ sáp nhập|The merger of the two banks was completed in June.|finance
+acquisition|n.|/ækwi'ziʃən/|vụ mua lại; sự thu được|The acquisition of the software firm doubled our client base.|finance
+asset|n.|/'æset/|tài sản; điểm mạnh|Her language skills are a great asset to the company.|finance
+liability|n.|/laiə'biliti/|nợ phải trả; trách nhiệm pháp lý|The company accepts no liability for lost items.|legal
+transaction|n.|/træn'zækʃən/|giao dịch|Every transaction is recorded in the system.|finance
+brochure|n.|/'brəuʃə/|tờ rơi, sách giới thiệu|The brochure describes our full range of services.|marketing
+retail|n.|/'ri:teil/|bán lẻ|She works in retail management for a clothing chain.|marketing
+wholesale|n.|/'həulseil/|bán buôn, bán sỉ|The store buys products at wholesale prices.|marketing
+merchandise|n.|/'mə:tʃəndaiz/|hàng hóa|All merchandise is 20 percent off this weekend.|marketing
+coupon|n.|/'ku:pɔn/|phiếu giảm giá|Present this coupon at the register for a discount.|marketing
+endorse|v.|/in'dɔ:s/|tán thành; quảng bá (sản phẩm)|A famous athlete endorsed the new running shoes.|marketing
+testimonial|n.|/testi'məuniəl/|lời chứng thực của khách hàng|The website features testimonials from satisfied customers.|marketing
+demographic|n.|/demə'græfik/|nhóm dân số (khách hàng mục tiêu)|The ad campaign targets a younger demographic.|marketing
+slogan|n.|/'sləugən/|khẩu hiệu quảng cáo|The company introduced a new slogan this spring.|marketing
+trademark|n.|/'treidmɑ:k/|nhãn hiệu đã đăng ký|The logo is a registered trademark of the firm.|marketing
+promotional|adj.|/prə'məuʃənl/|thuộc khuyến mãi|Promotional materials will be distributed at the trade show.|marketing
+outlet|n.|/'autlet/|cửa hàng bán lẻ; ổ cắm|The company opened three new outlets in the region.|marketing
+showroom|n.|/'ʃəurum/|phòng trưng bày|Visit our showroom to see the latest models.|marketing
+bulk|n.|/bʌlk/|số lượng lớn|Customers who buy in bulk receive a discount.|marketing
+competitor|n.|/kəm'petitə/|đối thủ cạnh tranh|Our prices are lower than those of our competitors.|marketing
+shipment|n.|/'ʃipmənt/|lô hàng; việc vận chuyển|The shipment will arrive at the warehouse on Tuesday.|operations
+warehouse|n.|/'weəhaus/|nhà kho|The goods are stored in a warehouse near the port.|operations
+inventory|n.|/'invəntri/|hàng tồn kho; kiểm kê|We take inventory at the end of every month.|operations
+supplier|n.|/sə'plaiə/|nhà cung cấp|We have signed a contract with a new supplier.|operations
+vendor|n.|/'vendə/|người bán, nhà cung cấp|All vendors must submit their prices by Friday.|operations
+defect|n.|/'di:fekt/|lỗi, khuyết điểm|The factory found a defect in the latest batch.|operations
+defective|adj.|/di'fektiv/|bị lỗi, hỏng|Defective products can be exchanged within thirty days.|operations
+durable|adj.|/'djuərəbl/|bền|The company makes durable furniture for offices.|operations
+prototype|n.|/'prəutətaip/|mẫu thử, nguyên mẫu|Engineers presented a prototype of the new device.|operations
+inspect|v.|/in'spekt/|kiểm tra, thanh tra|An officer will inspect the building next week.|operations
+inspection|n.|/in'spekʃən/|cuộc kiểm tra|The safety inspection is scheduled for Monday.|operations
+freight|n.|/freit/|hàng vận chuyển; cước vận chuyển|Freight charges are included in the price.|operations
+logistics|n.|/lə'dʒistiks/|hậu cần, khâu vận chuyển|She manages logistics for an international shipping company.|operations
+specification|n.|/spesifi'keiʃən/|thông số kỹ thuật|The product meets all of the required specifications.|operations
+maintenance|n.|/'meintənəns/|việc bảo trì|Routine maintenance will be performed on Saturday.|operations
+malfunction|n.|/mæl'fʌŋkʃən/|sự trục trặc|A malfunction in the system caused the delay.|operations
+backorder|n.|/'bækɔ:də/|đơn hàng đặt chờ hàng về|The item is on backorder until the end of the month.|operations
+hazard|n.|/'hæzəd/|mối nguy hiểm|Wet floors are a safety hazard in the kitchen.|operations
+assemble|v.|/ə'sembl/|lắp ráp; tập hợp|Workers assemble the parts on the production line.|operations
+itinerary|n.|/ai'tinərəri/|lịch trình chuyến đi|Your itinerary includes a stop in Singapore.|travel
+destination|n.|/desti'neiʃən/|điểm đến|Bali is a popular tourist destination.|travel
+fare|n.|/feə/|giá vé|Bus fares will increase by ten percent in July.|travel
+boarding|n.|/'bɔ:diŋ/|việc lên tàu/máy bay|Boarding will begin at gate 12 in twenty minutes.|travel
+layover|n.|/'leiəuvə/|thời gian nối chuyến|We have a two-hour layover in Dubai.|travel
+carry-on|n.|/'kæri ɔn/|hành lý xách tay|Each passenger may bring one carry-on bag.|travel
+round-trip|adj.|/'raund trip/|khứ hồi|A round-trip ticket to Tokyo costs about $800.|travel
+complimentary|adj.|/kɔmpli'mentəri/|miễn phí, được tặng kèm|Guests receive complimentary breakfast every morning.|travel
+check in|phr. v.|/'tʃek in/|làm thủ tục nhận phòng/chuyến bay|Passengers should check in two hours before departure.|travel
+check out|phr. v.|/'tʃek aut/|trả phòng|Guests must check out of the hotel by noon.|travel
+rental|n.|/'rentl/|việc thuê; đồ cho thuê|The rental car must be returned by 5 P.M.|travel
+voucher|n.|/'vautʃə/|phiếu quà tặng, phiếu thanh toán|Use this voucher to get a free night at the hotel.|travel
+warranty|n.|/'wɔrənti/|bảo hành|The laptop comes with a two-year warranty.|service
+inconvenience|n.|/inkən'vi:njəns/|sự bất tiện|We apologize for any inconvenience this may cause.|service
+courtesy|n.|/'kə:təsi/|sự lịch sự; sự ưu đãi|The shuttle is provided as a courtesy to our guests.|service
+feedback|n.|/'fi:dbæk/|phản hồi, góp ý|We welcome your feedback on our new service.|service
+cancellation|n.|/kænsə'leiʃən/|việc hủy|A cancellation fee applies to late requests.|service
+subscription|n.|/səb'skripʃən/|đăng ký dài hạn (báo, dịch vụ)|Your subscription will expire at the end of May.|service
+reliable|adj.|/ri'laiəbl/|đáng tin cậy|We are looking for a reliable delivery service.|service
+attentive|adj.|/ə'tentiv/|chu đáo, chăm chú|The staff were friendly and attentive.|service
+comply|v.|/kəm'plai/|tuân thủ|All employees must comply with the safety rules.|legal
+compliance|n.|/kəm'plaiəns/|sự tuân thủ|The factory is in compliance with environmental laws.|legal
+violate|v.|/'vaiəleit/|vi phạm|Parking here violates the city regulations.|legal
+prohibit|v.|/prə'hibit/|cấm|Smoking is prohibited inside the building.|legal
+obligation|n.|/ɔbli'geiʃən/|nghĩa vụ|Tenants have an obligation to pay rent on time.|legal
+enforce|v.|/in'fɔ:s/|thi hành, ép thực thi|The city will enforce the new parking rules.|legal
+terms|n.|/tə:mz/|điều khoản, điều kiện|Please read the terms of the agreement carefully.|legal
+amend|v.|/ə'mend/|sửa đổi (văn bản)|The board voted to amend the company's bylaws.|legal
+clause|n.|/klɔ:z/|điều khoản (trong hợp đồng)|The contract includes a clause about early termination.|legal
+authorize|v.|/'ɔ:θəraiz/|cho phép, ủy quyền|Only the director can authorize this expense.|legal
+expire|v.|/ik'spaiə/|hết hạn|Your membership will expire on December 31.|legal
+renew|v.|/ri'nju:/|gia hạn, làm mới|You can renew your contract online.|legal
+terminate|v.|/'tə:mineit/|chấm dứt|Either party may terminate the agreement with notice.|legal
+update|n.|/'ʌpdeit/|bản cập nhật|The software update will be available tomorrow.|tech
+upgrade|v.|/ʌp'greid/|nâng cấp|We plan to upgrade all computers in the office.|tech
+download|v.|/'daunləud/|tải xuống|You can download the form from our website.|tech
+upload|v.|/ʌp'ləud/|tải lên|Please upload your documents before the deadline.|tech
+database|n.|/'deitəbeis/|cơ sở dữ liệu|The customer database is updated every night.|tech
+password|n.|/'pɑ:swə:d/|mật khẩu|You will need a password to access the system.|tech
+laptop|n.|/'læptɔp/|máy tính xách tay|Employees may take their laptops home.|tech
+backup|n.|/'bækʌp/|bản sao lưu|Make a backup of your files every week.|tech
+troubleshoot|v.|/'trʌblʃu:t/|xử lý sự cố|The technician will troubleshoot the network problem.|tech
+wireless|adj.|/'waiəlis/|không dây|Wireless Internet is available throughout the hotel.|tech
+compatible|adj.|/kəm'pætəbl/|tương thích|This printer is compatible with most computers.|tech
+technician|n.|/tek'niʃən/|kỹ thuật viên|A technician will visit your office this afternoon.|tech
+digital|adj.|/'didʒitl/|kỹ thuật số|The magazine is now available in digital format.|tech
+online|adj.|/'ɔnlain/|trực tuyến|You can place your order online at any time.|tech
+lease|n.|/li:s/|hợp đồng thuê|The office lease expires at the end of the year.|facilities
+tenant|n.|/'tenənt/|người thuê nhà|All tenants must pay their rent by the fifth.|facilities
+landlord|n.|/'lændlɔ:d/|chủ nhà, chủ cho thuê|The landlord agreed to repair the heating system.|facilities
+vacant|adj.|/'veikənt/|còn trống|There are two vacant offices on the third floor.|facilities
+renovate|v.|/'renəveit/|cải tạo, tân trang|The hotel will be renovated this winter.|facilities
+renovation|n.|/renə'veiʃən/|việc cải tạo|The library is closed for renovation.|facilities
+utility|n.|/ju:'tiliti/|dịch vụ tiện ích (điện, nước)|Utilities are included in the monthly rent.|facilities
+lobby|n.|/'lɔbi/|sảnh|Please wait for your guests in the lobby.|facilities
+parking|n.|/'pɑ:kiŋ/|chỗ đậu xe|Free parking is available for all customers.|facilities
+adjacent|adj.|/ə'dʒeisənt/|liền kề|The conference room is adjacent to the main office.|facilities
+occupancy|n.|/'ɔkjupənsi/|sự sử dụng, tỷ lệ lấp đầy|The hotel has an occupancy rate of 90 percent.|facilities
+storage|n.|/'stɔ:ridʒ/|việc lưu trữ; kho chứa|Extra storage is available in the basement.|facilities
+contractor|n.|/kən'træktə/|nhà thầu|The contractor will finish the work by October.|facilities
+banquet|n.|/'bæŋkwit/|tiệc lớn|The annual banquet will be held at the Grand Hotel.|events
+catering|n.|/'keitəriŋ/|dịch vụ ăn uống|A local company will handle the catering for the event.|events
+participant|n.|/pɑ:'tisipənt/|người tham gia|Each participant will receive a certificate.|events
+participate|v.|/pɑ:'tisipeit/|tham gia|Over 200 people participated in the charity run.|events
+registration|n.|/redʒis'treiʃən/|việc đăng ký|Registration for the workshop closes on Friday.|events
+workshop|n.|/'wə:kʃɔp/|buổi hội thảo thực hành|The workshop will teach staff how to use the new software.|events
+seminar|n.|/'seminɑ:/|hội thảo chuyên đề|Mr. Tran will lead a seminar on time management.|events
+keynote|adj.|/'ki:nəut/|(bài phát biểu) chủ đạo|The CEO will deliver the keynote speech.|events
+venue|n.|/'venju:/|địa điểm tổ chức|The venue can hold up to 500 guests.|events
+booth|n.|/bu:θ/|gian hàng, quầy|Visit our booth at the trade fair.|events
+exhibitor|n.|/ig'zibitə/|nhà trưng bày|More than fifty exhibitors will attend the fair.|events
+regardless|adv.|/ri'gɑ:dlis/|bất kể|Regardless of the weather, the event will go ahead.|general
+consequently|adv.|/'kɔnsikwəntli/|do đó|Sales fell; consequently, the company cut costs.|general
+subsequently|adv.|/'sʌbsikwəntli/|sau đó|The plan was subsequently approved by the board.|general
+enhance|v.|/in'hɑ:ns/|nâng cao, cải thiện|The new software will enhance our productivity.|general
+exceed|v.|/ik'si:d/|vượt quá|Sales exceeded our expectations this quarter.|general
+differ|v.|/'difə/|khác nhau|Prices differ from store to store.|general
+consistent|adj.|/kən'sistənt/|nhất quán, đều đặn|The company has shown consistent growth for five years.|general
+considerably|adv.|/kən'sidərəbli/|đáng kể|Costs have fallen considerably since last year.|general
+temporarily|adv.|/'tempərərili/|tạm thời|The store is temporarily closed for repairs.|general
+notify|v.|/'nəutifai/|thông báo|We will notify you as soon as your order ships.|general
+accommodate|v.|/ə'kɔmədeit/|đáp ứng; có đủ chỗ cho|The hall can accommodate up to 300 people.|general
+implement|v.|/'implimənt/|thực hiện, triển khai|The company will implement the new system in May.|general
+initiate|v.|/i'niʃieit/|khởi xướng|The manager initiated a review of all procedures.|general
+facilitate|v.|/fə'siliteit/|tạo điều kiện, làm cho dễ dàng|The new app will facilitate communication among staff.|general
+commence|v.|/kə'mens/|bắt đầu|Construction will commence in early spring.|general
+undergo|v.|/ʌndə'gəu/|trải qua|The building will undergo major renovations.|general
+overview|n.|/'əuvəvju:/|cái nhìn tổng quan|The report gives an overview of the company's finances.|general
+prospective|adj.|/prə'spektiv/|tiềm năng, sắp tới|Prospective clients are invited to tour the facility.|general
+preliminary|adj.|/pri'liminəri/|sơ bộ|Preliminary results will be announced next week.|general
+comprehensive|adj.|/kɔmpri'hensiv/|toàn diện|The guide provides comprehensive information about the city.|general
+mandatory|adj.|/'mændətəri/|bắt buộc|Attendance at the safety training is mandatory.|general
+optional|adj.|/'ɔpʃənl/|không bắt buộc|Lunch is optional and costs an extra ten dollars.|general
+eligible|adj.|/'elidʒəbl/|đủ điều kiện|Full-time employees are eligible for paid leave.|general
+reputable|adj.|/'repjutəbl/|có uy tín|We only work with reputable suppliers.|general
+innovative|adj.|/'inəveitiv/|đổi mới, sáng tạo|The firm is known for its innovative designs.|general
+flexible|adj.|/'fleksəbl/|linh hoạt|The company offers flexible working hours.|general
+reluctant|adj.|/ri'lʌktənt/|miễn cưỡng, do dự|Some staff were reluctant to try the new system.|general
+diverse|adj.|/dai'və:s/|đa dạng|The company has a diverse range of customers.|general
+adhere to|phr. v.|/əd'hiə tu:/|tuân theo, bám sát|Staff must adhere to the company's dress code.|general
+pending|adj.|/'pendiŋ/|đang chờ xử lý|The decision is still pending approval.|general
+attribute|v.|/ə'tribju:t/|cho là do, quy cho|She attributes the company's success to teamwork.|general
+entail|v.|/in'teil/|đòi hỏi, kéo theo|The job entails frequent travel overseas.|general
+fluctuate|v.|/'flʌktjueit/|dao động|Fuel prices fluctuate throughout the year.|general
+streamline|v.|/'stri:mlain/|tinh giản, hợp lý hóa|We aim to streamline the ordering process.|general
+prioritize|v.|/prai'ɔritaiz/|ưu tiên|You should prioritize the most urgent tasks first.|general
+collaborate|v.|/kə'læbəreit/|cộng tác|The two teams collaborated on the new campaign.|general
+negotiate|v.|/ni'gəuʃieit/|thương lượng|They negotiated a better price with the supplier.|general
+negotiation|n.|/nigəuʃi'eiʃən/|cuộc thương lượng|The negotiations lasted for three days.|general
+procure|v.|/prə'kjuə/|mua sắm, thu mua|The department will procure new office furniture.|operations
+potential|adj.|/pə'tenʃəl/|tiềm năng|We have identified several potential buyers.|general
+thoroughly|adv.|/'θʌrəli/|kỹ lưỡng|Please read the instructions thoroughly before you begin.|general
+promptly|adv.|/'prɔmptli/|đúng giờ, nhanh chóng|Please arrive promptly at nine o'clock.|general
+substantially|adv.|/səb'stænʃəli/|đáng kể|The company's profits increased substantially.|general
+# ---- Đợt 2: động từ công việc, tính từ/trạng từ Part 5, tài chính, hợp đồng, du lịch ----
+outsource|v.|/'autsɔ:s/|thuê ngoài|The firm decided to outsource its customer support.|operations
+attendance|n.|/ə'tendəns/|sự có mặt; số người tham dự|Attendance at the training session is mandatory.|events
+notification|n.|/nəutifi'keiʃən/|thông báo|You will receive a notification when your order ships.|office
+inquiry|n.|/in'kwaiəri/|yêu cầu hỏi thông tin|Please direct all inquiries to the help desk.|service
+spokesperson|n.|/'spəuks pə:sn/|người phát ngôn|A company spokesperson denied the rumor.|office
+workflow|n.|/'wə:kfləu/|quy trình làm việc|The new software will simplify our workflow.|office
+stakeholder|n.|/'steikhəuldə/|bên liên quan|All stakeholders were invited to the meeting.|finance
+consensus|n.|/kən'sensəs/|sự đồng thuận|The committee reached a consensus on the budget.|office
+productivity|n.|/prɔdʌk'tiviti/|năng suất|Flexible hours can improve employee productivity.|hr
+efficiency|n.|/i'fiʃənsi/|hiệu quả, hiệu suất|The upgrade should increase the efficiency of the plant.|operations
+expertise|n.|/ekspə:'ti:z/|chuyên môn|We need someone with expertise in digital marketing.|hr
+feasibility|n.|/fi:zə'biliti/|tính khả thi|A study will test the feasibility of the project.|general
+viable|adj.|/'vaiəbl/|khả thi, có thể thực hiện|The consultant proposed a viable alternative.|general
+milestone|n.|/'mailstəun/|cột mốc quan trọng|The launch marks a major milestone for the company.|general
+benchmark|n.|/'bentʃmɑ:k/|chuẩn so sánh|Last year's sales serve as a benchmark.|finance
+incentive|n.|/in'sentiv/|sự khuyến khích, ưu đãi|Employees receive an incentive for meeting their targets.|hr
+turnover|n.|/'tə:nəuvə/|doanh thu; tỷ lệ nghỉ việc|High staff turnover is costing the company money.|hr
+overhead|n.|/'əuvəhed/|chi phí chung (vận hành)|We cut overhead by closing two offices.|finance
+profitable|adj.|/'prɔfitəbl/|có lợi nhuận|The new branch became profitable within a year.|finance
+lucrative|adj.|/'lu:krətiv/|sinh lợi nhiều|She accepted a lucrative job offer abroad.|finance
+thrive|v.|/θraiv/|phát triển mạnh|Small businesses thrive in this neighborhood.|general
+diversify|v.|/dai'və:sifai/|đa dạng hóa|The firm plans to diversify its product line.|marketing
+restructure|v.|/ri:'strʌktʃə/|tái cơ cấu|The company will restructure its sales department.|office
+downsize|v.|/'daunsaiz/|cắt giảm quy mô|The firm had to downsize during the recession.|hr
+bankruptcy|n.|/'bæŋkrʌptsi/|sự phá sản|The retailer filed for bankruptcy last month.|finance
+lender|n.|/'lendə/|bên cho vay|The lender approved the loan application.|finance
+mortgage|n.|/'mɔ:gidʒ/|khoản vay thế chấp|They took out a mortgage to buy the house.|finance
+appraisal|n.|/ə'preizəl/|sự thẩm định, đánh giá|An appraisal of the property is required.|finance
+projection|n.|/prə'dʒekʃən/|dự báo, ước tính|Sales projections for next year look strong.|finance
+quota|n.|/'kwəutə/|chỉ tiêu, hạn ngạch|The team met its monthly sales quota.|marketing
+bonus|n.|/'bəunəs/|tiền thưởng|Staff will receive a year-end bonus.|hr
+allowance|n.|/ə'lauəns/|khoản trợ cấp; mức cho phép|Each traveler has a baggage allowance of 20 kilograms.|travel
+cuisine|n.|/kwi'zi:n/|ẩm thực|The restaurant specializes in local cuisine.|events
+concierge|n.|/kɔnsi'eəʒ/|nhân viên hướng dẫn khách (khách sạn)|The concierge can book tickets for you.|travel
+amenities|n.|/ə'mi:nitiz/|tiện nghi, tiện ích|The hotel's amenities include a pool and a gym.|travel
+excursion|n.|/ik'skə:ʃən/|chuyến tham quan ngắn|An optional excursion to the island is available.|travel
+sightseeing|n.|/'saitsi:iŋ/|việc ngắm cảnh|We went sightseeing in the old town.|travel
+shuttle|n.|/'ʃʌtl/|xe đưa đón|A free shuttle runs between the hotel and the airport.|travel
+commuter|n.|/kə'mju:tə/|người đi làm hằng ngày|Commuters are urged to use public transportation.|travel
+pedestrian|n.|/pi'destriən/|người đi bộ|The bridge is for pedestrians only.|travel
+intersection|n.|/intə'sekʃən/|giao lộ|Turn left at the next intersection.|travel
+detour|n.|/'di:tuə/|đường vòng|Road work forced drivers to take a detour.|travel
+revoke|v.|/ri'vəuk/|thu hồi, hủy bỏ|The city may revoke the company's license.|legal
+stipulate|v.|/'stipjuleit/|quy định rõ (trong hợp đồng)|The contract stipulates that payment is due in 30 days.|legal
+liable|adj.|/'laiəbl/|có trách nhiệm pháp lý|The owner is liable for any damage.|legal
+confidential|adj.|/kɔnfi'denʃəl/|bảo mật, mật|All client files are strictly confidential.|legal
+confidentiality|n.|/kɔnfidenʃi'æliti/|tính bảo mật|Employees must sign a confidentiality agreement.|legal
+disclose|v.|/dis'kləuz/|tiết lộ, công bố|The company refused to disclose the terms of the deal.|legal
+disclosure|n.|/dis'kləuʒə/|sự tiết lộ, công bố|Full disclosure of fees is required by law.|legal
+patent|n.|/'peitənt/|bằng sáng chế|The inventor applied for a patent last year.|legal
+copyright|n.|/'kɔpirait/|bản quyền|The photographs are protected by copyright.|legal
+verify|v.|/'verifai/|xác minh|Please verify your address before submitting the form.|office
+verification|n.|/verifi'keiʃən/|sự xác minh|Identity verification is required to open an account.|office
+certify|v.|/'sə:tifai/|chứng nhận|The inspector certified that the building was safe.|legal
+ordinance|n.|/'ɔ:dinəns/|sắc lệnh, quy định địa phương|A city ordinance limits noise after 10 P.M.|legal
+safeguard|v.|/'seifgɑ:d/|bảo vệ|We use encryption to safeguard customer data.|tech
+precaution|n.|/pri'kɔ:ʃən/|biện pháp phòng ngừa|Wear a helmet as a safety precaution.|operations
+evacuate|v.|/i'vækjueit/|sơ tán|Staff were evacuated when the alarm sounded.|operations
+sanitary|adj.|/'sænitəri/|vệ sinh|The kitchen must meet sanitary standards.|operations
+ventilation|n.|/venti'leiʃən/|sự thông gió|The room has poor ventilation.|facilities
+component|n.|/kəm'pəunənt/|linh kiện, thành phần|The factory imports several key components.|operations
+blueprint|n.|/'blu:print/|bản thiết kế, kế hoạch chi tiết|The architect presented a blueprint of the new office.|facilities
+demolish|v.|/di'mɔliʃ/|phá dỡ|The old warehouse will be demolished next month.|facilities
+occupant|n.|/'ɔkjupənt/|người ở, người sử dụng|The previous occupant left the apartment clean.|facilities
+sublet|v.|/sʌb'let/|cho thuê lại|Tenants may not sublet the apartment without permission.|facilities
+appliance|n.|/ə'plaiəns/|thiết bị gia dụng|The store sells kitchen appliances at low prices.|marketing
+spacious|adj.|/'speiʃəs/|rộng rãi|The new office is bright and spacious.|facilities
+accessible|adj.|/ək'sesəbl/|dễ tiếp cận, dễ sử dụng|The building is accessible to people with disabilities.|facilities
+versatile|adj.|/'və:sətail/|đa năng|This versatile tool can be used for many tasks.|marketing
+sturdy|adj.|/'stə:di/|chắc chắn|The table is made of sturdy oak.|marketing
+compact|adj.|/'kɔmpækt/|nhỏ gọn|The compact design saves desk space.|marketing
+lightweight|adj.|/'laitweit/|nhẹ|The jacket is lightweight and waterproof.|marketing
+ergonomic|adj.|/ə:gə'nɔmik/|thiết kế công thái học|We ordered ergonomic chairs for the staff.|facilities
+state-of-the-art|adj.|/steit əv ði 'ɑ:t/|hiện đại nhất|The lab is equipped with state-of-the-art technology.|tech
+cutting-edge|adj.|/'kʌtiŋ edʒ/|tiên tiến|The company develops cutting-edge software.|tech
+groundbreaking|adj.|/'graundbreikiŋ/|mang tính đột phá|The study led to a groundbreaking discovery.|general
+acclaimed|adj.|/ə'kleimd/|được ca ngợi|The acclaimed author will sign copies of her book.|events
+renowned|adj.|/ri'naund/|nổi tiếng|He is a renowned expert in international law.|general
+prestigious|adj.|/pre'stidʒəs/|có uy tín, danh giá|She won a prestigious award for her research.|general
+distinguished|adj.|/dis'tiŋgwiʃt/|xuất sắc, kiệt xuất|The conference featured several distinguished speakers.|events
+exceptional|adj.|/ik'sepʃənl/|xuất sắc, đặc biệt|The staff provide exceptional service.|service
+ample|adj.|/'æmpl/|dồi dào, rộng rãi|There is ample parking behind the building.|facilities
+scarce|adj.|/skeəs/|khan hiếm|Skilled workers are scarce in this region.|general
+shortage|n.|/'ʃɔ:tidʒ/|sự thiếu hụt|A shortage of parts delayed production.|operations
+plummet|v.|/'plʌmit/|giảm mạnh|Share prices plummeted after the announcement.|finance
+soar|v.|/sɔ:/|tăng vọt|Demand for electric cars has soared.|finance
+surge|n.|/sə:dʒ/|sự tăng vọt|A surge in orders overwhelmed the warehouse.|finance
+rebound|v.|/ri:'baund/|phục hồi|Sales rebounded in the third quarter.|finance
+stabilize|v.|/'steibilaiz/|ổn định|Prices are expected to stabilize next month.|finance
+tentative|adj.|/'tentətiv/|dự kiến, chưa chắc chắn|We have a tentative agreement with the supplier.|general
+imminent|adj.|/'iminənt/|sắp xảy ra|The announcement of the merger is imminent.|general
+impending|adj.|/im'pendiŋ/|sắp tới|Staff were told of the impending changes.|general
+anticipated|adj.|/æn'tisipeitid/|được mong đợi|The anticipated release date is in March.|general
+unprecedented|adj.|/ʌn'presidentid/|chưa từng có|The company achieved unprecedented growth.|general
+accordingly|adv.|/ə'kɔ:diŋli/|tương ứng, do đó|Please plan your schedule accordingly.|general
+namely|adv.|/'neimli/|cụ thể là|Two candidates qualified, namely Ms. Kim and Mr. Cho.|general
+furthermore|adv.|/'fə:ðəmɔ:/|hơn nữa|The plan is cheap; furthermore, it is quick.|general
+nonetheless|adv.|/nʌnðə'les/|tuy nhiên, dù vậy|The task was hard; nonetheless, she finished on time.|general
+thereby|adv.|/ðeə'bai/|nhờ đó|The firm cut costs, thereby raising profits.|general
+notably|adv.|/'nəutəbli/|đáng chú ý|Several firms, notably Orion Ltd., reported losses.|general
+predominantly|adv.|/pri'dɔminəntli/|chủ yếu|The audience was predominantly young professionals.|general
+exclusively|adv.|/ik'sklu:sivli/|dành riêng, độc quyền|The offer is available exclusively to members.|marketing
+collectively|adv.|/kə'lektivli/|một cách tập thể|The team collectively decided to change the plan.|general
+respectively|adv.|/ri'spektivli/|theo thứ tự tương ứng|Sales rose 5 and 8 percent in May and June, respectively.|general
+conveniently|adv.|/kən'vi:njəntli/|một cách thuận tiện|The hotel is conveniently located near the station.|travel
+punctual|adj.|/'pʌŋktjuəl/|đúng giờ|Please be punctual for the interview.|hr
+diligent|adj.|/'dilidʒənt/|siêng năng, cần cù|She is a diligent worker who rarely misses a deadline.|hr
+competent|adj.|/'kɔmpitənt/|có năng lực|We are looking for a competent accountant.|hr
+proficient|adj.|/prə'fiʃənt/|thành thạo|Applicants should be proficient in Spanish.|hr
+meticulous|adj.|/mi'tikjuləs/|tỉ mỉ|He is meticulous about checking every detail.|hr
+cooperative|adj.|/kəu'ɔpərətiv/|biết hợp tác|The staff were helpful and cooperative.|service
+accelerate|v.|/ək'seləreit/|tăng tốc|New machines will accelerate production.|operations
+allocate|v.|/'æləkeit/|phân bổ|The manager allocated more funds to marketing.|finance
+assess|v.|/ə'ses/|đánh giá|An expert will assess the damage.|general
+assign|v.|/ə'sain/|giao (việc), chỉ định|Each employee was assigned a new project.|office
+boost|v.|/bu:st/|thúc đẩy, tăng|The campaign helped boost sales.|marketing
+broaden|v.|/'brɔ:dn/|mở rộng|We hope to broaden our customer base.|marketing
+clarify|v.|/'klærifai/|làm rõ|Could you clarify the terms of the offer?|office
+compile|v.|/kəm'pail/|biên soạn, tổng hợp|She compiled a list of potential suppliers.|office
+consolidate|v.|/kən'sɔlideit/|hợp nhất, củng cố|The bank plans to consolidate its branches.|finance
+convene|v.|/kən'vi:n/|triệu tập, họp|The board will convene on Monday morning.|office
+cultivate|v.|/'kʌltiveit/|vun đắp, nuôi dưỡng|It is important to cultivate good client relationships.|marketing
+curtail|v.|/kə:'teil/|cắt giảm, hạn chế|The company curtailed spending on travel.|finance
+deduct|v.|/di'dʌkt/|khấu trừ|Taxes are deducted from your paycheck.|finance
+designate|v.|/'dezigneit/|chỉ định, ấn định|Smoking is allowed only in designated areas.|office
+devise|v.|/di'vaiz/|nghĩ ra, đặt ra|The team devised a plan to reduce waste.|general
+dispatch|v.|/dis'pætʃ/|gửi đi, điều phái|The order will be dispatched within two days.|operations
+enroll|v.|/in'rəul/|đăng ký, ghi danh|Employees can enroll in the training program online.|hr
+exempt|adj.|/ig'zempt/|được miễn|Nonprofit groups are exempt from the fee.|legal
+expedite|v.|/'ekspidait/|xúc tiến, làm nhanh|We can expedite the delivery for an extra charge.|operations
+fulfill|v.|/ful'fil/|hoàn thành, đáp ứng|The company fulfilled all of its orders on time.|service
+hinder|v.|/'hində/|cản trở|Poor weather hindered the construction work.|general
+incur|v.|/in'kə:/|chịu (chi phí, tổn thất)|Customers will incur a fee for late payment.|finance
+inquire|v.|/in'kwaiə/|hỏi thăm, tìm hiểu|Please inquire at the front desk for details.|service
+integrate|v.|/'intigreit/|tích hợp|The app integrates with our accounting software.|tech
+itemize|v.|/'aitəmaiz/|liệt kê từng khoản|The bill itemizes all charges separately.|finance
+maximize|v.|/'mæksimaiz/|tối đa hóa|We want to maximize the use of our office space.|general
+minimize|v.|/'minimaiz/|giảm đến mức tối thiểu|The new process will minimize errors.|general
+modify|v.|/'mɔdifai/|sửa đổi|You may modify your reservation online.|service
+motivate|v.|/'məutiveit/|thúc đẩy, tạo động lực|Good managers know how to motivate their teams.|hr
+offset|v.|/'ɔfset/|bù đắp|Higher sales offset the increase in costs.|finance
+pinpoint|v.|/'pinpɔint/|xác định chính xác|Engineers could not pinpoint the cause of the failure.|operations
+reinforce|v.|/ri:in'fɔ:s/|củng cố, tăng cường|The training will reinforce basic safety rules.|general
+reside|v.|/ri'zaid/|cư trú|Applicants must reside in the city.|legal
+resume|v.|/ri'zju:m/|tiếp tục, bắt đầu lại|Normal service will resume on Monday.|general
+retrieve|v.|/ri'tri:v/|lấy lại, truy xuất|Please retrieve your luggage at carousel 4.|travel
+sustain|v.|/sə'stein/|duy trì|The firm cannot sustain such rapid growth.|general
+transmit|v.|/trænz'mit/|truyền, gửi|The data is transmitted over a secure network.|tech
+undertake|v.|/ʌndə'teik/|đảm nhận, tiến hành|The company will undertake a major renovation.|general
+utilize|v.|/'ju:tilaiz/|sử dụng|Staff should utilize the new filing system.|office
+withhold|v.|/wið'həuld/|giữ lại, khấu giữ|The employer withheld part of the payment.|finance
+# ---- Đợt 3A: cụm từ & cụm động từ (Part 5, 6) ----
+comply with|phr. v.|/kəm'plai wið/|tuân thủ|All staff must comply with the new safety rules.|legal
+be subject to|phr.|/bi 'sʌbdʒikt tu:/|chịu sự điều chỉnh của; có thể bị|All prices are subject to change without notice.|legal
+be responsible for|phr.|/bi ri'spɔnsəbl fɔ:/|chịu trách nhiệm về|You will be responsible for training new staff.|office
+be eligible for|phr.|/bi 'elidʒəbl fɔ:/|đủ điều kiện nhận|Only full-time staff will be eligible for the bonus.|hr
+be entitled to|phr.|/bi in'taitld tu:/|có quyền được hưởng|Employees are entitled to two weeks of paid leave.|hr
+in accordance with|phr.|/in ə'kɔ:dəns wið/|phù hợp với, theo đúng|The work was done in accordance with the contract.|legal
+in response to|phr.|/in ri'spɔns tu:/|để đáp lại|In response to customer requests, we extended our hours.|service
+with regard to|phr.|/wið ri'gɑ:d tu:/|liên quan đến|I am writing with regard to your recent order.|office
+as a result of|phr.|/æz ə ri'zʌlt əv/|do kết quả của|As a result of the storm, the flight was canceled.|general
+in the event of|phr.|/in ði i'vent əv/|trong trường hợp|In the event of fire, use the stairs.|general
+prior to|phr.|/'praiə tu:/|trước khi|Please arrive prior to the start of the session.|general
+pursuant to|phr.|/pə'sju:ənt tu:/|theo (quy định, điều khoản)|Pursuant to Article 5, the contract may be terminated.|legal
+in compliance with|phr.|/in kəm'plaiəns wið/|tuân thủ theo|The factory operates in compliance with local laws.|legal
+take effect|phr.|/teik i'fekt/|có hiệu lực|The new policy will take effect on January 1.|legal
+fill out|phr. v.|/fil aut/|điền (vào mẫu đơn)|Please fill out the form and return it today.|office
+carry out|phr. v.|/'kæri aut/|thực hiện, tiến hành|The team will carry out a survey next month.|general
+follow up|phr. v.|/'fɔləu ʌp/|theo dõi tiếp, liên hệ lại|I will follow up with you next week.|office
+set up|phr. v.|/set ʌp/|thiết lập, thành lập|They set up a new office in Hanoi.|office
+sign up for|phr. v.|/sain ʌp fɔ:/|đăng ký tham gia|Sign up for the workshop by Friday.|events
+turn down|phr. v.|/tə:n daun/|từ chối|She turned down the job offer.|hr
+call off|phr. v.|/kɔ:l ɔf/|hủy bỏ|The outdoor event was called off because of rain.|events
+put off|phr. v.|/put ɔf/|trì hoãn|We had to put off the meeting until Monday.|office
+hand in|phr. v.|/hænd in/|nộp|Please hand in your reports by noon.|office
+hand out|phr. v.|/hænd aut/|phát, phân phát|Volunteers handed out brochures at the entrance.|events
+drop off|phr. v.|/drɔp ɔf/|giao, để lại (tại nơi nào)|Please drop off the package at the front desk.|operations
+set aside|phr. v.|/set ə'said/|dành riêng, để dành|We have set aside funds for new equipment.|finance
+run out of|phr. v.|/rʌn aut əv/|hết, cạn kiệt|The store ran out of stock within hours.|operations
+cut back on|phr. v.|/kʌt bæk ɔn/|cắt giảm|The firm plans to cut back on travel expenses.|finance
+keep track of|phr.|/ki:p træk əv/|theo dõi, nắm bắt|Use the app to keep track of your expenses.|office
+keep up with|phr. v.|/ki:p ʌp wið/|theo kịp|It is hard to keep up with changing technology.|general
+catch up on|phr. v.|/kætʃ ʌp ɔn/|bắt kịp (công việc)|I need to catch up on my emails.|office
+get in touch with|phr.|/get in tʌtʃ wið/|liên lạc với|Please get in touch with the sales team.|office
+look into|phr. v.|/luk 'intu:/|xem xét, điều tra|We will look into the problem right away.|service
+point out|phr. v.|/pɔint aut/|chỉ ra|She pointed out a mistake in the report.|office
+figure out|phr. v.|/'figər aut/|tìm ra, hiểu ra|Engineers are trying to figure out what went wrong.|general
+work out|phr. v.|/wə:k aut/|giải quyết, tính ra|The two sides worked out a compromise.|general
+sort out|phr. v.|/sɔ:t aut/|giải quyết, sắp xếp|The manager sorted out the scheduling conflict.|office
+back up|phr. v.|/bæk ʌp/|sao lưu; ủng hộ|Remember to back up your files every day.|tech
+step down|phr. v.|/step daun/|từ chức|The CEO will step down at the end of the year.|hr
+lay off|phr. v.|/lei ɔf/|sa thải (do cắt giảm)|The factory laid off fifty workers.|hr
+bring up|phr. v.|/briŋ ʌp/|nêu ra (vấn đề)|He brought up the issue at the meeting.|office
+rule out|phr. v.|/ru:l aut/|loại trừ|The company has not ruled out layoffs.|general
+phase out|phr. v.|/feiz aut/|loại bỏ dần|The store will phase out paper bags by June.|operations
+draw up|phr. v.|/drɔ: ʌp/|soạn thảo|The lawyer drew up a new contract.|legal
+break down|phr. v.|/breik daun/|hỏng; phân tích chi tiết|The copy machine broke down again this morning.|operations
+go over|phr. v.|/gəu 'əuvə/|xem lại, kiểm tra kỹ|Let's go over the figures before the meeting.|office
+fall behind|phr. v.|/fɔ:l bi'haind/|bị tụt lại, chậm tiến độ|The project fell behind schedule.|office
+be about to|phr.|/bi ə'baut tu:/|sắp sửa|The presentation is about to begin.|general
+be supposed to|phr.|/bi sə'pəuzd tu:/|được cho là phải, có nhiệm vụ|You are supposed to wear a badge at all times.|office
+be scheduled to|phr.|/bi 'ʃedju:ld tu:/|được lên lịch để|The CEO is scheduled to speak at noon.|events
+be in the process of|phr.|/bi in ðə 'prəuses əv/|đang trong quá trình|We are in the process of hiring a new manager.|office
+be likely to|phr.|/bi 'laikli tu:/|có khả năng|Prices are likely to rise next year.|general
+be willing to|phr.|/bi 'wiliŋ tu:/|sẵn lòng|The supplier is willing to lower the price.|general
+be aware of|phr.|/bi ə'weər əv/|nhận thức được|Staff should be aware of the new procedures.|general
+be familiar with|phr.|/bi fə'miliə wið/|quen thuộc với|Applicants should be familiar with accounting software.|hr
+be capable of|phr.|/bi 'keipəbl əv/|có khả năng|The machine is capable of producing 500 units an hour.|operations
+be committed to|phr.|/bi kə'mitid tu:/|cam kết với|We are committed to providing excellent service.|service
+be dedicated to|phr.|/bi 'dedikeitid tu:/|tận tâm với|The staff are dedicated to helping customers.|service
+be accustomed to|phr.|/bi ə'kʌstəmd tu:/|quen với|Employees are accustomed to working under pressure.|hr
+be concerned about|phr.|/bi kən'sə:nd ə'baut/|lo ngại về|Many residents are concerned about the noise.|general
+be satisfied with|phr.|/bi 'sætisfaid wið/|hài lòng với|Most customers are satisfied with our service.|service
+be known for|phr.|/bi nəun fɔ:/|nổi tiếng về|The company is known for its reliable products.|general
+as soon as possible|phr.|/æz su:n æz 'pɔsibl/|càng sớm càng tốt|Please reply as soon as possible.|office
+on a regular basis|phr.|/ɔn ə 'regjulə 'beisis/|thường xuyên, đều đặn|Machines are checked on a regular basis.|operations
+in a timely manner|phr.|/in ə 'taimli 'mænə/|kịp thời|Please submit all forms in a timely manner.|office
+at your earliest convenience|phr.|/ət jɔ: 'ə:liist kən'vi:njəns/|vào lúc thuận tiện sớm nhất của bạn|Please call me at your earliest convenience.|office
+free of charge|phr.|/fri: əv tʃɑ:dʒ/|miễn phí|Delivery is free of charge for orders over $50.|service
+out of order|phr.|/aut əv 'ɔ:də/|hỏng, không hoạt động|The elevator is out of order today.|facilities
+out of stock|phr.|/aut əv stɔk/|hết hàng|The blue model is currently out of stock.|operations
+under construction|phr.|/'ʌndə kən'strʌkʃən/|đang xây dựng|The new terminal is under construction.|facilities
+under review|phr.|/'ʌndə ri'vju:/|đang được xem xét|Your application is currently under review.|office
+in stock|phr.|/in stɔk/|còn hàng|All sizes are in stock at our downtown store.|operations
+on sale|phr.|/ɔn seil/|đang giảm giá; đang bán|Winter coats are on sale this week.|marketing
+on display|phr.|/ɔn dis'plei/|đang trưng bày|The latest models are on display in the lobby.|marketing
+on hold|phr.|/ɔn həuld/|tạm hoãn; đang chờ máy|The project has been put on hold.|office
+ahead of schedule|phr.|/ə'hed əv 'ʃedju:l/|sớm hơn kế hoạch|Construction finished ahead of schedule.|operations
+behind schedule|phr.|/bi'haind 'ʃedju:l/|chậm tiến độ|The shipment is running behind schedule.|operations
+first-come, first-served|phr.||theo thứ tự đến trước được phục vụ trước|Seats are available on a first-come, first-served basis.|events
+to whom it may concern|phr.||gửi người có liên quan (mở đầu thư)|To whom it may concern, I am writing to apply for the position.|office
+keep in mind|phr.|/ki:p in maind/|ghi nhớ|Keep in mind that the deadline is firm.|general
+take into account|phr.|/teik 'intu: ə'kaunt/|tính đến, xem xét|The plan takes into account customer feedback.|general
+make an appointment|phr.|/meik ən ə'pɔintmənt/|đặt lịch hẹn|You can make an appointment online.|service
+make a reservation|phr.|/meik ə rezə'veiʃən/|đặt chỗ|I would like to make a reservation for two.|travel
+place an order|phr.|/pleis ən 'ɔ:də/|đặt hàng|Customers can place an order by phone.|marketing
+meet a deadline|phr.|/mi:t ə 'dedlain/|kịp hạn chót|We worked overtime to meet the deadline.|office
+reach an agreement|phr.|/ri:tʃ ən ə'gri:mənt/|đạt được thỏa thuận|The two companies reached an agreement on Friday.|legal
+conduct a survey|phr.|/kən'dʌkt ə 'sə:vei/|tiến hành khảo sát|The firm will conduct a survey of its customers.|marketing
+launch a campaign|phr.|/lɔ:ntʃ ə kæm'pein/|phát động chiến dịch|They launched a campaign to attract young buyers.|marketing
+submit an application|phr.|/səb'mit ən æpli'keiʃən/|nộp đơn|You must submit an application before May 1.|hr
+issue a refund|phr.|/'iʃu: ə 'ri:fʌnd/|hoàn tiền|The store will issue a refund within a week.|service
+raise funds|phr.|/reiz fʌndz/|gây quỹ|The charity raised funds for a new school.|finance
+draw attention to|phr.|/drɔ: ə'tenʃən tu:/|thu hút sự chú ý đến|The report draws attention to rising costs.|general
+give a presentation|phr.|/giv ə prezən'teiʃən/|thuyết trình|She will give a presentation on sales results.|events
+file a complaint|phr.|/fail ə kəm'pleint/|nộp đơn khiếu nại|Customers can file a complaint online.|service
+pay in full|phr.|/pei in ful/|thanh toán đủ|The balance must be paid in full by Friday.|finance
+# ---- Đợt 3B: từ vựng nghe Part 1–4 ----
+lean against|phr. v.|/li:n ə'genst/|dựa vào|A man is leaning against the wall.|events
+stack|v.|/stæk/|chất thành chồng|Workers are stacking boxes on a shelf.|operations
+pour|v.|/pɔ:/|rót|A waiter is pouring water into glasses.|events
+wipe|v.|/waip/|lau|She is wiping the counter.|facilities
+sweep|v.|/swi:p/|quét|He is sweeping the floor.|facilities
+mop|v.|/mɔp/|lau (sàn)|A cleaner is mopping the hallway.|facilities
+bend over|phr. v.|/bend 'əuvə/|cúi xuống|A woman is bending over a desk.|events
+kneel|v.|/ni:l/|quỳ|A man is kneeling to tie his shoe.|events
+browse|v.|/brauz/|xem lướt, tham khảo|Customers are browsing in the store.|marketing
+line up|phr. v.|/lain ʌp/|xếp hàng|People are lining up at the ticket counter.|travel
+stroll|v.|/strəul/|đi dạo|Couples are strolling along the beach.|travel
+trim|v.|/trim/|tỉa, cắt tỉa|A gardener is trimming the hedge.|facilities
+mow|v.|/məu/|cắt (cỏ)|A man is mowing the lawn.|facilities
+rake|v.|/reik/|cào (lá, cỏ)|She is raking leaves in the yard.|facilities
+railing|n.|/'reiliŋ/|lan can|Several people are standing at the railing.|facilities
+ladder|n.|/'lædə/|cái thang|A ladder is leaning against the building.|facilities
+cart|n.|/kɑ:t/|xe đẩy|Luggage carts are lined up near the entrance.|travel
+rack|n.|/ræk/|giá, kệ|Coats are hanging on a rack.|marketing
+aisle|n.|/ail/|lối đi giữa các dãy|Shoppers are walking down the aisle.|marketing
+sidewalk|n.|/'saidwɔ:k/|vỉa hè|Pedestrians are crossing the sidewalk.|travel
+crosswalk|n.|/'krɔswɔ:k/|vạch qua đường|Cars have stopped at the crosswalk.|travel
+pier|n.|/piə/|cầu tàu|Boats are tied up at the pier.|travel
+dock|n.|/dɔk/|bến tàu; bãi bốc dỡ hàng|Cargo is being unloaded at the dock.|operations
+harbor|n.|/'hɑ:bə/|bến cảng|Several ships are anchored in the harbor.|travel
+fountain|n.|/'fauntin/|đài phun nước|People are sitting around a fountain.|events
+flowerpot|n.|/'flauəpɔt/|chậu hoa|A flowerpot is placed on the windowsill.|facilities
+crate|n.|/kreit/|thùng thưa|Crates of fruit are piled near the door.|operations
+pallet|n.|/'pælit/|pa-lét (bục hàng)|Goods are stacked on a pallet.|operations
+forklift|n.|/'fɔ:klift/|xe nâng|A forklift is moving boxes in the warehouse.|operations
+awning|n.|/'ɔ:niŋ/|mái hiên che|An awning covers the entrance of the shop.|facilities
+balcony|n.|/'bælkəni/|ban công|Chairs are arranged on the balcony.|facilities
+staircase|n.|/'steəkeis/|cầu thang|A staircase leads to the second floor.|facilities
+escalator|n.|/'eskəleitə/|thang cuốn|Shoppers are riding the escalator.|facilities
+handrail|n.|/'hændreil/|tay vịn|Hold the handrail when using the stairs.|facilities
+podium|n.|/'pəudiəm/|bục phát biểu|The speaker stepped up to the podium.|events
+projector|n.|/prə'dʒektə/|máy chiếu|The projector in the conference room is broken.|tech
+whiteboard|n.|/'waitbɔ:d/|bảng trắng|She is writing on the whiteboard.|office
+microphone|n.|/'maikrəfəun/|micro|The host adjusted the microphone.|events
+clipboard|n.|/'klipbɔ:d/|bìa kẹp giấy|An inspector is holding a clipboard.|office
+voicemail|n.|/'vɔismeil/|hộp thư thoại|Please leave a message on my voicemail.|office
+intercom|n.|/'intəkɔm/|hệ thống liên lạc nội bộ|An announcement was made over the intercom.|office
+announcement|n.|/ə'naunsmənt/|thông báo|There will be an announcement about the merger today.|office
+put through|phr. v.|/put θru:/|nối máy (điện thoại)|I'll put you through to the sales department.|office
+out of the office|phr.|/aut əv ði 'ɔfis/|không có mặt ở văn phòng|Mr. Han is out of the office until Tuesday.|office
+on leave|phr.|/ɔn li:v/|đang nghỉ phép|Ms. Cruz is on leave this week.|hr
+business trip|n.|/'biznis trip/|chuyến công tác|He is on a business trip to Osaka.|travel
+job fair|n.|/'dʒɔb feə/|hội chợ việc làm|Our company will attend the job fair on Saturday.|hr
+retirement party|n.|/ri'taiəmənt 'pɑ:ti/|tiệc nghỉ hưu|We are planning a retirement party for Mr. Ito.|events
+grand opening|n.|/grænd 'əupəniŋ/|lễ khai trương|The grand opening of the store is on Friday.|events
+product demonstration|n.|/'prɔdʌkt demən'streiʃən/|buổi trình diễn sản phẩm|A product demonstration will begin at 2 P.M.|marketing
+annual report|n.|/'ænjuəl ri'pɔ:t/|báo cáo thường niên|The annual report will be published in March.|finance
+press release|n.|/'pres ri'li:s/|thông cáo báo chí|The company issued a press release about the merger.|marketing
+newsletter|n.|/'nju:zletə/|bản tin|Subscribe to our monthly newsletter for updates.|marketing
+expense report|n.|/ik'spens ri'pɔ:t/|báo cáo chi phí|Please submit your expense report by Friday.|finance
+purchase order|n.|/'pə:tʃəs 'ɔ:də/|đơn đặt hàng mua|A purchase order must be approved by a manager.|finance
+break room|n.|/'breik ru:m/|phòng nghỉ giải lao|There are snacks in the break room.|facilities
+conference call|n.|/'kɔnfərəns kɔ:l/|cuộc gọi hội nghị|We have a conference call with the Tokyo office.|office
+teleconference|n.|/'telikɔnfərəns/|họp trực tuyến qua điện thoại/video|The teleconference will begin at 9 A.M.|office
+# ---- Đợt 3C: từ vựng đọc Part 7 ----
+flyer|n.|/'flaiə/|tờ rơi|Volunteers handed out flyers on the street.|marketing
+leaflet|n.|/'li:flit/|tờ bướm quảng cáo|The leaflet lists all the available courses.|marketing
+bulletin board|n.|/'bulitin bɔ:d/|bảng thông báo|The schedule is posted on the bulletin board.|office
+classified ad|n.|/'klæsifaid æd/|mục rao vặt|I found the apartment through a classified ad.|marketing
+renewal|n.|/ri'nju:əl/|sự gia hạn|The renewal date for your policy is June 1.|legal
+expiration date|n.|/ekspi'reiʃən deit/|ngày hết hạn|Check the expiration date on the package.|service
+coverage|n.|/'kʌvəridʒ/|phạm vi bảo hiểm; sự đưa tin|The plan offers full health coverage.|finance
+premium|n.|/'pri:miəm/|phí bảo hiểm; cao cấp|The monthly premium is $120.|finance
+deductible|n.|/di'dʌktəbl/|mức khấu trừ (bảo hiểm)|You must pay the deductible before coverage begins.|finance
+beneficiary|n.|/beni'fiʃəri/|người thụ hưởng|The beneficiary of the policy is her daughter.|finance
+résumé|n.|/'rezjumei/|sơ yếu lý lịch|Please attach your résumé to the application.|hr
+cover letter|n.|/'kʌvə letə/|thư xin việc|Include a cover letter with your résumé.|hr
+job posting|n.|/'dʒɔb pəustiŋ/|tin tuyển dụng|The job posting closes on March 15.|hr
+shortlist|v.|/'ʃɔ:tlist/|đưa vào danh sách rút gọn|Five candidates were shortlisted for an interview.|hr
+probation|n.|/prə'beiʃən/|thời gian thử việc|New hires serve a three-month probation.|hr
+dismissal|n.|/dis'misəl/|sự sa thải|The employee was informed of his dismissal.|hr
+severance|n.|/'sevərəns/|trợ cấp thôi việc|Laid-off workers received severance pay.|hr
+ledger|n.|/'ledʒə/|sổ cái (kế toán)|The accountant checked every entry in the ledger.|finance
+receivable|adj.|/ri'si:vəbl/|phải thu|Accounts receivable rose by 8 percent.|finance
+payable|adj.|/'peiəbl/|phải trả|Checks should be made payable to Orion Ltd.|finance
+balance sheet|n.|/'bæləns ʃi:t/|bảng cân đối kế toán|The balance sheet shows a healthy cash position.|finance
+profit margin|n.|/'prɔfit 'mɑ:dʒin/|biên lợi nhuận|Our profit margin improved this year.|finance
+cash flow|n.|/'kæʃ fləu/|dòng tiền|Poor cash flow forced the firm to borrow money.|finance
+market share|n.|/'mɑ:kit ʃeə/|thị phần|The brand holds a 20 percent market share.|marketing
+supply chain|n.|/sə'plai tʃein/|chuỗi cung ứng|The storm disrupted the supply chain.|operations
+product line|n.|/'prɔdʌkt lain/|dòng sản phẩm|The firm added two items to its product line.|marketing
+target audience|n.|/'tɑ:git 'ɔ:diəns/|đối tượng mục tiêu|The ad's target audience is young professionals.|marketing
+focus group|n.|/'fəukəs gru:p/|nhóm thảo luận lấy ý kiến|A focus group tested the new packaging.|marketing
+brand awareness|n.|/brænd ə'weənis/|mức độ nhận biết thương hiệu|The campaign raised brand awareness.|marketing
+word of mouth|n.|/wə:d əv mauθ/|truyền miệng|Most of our customers come by word of mouth.|marketing
+market research|n.|/'mɑ:kit ri'sə:tʃ/|nghiên cứu thị trường|Market research showed strong demand for the product.|marketing
+customer base|n.|/'kʌstəmə beis/|tập khách hàng|We hope to expand our customer base.|marketing
+loyalty program|n.|/'lɔiəlti 'prəugræm/|chương trình khách hàng thân thiết|Join our loyalty program to earn points.|marketing
+clearance sale|n.|/'kliərəns seil/|đợt xả hàng giảm giá|The clearance sale ends on Sunday.|marketing
+limited edition|n.|/'limitid i'diʃən/|phiên bản giới hạn|This limited edition watch sold out in a day.|marketing
+gratuity|n.|/grə'tju:iti/|tiền boa|A 10 percent gratuity is added to large parties.|travel
+surcharge|n.|/'sə:tʃɑ:dʒ/|phụ phí|A fuel surcharge applies to all flights.|travel
+tariff|n.|/'tærif/|thuế quan; biểu giá|The government raised the tariff on imported steel.|finance
+duty-free|adj.|/'dju:ti fri:/|miễn thuế|Duty-free shops are located after security.|travel
+withdrawal|n.|/wið'drɔ:əl/|việc rút tiền|The daily withdrawal limit is $500.|finance
+abide by|phr. v.|/ə'baid bai/|tuân theo|All guests must abide by the hotel rules.|legal
+accommodating|adj.|/ə'kɔmədeitiŋ/|chiều lòng, dễ tính|The hotel staff were very accommodating.|service
+adjourn|v.|/ə'dʒə:n/|hoãn, bế mạc (cuộc họp)|The meeting was adjourned at 5 P.M.|office
+advocate|v.|/'ædvəkeit/|ủng hộ, biện hộ|She advocates a four-day work week.|general
+affiliate|n.|/ə'filiit/|chi nhánh liên kết, công ty thành viên|The bank is an affiliate of a larger group.|finance
+ambitious|adj.|/æm'biʃəs/|đầy tham vọng|The company has ambitious plans for growth.|general
+authentic|adj.|/ɔ:'θentik/|chính hãng, xác thực|The restaurant serves authentic Italian food.|events
+beneficial|adj.|/beni'fiʃəl/|có lợi|The training was beneficial for all participants.|general
+bilingual|adj.|/bai'liŋgwəl/|biết hai thứ tiếng|We need a bilingual receptionist.|hr
+burden|n.|/'bə:dn/|gánh nặng|The new tax is a burden on small firms.|finance
+collaborative|adj.|/kə'læbərətiv/|mang tính hợp tác|We encourage a collaborative work environment.|hr
+commemorate|v.|/kə'meməreit/|kỷ niệm|The event commemorates the company's 50th year.|events
+commendable|adj.|/kə'mendəbl/|đáng khen|Her effort on the project was commendable.|hr
+compelling|adj.|/kəm'peliŋ/|thuyết phục, hấp dẫn|He made a compelling case for the merger.|general
+complement|v.|/'kɔmplimənt/|bổ sung, làm hoàn thiện|The new menu complements our existing offerings.|general
+concise|adj.|/kən'sais/|ngắn gọn|Please keep your report concise.|office
+conducive|adj.|/kən'dju:siv/|có lợi cho, tạo điều kiện|A quiet office is conducive to concentration.|general
+conform|v.|/kən'fɔ:m/|tuân theo, phù hợp|All products must conform to safety standards.|legal
+contingency|n.|/kən'tindʒənsi/|việc bất ngờ, kế hoạch dự phòng|We have a contingency plan for power failures.|general
+cooperation|n.|/kəuɔpə'reiʃən/|sự hợp tác|Thank you for your cooperation.|service
+credible|adj.|/'kredəbl/|đáng tin|The report comes from a credible source.|general
+customize|v.|/'kʌstəmaiz/|tùy chỉnh theo yêu cầu|We can customize the software to your needs.|tech
+deem|v.|/di:m/|cho là, xem là|The plan was deemed too risky.|general
+deteriorate|v.|/di'tiəriəreit/|xấu đi|Road conditions deteriorated in the heavy rain.|general
+discrepancy|n.|/dis'krepənsi/|sự chênh lệch, không khớp|There is a discrepancy between the two invoices.|finance
+dispute|n.|/dis'pju:t/|tranh chấp|The two firms are in a dispute over payment.|legal
+disruption|n.|/dis'rʌpʃən/|sự gián đoạn|The strike caused major disruption to services.|operations
+distinctive|adj.|/dis'tiŋktiv/|đặc trưng, khác biệt|The brand has a distinctive logo.|marketing
+dynamic|adj.|/dai'næmik/|năng động|We are seeking a dynamic sales manager.|hr
+elaborate|v.|/i'læbəreit/|nói rõ thêm|Could you elaborate on your proposal?|office
+eliminate|v.|/i'limineit/|loại bỏ|The new system eliminates the need for paper forms.|general
+embark on|phr. v.|/im'bɑ:k ɔn/|bắt tay vào|The firm embarked on a major expansion.|general
+empower|v.|/im'pauə/|trao quyền|The program empowers workers to make decisions.|hr
+enclose|v.|/in'kləuz/|đính kèm (trong thư)|I have enclosed a copy of the invoice.|office
+equip|v.|/i'kwip/|trang bị|Every room is equipped with a projector.|facilities
+erroneous|adj.|/i'rəuniəs/|sai sót|The erroneous charge was removed from your bill.|finance
+exclusive|adj.|/ik'sklu:siv/|độc quyền, dành riêng|Members receive exclusive offers.|marketing
+exemplary|adj.|/ig'zempləri/|mẫu mực|She received an award for exemplary service.|hr
+flaw|n.|/flɔ:/|khuyết điểm|Inspectors found a flaw in the design.|operations
+foster|v.|/'fɔstə/|thúc đẩy, nuôi dưỡng|The program fosters teamwork among staff.|hr
+hospitality|n.|/hɔspi'tæliti/|ngành khách sạn; lòng hiếu khách|She works in the hospitality industry.|travel
+impede|v.|/im'pi:d/|cản trở|Heavy traffic impeded the delivery trucks.|general
+inadvertently|adv.|/inəd'və:təntli/|vô tình|The file was inadvertently deleted.|general
+incorporate|v.|/in'kɔ:pəreit/|kết hợp, đưa vào|The design incorporates feedback from customers.|general
+indefinitely|adv.|/in'definitli/|vô thời hạn|The store is closed indefinitely.|general
+influential|adj.|/influ'enʃəl/|có ảnh hưởng|She is an influential figure in the industry.|general
+informative|adj.|/in'fɔ:mətiv/|cung cấp nhiều thông tin|The seminar was informative and well organized.|events
+insight|n.|/'insait/|sự hiểu biết sâu sắc|The survey gave us insight into customer needs.|general
+integral|adj.|/'intigrəl/|thiết yếu, không thể thiếu|Teamwork is integral to our success.|general
+invaluable|adj.|/in'væljuəbl/|vô giá, rất quý|Her experience has been invaluable to the team.|general
+irrelevant|adj.|/i'relivənt/|không liên quan|Please ignore the irrelevant details.|general
+jeopardize|v.|/'dʒepədaiz/|gây nguy hại|Delays could jeopardize the whole project.|general
+lapse|v.|/læps/|hết hạn, mất hiệu lực|Your membership will lapse if you do not renew.|legal
+legitimate|adj.|/li'dʒitimit/|hợp pháp, chính đáng|We only deal with legitimate suppliers.|legal
+leverage|v.|/'li:vəridʒ/|tận dụng|The firm leveraged its brand to enter new markets.|finance
+liaison|n.|/li'eizɔn/|người liên lạc, sự liên lạc|She acts as a liaison between the two departments.|office
+merit|n.|/'merit/|giá trị, ưu điểm|Applicants will be judged on merit.|hr
+mutual|adj.|/'mju:tʃuəl/|chung, lẫn nhau|The contract was ended by mutual agreement.|legal
+noteworthy|adj.|/'nəutwə:ði/|đáng chú ý|The results are noteworthy.|general
+obsolete|adj.|/'ɔbsəli:t/|lỗi thời|The old equipment has become obsolete.|tech
+outdated|adj.|/aut'deitid/|lạc hậu|The website looks outdated.|tech
+oversight|n.|/'əuvəsait/|sơ suất; sự giám sát|The error was due to an oversight.|general
+partially|adv.|/'pɑ:ʃəli/|một phần|The road is partially closed for repairs.|general
+persistent|adj.|/pə'sistənt/|kiên trì; dai dẳng|Persistent efforts led to the deal.|general
+pertinent|adj.|/'pə:tinənt/|thích đáng, liên quan|Please provide all pertinent information.|office
+phase|n.|/feiz/|giai đoạn|The first phase of construction ends in June.|general
+pioneer|n.|/paiə'niə/|người tiên phong|The firm is a pioneer in solar energy.|general
+pledge|v.|/pledʒ/|cam kết|The company pledged to reduce its waste.|general
+precede|v.|/pri'si:d/|đi trước|A short film will precede the main presentation.|events
+predecessor|n.|/'pri:disesə/|người tiền nhiệm|My predecessor left detailed notes.|hr
+premiere|n.|/'premieə/|buổi công chiếu, ra mắt|The film's premiere is on Friday.|events
+preside|v.|/pri'zaid/|chủ trì|Ms. Lee will preside over the meeting.|office
+proactive|adj.|/prəu'æktiv/|chủ động|We take a proactive approach to customer service.|service
+proficiency|n.|/prə'fiʃənsi/|sự thành thạo|Proof of English proficiency is required.|hr
+prolong|v.|/prə'lɔŋ/|kéo dài|Regular care will prolong the life of the machine.|operations
+prominent|adj.|/'prɔminənt/|nổi bật, lỗi lạc|He is a prominent lawyer in the city.|general
+provision|n.|/prə'viʒən/|điều khoản; sự cung cấp|The contract has a provision for early payment.|legal
+prudent|adj.|/'pru:dənt/|thận trọng|It would be prudent to wait for the results.|finance
+rationale|n.|/ræʃə'nɑ:l/|cơ sở lý luận|Please explain the rationale for this decision.|general
+recipient|n.|/ri'sipiənt/|người nhận|The recipient must sign for the package.|operations
+reconcile|v.|/'rekənsail/|đối chiếu (số liệu); hòa giải|She reconciled the bank statement with the ledger.|finance
+redundant|adj.|/ri'dʌndənt/|dư thừa; bị cắt giảm|Many workers were made redundant.|hr
+refrain from|phr. v.|/ri'frein frɔm/|kiềm chế không|Please refrain from smoking in the lobby.|legal
+reinstate|v.|/ri:in'steit/|phục hồi, khôi phục|The service was reinstated on Monday.|service
+remedy|n.|/'remidi/|biện pháp khắc phục|The company offered a remedy for the problem.|service
+replicate|v.|/'replikeit/|sao chép, tái tạo|The lab could not replicate the results.|operations
+resilient|adj.|/ri'ziliənt/|kiên cường, phục hồi nhanh|The economy has proved resilient.|finance
+rigorous|adj.|/'rigərəs/|nghiêm ngặt|All products undergo rigorous testing.|operations
+scrutiny|n.|/'skru:tini/|sự xem xét kỹ lưỡng|The accounts are under close scrutiny.|finance
+sequence|n.|/'si:kwəns/|trình tự|Follow the steps in the correct sequence.|general
+simultaneously|adv.|/siməl'teiniəsli/|đồng thời|The software can process several tasks simultaneously.|tech
+solicit|v.|/sə'lisit/|thu hút, xin (ý kiến, tiền)|We solicit feedback from every customer.|marketing
+sophisticated|adj.|/sə'fistikeitid/|tinh vi, phức tạp|The factory uses sophisticated machinery.|operations
+stringent|adj.|/'strindʒənt/|nghiêm ngặt|The industry has stringent safety standards.|legal
+subtle|adj.|/'sʌtl/|tinh tế, khó nhận ra|There is a subtle difference between the two models.|general
+supplement|n.|/'sʌplimənt/|phần bổ sung|A supplement to the manual is available online.|office
+surpass|v.|/sə:'pɑ:s/|vượt qua|Sales surpassed last year's record.|finance
+sustainable|adj.|/sə'steinəbl/|bền vững|The firm invests in sustainable energy.|general
+tangible|adj.|/'tændʒəbl/|hữu hình, rõ ràng|We have seen tangible results from the program.|general
+tenure|n.|/'tenjuə/|nhiệm kỳ, thời gian công tác|During her tenure, sales doubled.|hr
+transition|n.|/træn'ziʃən/|sự chuyển tiếp|The transition to the new system went smoothly.|general
+tremendous|adj.|/tri'mendəs/|to lớn, rất nhiều|The event was a tremendous success.|general
+unanimous|adj.|/ju:'næniməs/|nhất trí|The board's decision was unanimous.|office
+uphold|v.|/ʌp'həuld/|duy trì, giữ vững|The court upheld the original decision.|legal
+volunteer|n.|/vɔlən'tiə/|tình nguyện viên|Volunteers will help set up the event.|events
+vulnerable|adj.|/'vʌlnərəbl/|dễ bị tổn thương|The system is vulnerable to attack.|tech
+warrant|v.|/'wɔrənt/|đáng, biện minh cho|The problem warrants immediate attention.|general
+widespread|adj.|/'waidspred/|phổ biến, lan rộng|There is widespread support for the plan.|general
+yield|v.|/ji:ld/|mang lại, sinh ra|The investment yielded a 10 percent return.|finance

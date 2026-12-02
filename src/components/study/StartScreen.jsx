@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { PRACTICE_MAX } from "../../lib/constants";
 import { words } from "../../lib/words";
-import { levelOf, LEVELS, LEVEL_LABEL } from "../../lib/levels";
+import { priorityOf, PRIORITY_LABEL } from "../../lib/levels";
+import { paceForExam } from "../../lib/plan";
+import { paceText } from "../stats/ExamGoal";
 import WeekStrip from "../WeekStrip";
 
 export default function StartScreen({
@@ -26,6 +28,8 @@ export default function StartScreen({
   streak,
   week,
   backupStale,
+  settings,
+  applyPace,
 }) {
   const {
     lists,
@@ -47,16 +51,23 @@ export default function StartScreen({
   const { lastIds, undo } = study;
   const nothingDue = dueQueue.length === 0;
 
-  // Hôm nay có bao nhiêu từ mới ở từng mức độ (kho chung), vd. "12 cơ bản · 3 trung cấp"
+  // Hôm nay có bao nhiêu từ mới ở từng nhóm ưu tiên TOEIC (kho chung), vd. "18 toeic ưu tiên · 2 hữu ích chung"
   const todayNew = newWords.slice(0, Math.max(0, Math.min(remainingNew, newWords.length)));
-  const lvCount = { 1: 0, 2: 0, 3: 0 };
-  todayNew.forEach((w) => (lvCount[levelOf(w)] += 1));
+  const pCount = { 1: 0, 2: 0, 3: 0 };
+  todayNew.forEach((w) => (pCount[priorityOf(w)] += 1));
   const todayNewBreakdown =
     todayNew.length > 0
-      ? LEVELS.filter((l) => lvCount[l] > 0)
-          .map((l) => `${lvCount[l]} ${LEVEL_LABEL[l].toLowerCase()}`)
+      ? [1, 2, 3]
+          .filter((p) => pCount[p] > 0)
+          .map((p) => `${pCount[p]} ${PRIORITY_LABEL[p].toLowerCase()}`)
           .join(" · ")
       : "";
+  // Nhịp học theo ngày thi
+  const goalTier = settings?.goalTier === 2 ? 2 : 1;
+  const pace = isMain
+    ? paceForExam({ examDate: settings?.examDate, unseen: newWords, goalTier })
+    : null;
+  const paceN = pace ? Math.min(100, Math.max(5, pace.perDay)) : 0;
 
   return (
     <div className="start">
@@ -133,6 +144,28 @@ export default function StartScreen({
           {nothingDue ? "Đã hoàn thành" : "Bắt đầu học"}
         </button>
       </div>
+
+      {isMain && pace && pace.status !== "past" && (
+        <div className="pace-box">
+          <b>Kế hoạch thi:</b> {paceText(pace, goalTier)}
+          {pace.perDay > 0 && paceN !== newLimit && applyPace && (
+            <button className="link-btn" onClick={() => applyPace(paceN)}>
+              Đặt {paceN} từ mới/ngày
+            </button>
+          )}
+        </div>
+      )}
+      {isMain && (!pace || pace.status === "past") && (
+        <button className="link-btn" onClick={() => setTab("stats")}>
+          Đặt ngày thi để app tính số từ mới mỗi ngày →
+        </button>
+      )}
+
+      {isMain && (
+        <button className="link-btn" onClick={() => setTab("stats")}>
+          Bản đồ chinh phục: xem chủ đề nào còn yếu →
+        </button>
+      )}
 
       {week && <WeekStrip week={week} />}
 

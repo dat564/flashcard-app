@@ -2,13 +2,14 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { words } from "../lib/words";
 import { isHard, statusOf } from "../lib/srs";
-import { levelOf, LEVEL_LABEL, LEVELS } from "../lib/levels";
+import { levelOf, LEVEL_LABEL, LEVELS, TOPIC_LABEL } from "../lib/levels";
 import WordRow from "./WordRow";
 
 export default function LibraryTab({ cards, speak }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [level, setLevel] = useState("all");
+  const [topic, setTopic] = useState("all"); // chủ đề TOEIC: "all" | mã chủ đề | "none" (chưa thuộc chủ đề nào)
   const [shown, setShown] = useState(100);
 
   const filtered = useMemo(() => {
@@ -22,11 +23,12 @@ export default function LibraryTab({ cards, speak }) {
         );
       if (!match) return false;
       if (level !== "all" && levelOf(w) !== +level) return false;
+      if (topic === "none" ? w.t : topic !== "all" && w.t !== topic) return false;
       const c = cards[w.id];
       if (filter === "hard") return isHard(c);
       return filter === "all" || statusOf(c, now) === filter;
     });
-  }, [query, filter, level, cards]);
+  }, [query, filter, level, topic, cards]);
 
   return (
     <section className="page">
@@ -69,6 +71,22 @@ export default function LibraryTab({ cards, speak }) {
               {LEVEL_LABEL[l]}
             </option>
           ))}
+        </select>
+        <select
+          aria-label="Chủ đề TOEIC"
+          value={topic}
+          onChange={(e) => {
+            setTopic(e.target.value);
+            setShown(100);
+          }}
+        >
+          <option value="all">Mọi chủ đề TOEIC</option>
+          {Object.entries(TOPIC_LABEL).map(([k, label]) => (
+            <option key={k} value={k}>
+              {label}
+            </option>
+          ))}
+          <option value="none">Chưa phân chủ đề</option>
         </select>
       </div>
       <div className="table">

@@ -19,8 +19,11 @@ import DataBackup from "./stats/DataBackup";
 import FsrsTuner from "./stats/FsrsTuner";
 import ReminderSettings from "./stats/ReminderSettings";
 import RetentionPanel from "./stats/RetentionPanel";
+import ExamGoal from "./stats/ExamGoal";
+import ConquestMap from "./stats/ConquestMap";
 
 export default function StatsTab({
+  onStudyTopic,
   progress,
   setProgress,
   data,
@@ -107,6 +110,14 @@ export default function StatsTab({
       </div>
 
       <div className="panels">
+        <ConquestMap data={data} cards={progress.cards} onStudyTopic={onStudyTopic} />
+        <ExamGoal
+          progress={progress}
+          setProgress={setProgress}
+          data={data}
+          newLimit={newLimit}
+          setNewLimit={setNewLimit}
+        />
         <div className="panel">
           <h3>Tiến độ tổng</h3>
           <div className="track big">
@@ -151,7 +162,8 @@ export default function StatsTab({
             ))}
           </select>
           <p className="muted">
-            "Phổ biến trước": học từ thông dụng trước, từ ít gặp sau (hợp khi mới bắt đầu).
+            "Ưu tiên TOEIC": từ hay gặp trong đề học trước (xen kẽ các chủ đề), từ đời thường như
+            horse hay spider học sau cùng. "Phổ biến trước": theo độ phổ biến của tiếng Anh nói chung.
             Chỉ ảnh hưởng các từ chưa học.
           </p>
           <h3>Từ mới mỗi ngày (kho chung)</h3>

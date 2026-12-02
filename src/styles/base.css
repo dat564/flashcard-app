@@ -1,20 +1,20 @@
 /* Biến màu, reset, khung app, thanh điều hướng, vùng nội dung */
 :root {
-  --bg: #ffffff;
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --surface-2: #f6f7fb;
-  --ink: #171a2e;
-  --muted: #6a6f8a;
-  --line: #e6e8f2;
-  --accent: #4f46e5;
-  --accent-2: #6d63f5;
-  --accent-soft: #eeedff;
+  --surface-2: #f1f4f9;
+  --ink: #20283b;
+  --muted: #68748a;
+  --line: #e2e7f0;
+  --accent: #5964d8;
+  --accent-2: #7882eb;
+  --accent-soft: #eef0ff;
   --again: #e5484d;
   --hard: #e8890c;
   --good: #3b6df0;
   --easy: #1ea56f;
-  --shadow: 0 1px 2px rgba(23, 26, 46, 0.04),
-    0 14px 40px -14px rgba(23, 26, 46, 0.18);
+  --shadow: 0 1px 2px rgba(31, 43, 67, 0.035),
+    0 16px 40px -18px rgba(31, 43, 67, 0.16);
   --card-front: #ffffff;
   --card-back: linear-gradient(155deg, #4f46e5 0%, #6d63f5 100%);
   --halo: rgba(255, 255, 255, 0.9);

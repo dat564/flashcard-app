@@ -16,7 +16,7 @@ const learned = (id) => ({ reps: 2, interval: 3, lapses: 0, dueAt: NOW - 1000, l
 // due: các id đã học và đang đến hạn (thẻ ôn lại); các từ còn lại là từ mới
 function setup({ due = [] } = {}) {
   return renderHook(() => {
-    const [progress, setProgress] = useState({ cards: Object.fromEntries(due.map((id) => [id, learned(id)])), stats: {} });
+    const [progress, setProgress] = useState({ cards: Object.fromEntries(due.map((id) => [id, learned(id)])), stats: {}, settings: { introNew: false } });
     const data = {
       cards: progress.cards,
       deck: WORDS,

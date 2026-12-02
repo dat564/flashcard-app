@@ -54,3 +54,17 @@
 .main.main-study {
   overflow: hidden;
 }
+
+/* Màn "Tổng kết phiên học" (hiện khi thoát giữa chừng): tab Học khóa cuộn ở mức trang
+   (.main-study { overflow: hidden }), nên màn này phải tự cuộn bên trong, và nút "Xong" /
+   "Học thêm" luôn nằm sát đáy để không bao giờ bị cắt. */
+.study > .summary {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; padding-bottom: 0;
+}
+.study > .summary .summary-actions {
+  position: sticky; bottom: 0; z-index: 2; margin-top: auto;
+  padding: 12px 0 10px; background: linear-gradient(to bottom, transparent, var(--bg) 28%);
+}
+/* các màn khác trong tab Học cũng không được cắt nội dung khi thấp màn hình */
+.study > .start { overflow-y: auto; overscroll-behavior: contain; }

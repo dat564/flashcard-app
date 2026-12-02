@@ -19,7 +19,7 @@ const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, word: `w${i 
 function setup(n = 4) {
   const WORDS = mk(n);
   return renderHook(() => {
-    const [progress, setProgress] = useState({ cards: {}, stats: {} });
+    const [progress, setProgress] = useState({ cards: {}, stats: {}, settings: { introNew: false } });
     const wordById = new Map(WORDS.map((w) => [w.id, w]));
     const data = {
       cards: progress.cards,

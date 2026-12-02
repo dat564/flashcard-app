@@ -105,6 +105,11 @@ export default function App() {
             streak={streak}
             week={week}
             backupStale={backupStale}
+            settings={progress.settings}
+            applyPace={(n) => {
+              setNewLimit(n);
+              setProgress((p) => ({ ...p, settings: { ...p.settings, newPerDay: n } }));
+            }}
           />
         )}
         {(tab === "exam" || examSeen) && (
@@ -150,6 +155,7 @@ export default function App() {
             today={today}
             setToast={setToast}
             endSession={endAll}
+            onStudyTopic={study.startTopic}
           />
         )}
       </main>

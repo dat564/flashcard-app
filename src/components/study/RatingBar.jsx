@@ -4,7 +4,25 @@ import { fmtInterval, nextSchedule } from "../../lib/srs";
 
 const ICONS = { again: X, good: Check };
 
-export default function RatingBar({ card, practice, relearning, onRate }) {
+export default function RatingBar({ card, practice, relearning, intro, onRate }) {
+  // Lần đầu gặp từ mới: chỉ đọc + nghe rồi tiếp tục (lát nữa sẽ tự kiểm tra, lúc đó mới chấm)
+  if (intro)
+    return (
+      <div className="actions">
+        <div className="rating single">
+          <button className="rate good" onClick={() => onRate("good")}>
+            <b>
+              <Check size={18} /> Đã xem · Tiếp tục
+            </b>
+            <small>Lát nữa bạn sẽ tự kiểm tra từ này →</small>
+          </button>
+        </div>
+        <button className="known-btn" title="Phím tắt: 3" onClick={() => onRate("known")}>
+          <Sparkles size={14} /> Đã biết từ này · ôn lại sau{" "}
+          {fmtInterval(nextSchedule(card, "known").interval)}
+        </button>
+      </div>
+    );
   return (
     <div className="actions">
       <div className="rating">

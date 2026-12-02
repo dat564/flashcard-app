@@ -24,6 +24,9 @@ export const BACKLOG_NEW_STOP = 150; // tổng thẻ đến hạn trong ngày v�
 export const KNOWN_DAYS = 30; // nút "Đã biết từ này": hẹn ôn lại sau chừng này ngày
 export const CHUNK_SIZE = 50; // sau mỗi chừng này thẻ thì hỏi nghỉ hay học tiếp
 export const CHUNK_MIN_LEFT = 10; // chỉ hỏi nghỉ nếu còn nhiều hơn chừng này thẻ
+export const INTRO_GAP = 5; // từ mới: sau khi XEM (giới thiệu), tự kiểm tra lại sau chừng này thẻ
+export const TOPIC_NEW_MAX = 10; // "Học vùng này" trên Bản đồ chinh phục: tối đa từ mới / thẻ ôn mỗi lượt
+export const TOPIC_REVIEW_MAX = 30;
 export const RELEARN_GAP = 3; // thẻ "Chưa nhớ" được hỏi lại 1 lần sau chừng này thẻ trong cùng phiên
 // "Từ khó"
 export const HARD_LAPSES = 3;

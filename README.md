@@ -29,7 +29,14 @@ npm run deploy   # kiểm tra dữ liệu → chạy test → build → đẩy d
 > Khi sửa code mà muốn người dùng nhận bản mới ngay, đổi `VERSION` trong `public/sw.js`.
 
 ## Tính năng
-- Bộ flashcard ~3.500 từ lấy từ `src/data/words/*.json` (có thể thêm nhiều file).
+- **Ưu tiên TOEIC**: mỗi từ có mức ưu tiên `p` (1 hay gặp trong đề · 2 hữu ích chung · 3 ít giá trị cho TOEIC như horse, spider) và chủ đề `t` (Văn phòng, Nhân sự, Tài chính, Marketing, Sản xuất, Du lịch, Dịch vụ, Pháp lý, Công nghệ, Cơ sở vật chất, Sự kiện, Từ vựng chung). Thứ tự học từ mới mặc định là **Ưu tiên TOEIC** (xen kẽ chủ đề). Gắn lại nhãn: `python scripts/tag_toeic.py`; thêm từ TOEIC: sửa `scripts/toeic-core.txt` rồi `python scripts/build_toeic_core.py && python scripts/tag_toeic.py`.
+- **Từ mới học 2 bước**: lần đầu chỉ xem & nghe (không chấm), sau 5 thẻ tự kiểm tra lại, lúc đó mới tính vào lịch FSRS. Tắt được ở Thống kê → Kế hoạch thi TOEIC.
+- **Kế hoạch thi TOEIC**: nhập ngày thi, app tính cần học bao nhiêu từ mới/ngày (chừa 7 ngày cuối để ôn) và hiện ở màn hình bắt đầu; một chạm để áp dụng.
+- **Chế độ \"Điền câu\"** (cạnh Anh→Việt và Việt→Anh): hiện câu ví dụ với chỗ trống, bạn nhớ từ trong ngữ cảnh như Part 5.
+- **Quiz Part 5**: ưu tiên từ sắp quên / hay sai; đáp án nhiễu cùng họ từ (success/successful/successfully) để luyện đúng dạng từ.
+- **Bản đồ chinh phục** (Thống kê): quả địa cầu xoay tự do bằng canvas (kéo theo mọi hướng, không bị khóa ở cực; tự xoay chậm; chạm vùng để xoay tới). 12 chủ đề TOEIC = 12 vùng đất, **diện tích tỉ lệ với số từ của chủ đề**, ngăn cách bằng biển, có đảo nhỏ và bờ biển tự nhiên. Phần đất đã chinh phục lan từ trung tâm ra bờ theo mức nhớ vững (stability FSRS ≥ 7 ngày = vững, ≥ 21 ngày = thuộc), 3 sao = đã chinh phục. Bản đồ dựng một lần từ số từ từng chủ đề (`src/lib/worldmap.js`), vẽ từng điểm ảnh (`src/lib/globeRender.js`). Chế độ tối có **đèn thành phố** trang trí như ảnh trái đất ban đêm (không phụ thuộc mức chinh phục). Test vẽ canvas thật (tùy chọn): `npm i --no-save @napi-rs/canvas`.
+- Kho từ có bộ lọc theo chủ đề TOEIC.
+- Bộ flashcard ~4.150 từ lấy từ `src/data/words/*.json` (có thể thêm nhiều file): ~3.500 từ phổ thông + ~650 **từ và cụm từ TOEIC cốt lõi** (`words-toeic-core.json`: invoice, refund, reimburse, itinerary, warranty, cụm động từ, từ vựng nghe Part 1–4, từ vựng đọc Part 7...).
 - Học từ đến hạn + giới hạn từ mới mỗi ngày; chế độ luyện tập không đổi lịch ôn.
 - Hai mức đánh giá: **Chưa nhớ / Đã nhớ** (vuốt trái/phải, phím ←/→ hoặc 1/2).
 - Lịch ôn bằng **FSRS** (thư viện `ts-fsrs`, tham số mặc định): mỗi thẻ có độ bền (stability) và độ khó (difficulty); khoảng ôn tính theo ngày, tối đa 365 ngày.

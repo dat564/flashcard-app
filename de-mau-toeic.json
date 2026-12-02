@@ -1,0 +1,53 @@
+﻿{
+  "title": "Đề TOEIC mẫu của tôi",
+  "description": "File mẫu để nhập đề vào TOEIC Recall. Thay nội dung câu hỏi và đáp án theo đề của bạn.",
+  "units": [
+    {
+      "part": 5,
+      "questions": [
+        {
+          "text": "Employees must submit their reports ------ the end of the month.",
+          "options": ["by", "until", "during", "since"],
+          "answer": "A",
+          "explanation": "by + mốc thời gian: chậm nhất vào lúc đó.",
+          "tags": ["Ngữ pháp", "Giới từ"]
+        }
+      ]
+    },
+    {
+      "part": 2,
+      "transcript": ["Where is the meeting room?"],
+      "questions": [
+        {
+          "options": ["On the third floor.", "At nine o'clock.", "Yes, I did."],
+          "answer": "A",
+          "explanation": "Where hỏi địa điểm."
+        }
+      ]
+    },
+    {
+      "part": 3,
+      "transcript": ["Woman: Did you finish the report?", "Man: Almost. I'll send it this afternoon."],
+      "questions": [
+        {
+          "text": "What will the man do this afternoon?",
+          "options": ["Send a report", "Visit a client", "Order lunch", "Cancel a meeting"],
+          "answer": "A",
+          "explanation": "Người đàn ông nói sẽ gửi báo cáo vào buổi chiều."
+        }
+      ]
+    },
+    {
+      "part": 7,
+      "passages": ["From: Human Resources\nSubject: Training\nThe training session will be held on Wednesday at 10 A.M."],
+      "questions": [
+        {
+          "text": "When will the training take place?",
+          "options": ["Monday", "Tuesday", "Wednesday", "Friday"],
+          "answer": "C",
+          "explanation": "Thông báo cho biết buổi đào tạo diễn ra vào Wednesday."
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { shuffle } from "./utils";
 import { QUIZ_LEN } from "./constants";
+import { retrievability } from "./srs";
 
 /* ---------- Chia dạng từ (số nhiều / -ed / -ing) ---------- */
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -55,7 +56,17 @@ export function makeBlank(w) {
   return null;
 }
 
-// 3 đáp án nhiễu: cùng từ loại, cùng số chữ, chia cùng dạng với đáp án
+// Cùng họ từ (success / successful / successfully / succeed): chung ≥ 5 chữ cái đầu và ≥ 70% từ ngắn hơn.
+// Đây chính là kiểu bẫy "chọn đúng dạng từ" của Part 5.
+export function sameFamily(a, b) {
+  const x = a.toLowerCase(), y = b.toLowerCase();
+  if (x === y || x.includes(" ") || y.includes(" ")) return false;
+  let n = 0;
+  while (n < x.length && n < y.length && x[n] === y[n]) n++;
+  return n >= 5 && n >= Math.min(x.length, y.length) * 0.7;
+}
+
+// 3 đáp án nhiễu: ưu tiên cùng họ từ (khác dạng), rồi cùng từ loại, cùng số chữ, chia cùng dạng với đáp án
 function pickDistractors(answer, kind, pos, pool, sentenceLower) {
   const wc = answer.trim().split(/\s+/).length;
   const lower = answer.toLowerCase();
@@ -71,11 +82,13 @@ function pickDistractors(answer, kind, pos, pool, sentenceLower) {
       );
     })
   );
-  const same = cand.filter((d) => d.pos && d.pos === pos);
-  const rest = cand.filter((d) => !(d.pos && d.pos === pos));
+  const fam = cand.filter((d) => sameFamily(lower, (d.word || "").trim()));
+  const famSet = new Set(fam);
+  const same = cand.filter((d) => !famSet.has(d) && d.pos && d.pos === pos);
+  const rest = cand.filter((d) => !famSet.has(d) && !(d.pos && d.pos === pos));
   const out = [];
   const seen = new Set([lower]);
-  for (const d of [...same, ...rest]) {
+  for (const d of [...fam, ...same, ...rest]) {
     const form = FORMS[kind](d.word.trim().toLowerCase());
     if (seen.has(form) || sentenceLower.includes(form)) continue;
     seen.add(form);
@@ -90,9 +103,14 @@ export function buildBlankPool(deck) {
   return deck.map((w) => ({ w, b: makeBlank(w) })).filter((x) => x.b);
 }
 
-// Tạo tối đa QUIZ_LEN câu; ưu tiên từ đã học, thiếu thì lấy từ chưa học
-export function buildQuizItems({ blankPool, deck, cards, allWords }) {
-  const learned = shuffle(blankPool.filter((x) => cards[x.w.id]));
+// Tạo tối đa QUIZ_LEN câu; ưu tiên từ đã học (từ sắp quên / hay sai nhất trước), thiếu thì lấy từ chưa học
+export function buildQuizItems({ blankPool, deck, cards, allWords, now = Date.now() }) {
+  const weak = (x) => {
+    const c = cards[x.w.id];
+    return retrievability(c, now) - Math.min(0.3, (c.lapses || 0) * 0.1); // quên nhiều lần → lên đầu
+  };
+  // shuffle trước rồi sort ổn định: các từ ngang điểm vẫn xáo ngẫu nhiên
+  const learned = shuffle(blankPool.filter((x) => cards[x.w.id])).sort((a, b) => weak(a) - weak(b));
   const fresh = shuffle(blankPool.filter((x) => !cards[x.w.id]));
   const pool = deck.length >= 30 ? deck : [...deck, ...allWords];
   const items = [];

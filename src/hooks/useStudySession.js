@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { PRACTICE_MAX } from "../lib/constants";
-import { nextSchedule, insertRelearn } from "../lib/srs";
+import { PRACTICE_MAX, INTRO_GAP, TOPIC_NEW_MAX, TOPIC_REVIEW_MAX } from "../lib/constants";
+import { nextSchedule, insertRelearn, dueAt } from "../lib/srs";
 import { shouldBreak } from "../lib/chunks";
 import { logReview, removeReview } from "../lib/storage";
 import { shuffle } from "../lib/utils";
@@ -24,7 +24,7 @@ export function useStudySession({
   const { cards, deck, wordById, newWords, dueQueue, hardIds } = data;
   const { speak, autoSpeak, voiceMode } = speech;
 
-  const [direction, setDirection] = useState("en-vi");
+  const [direction, setDirection] = useState("en-vi"); // "en-vi" | "vi-en" | "cloze" (điền từ vào câu)
   const [showAnswer, setShowAnswer] = useState(false);
   const [session, setSession] = useState([]);
   const [index, setIndex] = useState(0);
@@ -35,11 +35,19 @@ export function useStudySession({
   const [tally, setTally] = useState([]); // các lượt chấm trong phiên: {id, r, isNew, pass, t}
   const [meta, setMeta] = useState({ startedAt: 0, mode: "due" });
   const [summary, setSummary] = useState(null); // tổng kết phiên vừa xong (hiện cho tới khi bấm Xong)
+  const [introduced, setIntroduced] = useState([]); // từ mới đã XEM (giới thiệu) trong phiên, chờ tự kiểm tra
   const [pause, setPause] = useState(null); // nghỉ giữa phiên: {done, left, good, again} hoặc null
   const spokenRef = useRef(""); // thẻ đã tự đọc, để không đọc lặp
 
   const enVi = direction === "en-vi";
+  const cloze = direction === "cloze";
+  const introOn = progress.settings?.introNew !== false; // học từ mới 2 bước: xem → tự kiểm tra
+  const startsIntro = (id, seen, prac = practice) =>
+    introOn && !prac && id != null && !cards[id] && !seen.includes(id);
   const current = session[index] ? wordById.get(session[index]) : null;
+  // Lần đầu gặp từ mới: chỉ để ĐỌC + NGHE (không chấm, không đổi lịch); vài thẻ sau mới tự kiểm tra
+  const isIntro = !!current && startsIntro(current.id, introduced);
+  const showEn = enVi || isIntro; // thẻ giới thiệu luôn hiện từ tiếng Anh + nghĩa + ví dụ
   const lastIds =
     lastSession && lastSession.deckId === deckId
       ? lastSession.ids.filter((id) => wordById.has(id))
@@ -59,6 +67,7 @@ export function useStudySession({
   /* ---------- chấm điểm ---------- */
   function setRating(rating) {
     if (!current) return;
+    if (isIntro && rating !== "known") return finishIntro();
     const old = cards[current.id];
     const again = rating === "again";
     const known = rating === "known"; // "Đã biết từ này" (từ mới) / "Quá dễ" (thẻ đang ôn)
@@ -82,6 +91,7 @@ export function useStudySession({
     setTally(nextTally);
     setUndo({
       tally,
+      introduced,
       logT,
       session,
       index,
@@ -148,7 +158,7 @@ export function useStudySession({
     } else {
       setSession(nextSession);
       setIndex(next);
-      setShowAnswer(false);
+      setShowAnswer(startsIntro(nextSession[next], introduced));
       // nghỉ giữa phiên sau mỗi CHUNK_SIZE thẻ
       const done = nextTally.filter((e) => e.pass === 1).length;
       const left = nextSession.length - next;
@@ -162,6 +172,17 @@ export function useStudySession({
         });
       }
     }
+  }
+
+  // Xong bước xem từ mới: không ghi lịch/thống kê, hẹn tự kiểm tra sau INTRO_GAP thẻ
+  function finishIntro() {
+    const seen = [...introduced, current.id];
+    const nextSession = insertRelearn(session, index, current.id, INTRO_GAP);
+    setUndo({ intro: true, session, index, introduced, tally, relearn });
+    setIntroduced(seen);
+    setSession(nextSession);
+    setIndex(index + 1);
+    setShowAnswer(startsIntro(nextSession[index + 1], seen));
   }
 
   // Bay thẻ ra (thẻ kế tiếp nhô lên cùng lúc) rồi mới ghi kết quả
@@ -192,6 +213,18 @@ export function useStudySession({
   function undoLast() {
     if (!undo || swipe.leavingRef.current) return;
     const u = undo;
+    if (u.intro) {
+      // hoàn tác bước xem từ mới: chỉ trả lại hàng đợi
+      setUndo(null);
+      setTally(u.tally || []);
+      setRelearn(u.relearn || []);
+      setIntroduced(u.introduced || []);
+      setSession(u.session);
+      setIndex(u.index);
+      setShowAnswer(true);
+      setToast("Đã hoàn tác thẻ vừa rồi");
+      return;
+    }
     if (u.logT) removeReview(u.id, u.logT); // bỏ dòng nhật ký của lượt vừa hoàn tác
     setProgress((p) => {
       const st = { ...(p.stats || {}) };
@@ -207,15 +240,30 @@ export function useStudySession({
     setPause(null);
     setTally(u.tally || []);
     setRelearn(u.relearn || []);
+    setIntroduced(u.introduced || []);
     setSession(u.session);
     setIndex(u.index);
-    setShowAnswer(false);
+    setShowAnswer(!u.practice && introOn && !u.old && !(u.introduced || []).includes(u.id));
     setTab("study");
     setToast("Đã hoàn tác thẻ vừa rồi");
   }
 
   // mode: "due" | "more" | "learned" | "last" | "all" | "hard"
   // "due" và "more" tính vào lịch ôn; các chế độ còn lại chỉ luyện tập.
+  // Học một chủ đề (vùng trên Bản đồ chinh phục): thẻ đến hạn của chủ đề trước, rồi vài từ mới.
+  // Tính như phiên học thật (đổi lịch FSRS), từ mới vẫn qua bước xem → tự kiểm tra.
+  function topicIds(code) {
+    const now = Date.now();
+    const inTopic = deck.filter((w) => w.t === code);
+    const due = inTopic
+      .filter((w) => cards[w.id] && dueAt(cards[w.id]) <= now)
+      .sort((a, b) => dueAt(cards[a.id]) - dueAt(cards[b.id]))
+      .slice(0, TOPIC_REVIEW_MAX);
+    const fresh = inTopic.filter((w) => !cards[w.id]).slice(0, TOPIC_NEW_MAX);
+    return [...due, ...fresh].map((w) => w.id);
+  }
+  const startTopic = (code) => startStudy(`topic:${code}`);
+
   function startStudy(mode = "due") {
     let ids;
     if (mode === "more")
@@ -230,14 +278,20 @@ export function useStudySession({
     else if (mode === "last") ids = shuffle(lastIds);
     else if (mode === "all") ids = shuffle(deck.map((w) => w.id));
     else if (mode === "hard") ids = shuffle(hardIds);
+    else if (mode.startsWith("topic:")) ids = topicIds(mode.slice(6));
     else ids = dueQueue.map((w) => w.id);
-    if (!ids.length) return;
+    if (!ids.length) {
+      if (mode.startsWith("topic:")) setToast("Vùng này chưa có thẻ nào cần học hay ôn.");
+      return;
+    }
+    const isPractice = ["learned", "last", "all", "hard"].includes(mode);
     // Đang trong cú chạm của người dùng: mở khóa âm thanh và tải sẵn vài từ đầu
     unlockAudio();
     ids.slice(0, 3).forEach((id) => preloadAudio(wordById.get(id)?.word));
     if (mode !== "last") setLastSession({ deckId, ids });
     setUndo(null);
     setRelearn([]);
+    setIntroduced([]);
     setTally([]);
     setSummary(null);
     setPause(null);
@@ -245,14 +299,14 @@ export function useStudySession({
     spokenRef.current = "";
     // Đọc luôn từ đầu tiên ngay trong cú chạm (iOS chỉ cho phát tiếng ở đây)
     const first = wordById.get(ids[0]);
-    if (autoSpeak && direction === "en-vi" && first) {
+    if (autoSpeak && (direction === "en-vi" || startsIntro(ids[0], [], isPractice)) && first) {
       spokenRef.current = `${ids[0]}-0`;
       speak(first.word);
     }
-    setPractice(["learned", "last", "all", "hard"].includes(mode));
+    setPractice(isPractice);
     setSession(ids);
     setIndex(0);
-    setShowAnswer(false);
+    setShowAnswer(startsIntro(ids[0], [], isPractice));
     swipe.resetSwipe();
     setTab("study");
   }
@@ -261,6 +315,7 @@ export function useStudySession({
     setPause(null);
     setUndo(null);
     setRelearn([]);
+    setIntroduced([]);
     setTally([]);
     setSummary(null);
     setSession([]);
@@ -288,7 +343,7 @@ export function useStudySession({
   const dismissSummary = () => setSummary(null);
 
   const toggleDirection = () => {
-    setDirection((v) => (v === "en-vi" ? "vi-en" : "en-vi"));
+    setDirection((v) => (v === "en-vi" ? "vi-en" : v === "vi-en" ? "cloze" : "en-vi"));
     setShowAnswer(false);
   };
 
@@ -332,14 +387,14 @@ export function useStudySession({
 
   // Tự đọc: Anh → Việt đọc ngay khi thẻ hiện; Việt → Anh đọc khi lật ra đáp án
   useEffect(() => {
-    if (!autoSpeak || tab !== "study" || !current || !enVi || pause) return;
+    if (!autoSpeak || tab !== "study" || !current || !showEn || pause) return;
     const key = `${current.id}-${index}`;
     if (spokenRef.current === key) return; // đã đọc lúc vuốt / lúc bấm bắt đầu
     spokenRef.current = key;
     speak(current.word);
-  }, [current?.id, index, autoSpeak, enVi, tab, pause]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current?.id, index, autoSpeak, showEn, tab, pause]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!autoSpeak || tab !== "study" || !current || enVi || !showAnswer)
+    if (!autoSpeak || tab !== "study" || !current || showEn || !showAnswer)
       return;
     speak(current.word);
   }, [showAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -350,6 +405,8 @@ export function useStudySession({
     current,
     showAnswer,
     enVi,
+    cloze,
+    isIntro,
     practice,
     relearning,
     undo,
@@ -363,6 +420,7 @@ export function useStudySession({
     undoLast,
     startStudy,
     endSession,
+    startTopic,
     finishEarly,
     dismissSummary,
     toggleDirection,
