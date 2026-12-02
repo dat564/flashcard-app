@@ -13,6 +13,7 @@ import { useReminder } from "./hooks/useReminder";
 import Nav from "./components/Nav";
 import Toast from "./components/Toast";
 import StudyTab from "./components/study/StudyTab";
+import ExpeditionTab from "./components/ExpeditionTab";
 import LibraryTab from "./components/LibraryTab";
 import MineTab from "./components/MineTab";
 import StatsTab from "./components/StatsTab";
@@ -110,6 +111,13 @@ export default function App() {
               setNewLimit(n);
               setProgress((p) => ({ ...p, settings: { ...p.settings, newPerDay: n } }));
             }}
+          />
+        )}
+        {tab === "expedition" && (
+          <ExpeditionTab
+            progress={progress}
+            setProgress={setProgress}
+            speak={speech.speak}
           />
         )}
         {(tab === "exam" || examSeen) && (

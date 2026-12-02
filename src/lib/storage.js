@@ -13,6 +13,7 @@ const REVIEWS_LS_MAX = 20000;
 export const freshProgress = () => ({
   cards: {},
   stats: {},
+  expedition: { distanceMeters: 0, conqueredRegions: {} },
   lists: [],
   settings: { newPerDay: 20 },
   createdAt: Date.now(),

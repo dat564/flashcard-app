@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Brain,
+  Compass,
   FolderOpen,
   GraduationCap,
   Layers,
@@ -12,6 +13,7 @@ import {
 
 const TABS = [
   ["study", "Học", Layers],
+  ["expedition", "Thám hiểm", Compass],
   ["exam", "Luyện thi", GraduationCap],
   ["library", "Kho từ", Library],
   ["mine", "Từ của tôi", FolderOpen],
