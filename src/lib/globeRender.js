@@ -100,6 +100,7 @@ export function makePalette({ surface, accent } = {}) {
         fill3: [38, 84, 70],
         coast: [8, 14, 26],
         sel: a,
+        gold: [214, 156, 32],
         terrain: [116, 137, 126],
         atmo: [96, 150, 255],
         dark: true,
@@ -114,6 +115,7 @@ export function makePalette({ surface, accent } = {}) {
         fill3: [40, 126, 91],
         coast: [77, 126, 129],
         sel: a,
+        gold: [226, 170, 44],
         terrain: [166, 157, 127],
         atmo: [255, 255, 255],
         dark: false,
@@ -145,9 +147,9 @@ export function renderGlobe({
     pct = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const r = regions[i];
-    baseC[i] =
-      r.learned > 0 ? (r.stars === 3 ? pal.fill3 : pal.explored) : pal.fog;
-    fillC[i] = r.stars === 3 ? pal.fill3 : pal.fill;
+    const won = r.stars === 3; // đã chinh phục: đất vàng
+    baseC[i] = won ? pal.gold : r.learned > 0 ? pal.explored : pal.fog;
+    fillC[i] = won ? pal.gold : pal.fill;
     pct[i] = r.learned > 0 ? r.pct : 0;
   }
   const m0 = M[0],
@@ -254,6 +256,14 @@ export function renderGlobe({
         G += (grG - G) * k;
         B += (grB - B) * k;
       }
+      // quầng vàng quanh vùng đã chinh phục
+      if (r > 0.9 && r < 1.5 && regions[lab[t00] - 1]?.stars === 3) {
+        const k = clamp01(1 - (r - 1) / 0.5);
+        const glow = k * k * k * 0.85;
+        R += (255 - R) * glow;
+        G += (196 - G) * glow;
+        B += (52 - B) * glow;
+      }
       let spec = 0.2;
       const dl2 = x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2];
 
@@ -352,10 +362,11 @@ export function renderGlobe({
         lr *= relief;
         lg *= relief;
         lb *= relief;
-        const ring = clamp01(1 - (1 - rd) / 0.1) * 0.4;
-        lr += (coR - lr) * ring;
-        lg += (coG - lg) * ring;
-        lb += (coB - lb) * ring;
+        const won = regions[li].stars === 3;
+        const ring = clamp01(1 - (1 - rd) / 0.1) * (won ? 0.85 : 0.4);
+        lr += ((won ? 255 : coR) - lr) * ring;
+        lg += ((won ? 240 : coG) - lg) * ring;
+        lb += ((won ? 170 : coB) - lb) * ring;
         if (li === sel) {
           lr += (255 - lr) * 0.1;
           lg += (255 - lg) * 0.1;

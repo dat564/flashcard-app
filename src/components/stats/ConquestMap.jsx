@@ -40,6 +40,7 @@ import {
   projectPoint,
   renderGlobe,
 } from "../../lib/globeRender";
+import { createGlobeGL } from "../../lib/globeGL";
 import { buildWorld } from "../../lib/worldmap";
 import { buildRegionRoute } from "../../lib/regionRoute";
 
@@ -91,6 +92,7 @@ const AUTO_SPEED = 0.17;
 const IDLE_MS = 3500;
 const EASE = 0.8;
 const MAX_OMEGA = 9;
+const IDLE_FRAME_MS = 31; // đứng yên: ~30 khung/giây là đủ cho sóng và mây
 const WORLD_CACHE = new Map();
 
 const pct = (x) => Math.round(x * 100);
@@ -280,6 +282,11 @@ export default function ConquestMap({
     palAt: -1e9,
     colors: null,
     inited: false,
+    gl: undefined, // undefined: chưa thử; null: không dùng được GPU
+    glScale: 1,
+    frameEma: 0,
+    lastDraw: 0,
+    wasActive: false,
   });
 
   const readTheme = (cv) => {
@@ -299,25 +306,9 @@ export default function ConquestMap({
     };
   };
 
-  // mode: "rest" = đứng yên → vẽ full nét + chi tiết địa hình; "move"/"fast" = đang xoay/zoom → vẽ nhẹ để mượt
-  const draw = (mode = "rest") => {
-    const cv = canvasRef.current,
-      world = worldRef.current;
-    if (!cv || !world) return;
-    const ctx = cv.getContext?.("2d");
-    if (!ctx) return;
+  // Dự phòng khi không có WebGL2: vẽ bằng CPU (chỉ thêm chi tiết khi đứng yên cho đỡ nặng)
+  const drawCpu = (ctx, world, Nf, mode) => {
     const s = S.current;
-    readTheme(cv);
-    const css = cv.clientWidth || 320;
-    const dpr = Math.min(
-      (typeof window !== "undefined" && window.devicePixelRatio) || 1,
-      2
-    );
-    const Nf = clamp(Math.round(css * dpr), 200, 1400);
-    if (cv.width !== Nf) {
-      cv.width = Nf;
-      cv.height = Nf;
-    }
     const still = mode === "rest";
     const scale = still
       ? 1
@@ -326,14 +317,7 @@ export default function ConquestMap({
       : s.quality;
     const N = still ? Nf : Math.max(160, Math.round(Nf * scale));
     const Z = s.zoom;
-    const {
-      viewOrdered,
-      selIdx,
-      routeData: rd,
-      route: rt,
-      conqueredRegions: conq,
-      expeditionMode: exp,
-    } = latest.current;
+    const { viewOrdered, selIdx } = latest.current;
 
     // Vẽ lớp nền (đắt) chỉ khi có thay đổi; lớp phủ (nhãn, đường đi) vẽ lại nhẹ nhàng mỗi lần
     const themeAttr =
@@ -395,6 +379,58 @@ export default function ConquestMap({
         s.quality = Math.min(1, s.quality * 1.05);
       }
     }
+  };
+
+  // mode: "rest" = đứng yên → vẽ full nét + chi tiết địa hình; "move"/"fast" = đang xoay/zoom → vẽ nhẹ để mượt
+  const draw = (mode = "rest") => {
+    const cv = canvasRef.current,
+      world = worldRef.current;
+    if (!cv || !world) return;
+    const ctx = cv.getContext?.("2d");
+    if (!ctx) return;
+    const s = S.current;
+    readTheme(cv);
+    const css = cv.clientWidth || 320;
+    const dpr = Math.min(
+      (typeof window !== "undefined" && window.devicePixelRatio) || 1,
+      2
+    );
+    const Nf = clamp(Math.round(css * dpr), 200, 1400);
+    if (cv.width !== Nf) {
+      cv.width = Nf;
+      cv.height = Nf;
+    }
+    const Z = s.zoom;
+    const {
+      viewOrdered,
+      selIdx,
+      routeData: rd,
+      route: rt,
+      conqueredRegions: conq,
+      expeditionMode: exp,
+    } = latest.current;
+    s.lastDraw = nowMs();
+
+    // Ưu tiên GPU: luôn đủ nét + chi tiết địa hình, kể cả khi đang zoom/xoay
+    if (s.gl === undefined) s.gl = createGlobeGL();
+    let onGpu = false;
+    if (s.gl) {
+      onGpu = s.gl.render({
+        world,
+        M: s.M,
+        N: Math.round(Nf * s.glScale),
+        pal: s.pal,
+        regions: viewOrdered,
+        sel: selIdx,
+        zoom: Z,
+        time: reducedMotion() ? 0 : nowMs() / 1000,
+      });
+      if (onGpu) {
+        ctx.clearRect(0, 0, Nf, Nf);
+        ctx.drawImage(s.gl.canvas, 0, 0, Nf, Nf);
+      } else s.gl = null;
+    }
+    if (!onGpu) drawCpu(ctx, world, Nf, mode);
 
     // nhãn vùng
     const k = Nf / css,
@@ -505,7 +541,8 @@ export default function ConquestMap({
       const personAt = Math.min(cur, stops.length - 1);
       const last = P.length - 1;
       strokePath(0, last, "rgba(20,22,42,.92)", lw * 1.9);
-      strokePath(0, last, "#ffe56d", lw);
+      // đất đã chinh phục màu vàng → đường đi chuyển sang trắng cho nổi
+      strokePath(0, last, viewOrdered[selIdx]?.stars === 3 ? "#ffffff" : "#ffe56d", lw);
       if (cur > 0) strokePath(0, stops[personAt], "#37d6a0", lw);
 
       stops.forEach((pi, j) => {
@@ -649,10 +686,21 @@ export default function ConquestMap({
     if (++s.frames % 40 === 0) s.M = orthonormalize(s.M);
     const speed = norm3(s.omega);
     // đứng yên → vẽ full nét; đang chuyển động → vẽ nhẹ
-    if (!active) draw("rest");
-    else
+    const animate = !!s.gl && !reducedMotion(); // sóng + mây cần vẽ liên tục
+    if (active) {
       draw(s.dragging || s.target || zooming || speed > 0.6 ? "fast" : "move");
-    if (active) s.raf = requestAnimationFrame(tick);
+      // máy yếu (khung hình kéo dài liên tục) → giảm độ phân giải GPU một nấc
+      if (s.gl && s.wasActive) {
+        s.frameEma = s.frameEma ? s.frameEma * 0.95 + dt * 0.05 : dt;
+        if (s.frameEma > 0.028 && s.glScale > 0.55) {
+          s.glScale *= 0.85;
+          s.frameEma = 0;
+        }
+      }
+    } else if (!animate || s.wasActive || t - s.lastDraw >= IDLE_FRAME_MS)
+      draw("rest");
+    s.wasActive = active;
+    if (s.visible && (active || animate)) s.raf = requestAnimationFrame(tick);
     else s.last = 0;
   }
   const rest = () => {
@@ -741,6 +789,8 @@ export default function ConquestMap({
         cancelAnimationFrame(s.raf);
       clearTimeout(s.timer);
       s.raf = 0;
+      s.gl?.dispose();
+      s.gl = undefined;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
