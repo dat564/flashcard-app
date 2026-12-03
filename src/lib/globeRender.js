@@ -2,7 +2,7 @@ import { applyT } from "./globe";
 import { sampleWorld } from "./worldmap";
 
 // Vẽ quả cầu bằng cách, với mỗi điểm ảnh trong hình tròn, tìm điểm tương ứng trên mặt cầu (theo hướng xoay M)
-// rồi lấy mẫu từ bản đồ dựng sẵn. Một lần duyệt điểm ảnh/khung hình, không tạo đối tượng trong vòng lặp → rất mượt.
+// rồi lấy mẫu từ bản đồ dựng sẵn + thêm nhiễu chi tiết tính tại chỗ (bờ biển lởm chởm, đồi núi) nên nét ở mọi mức zoom.
 
 export const DISK = 0.94; // bán kính hình cầu so với nửa cạnh canvas (chừa chỗ cho vầng sáng)
 const INV2PI = 1 / (2 * Math.PI),
@@ -14,8 +14,45 @@ const LIGHT = (() => {
   return v.map((x) => x / l);
 })();
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const clampR = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
 
-// atan2 xấp xỉ nhanh (sai số < 1e-4 rad ≈ 0,006°, nhỏ hơn nhiều so với một ô của bản đồ): rẻ hơn Math.atan2/asin trong vòng lặp điểm ảnh
+// ---- nhiễu giá trị 3D (rẻ, không cấp phát) ----
+function hash3(x, y, z) {
+  let h =
+    Math.imul(x, 374761393) ^
+    Math.imul(y, 668265263) ^
+    Math.imul(z, 2147483647);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function noise3(x, y, z) {
+  const xi = Math.floor(x),
+    yi = Math.floor(y),
+    zi = Math.floor(z);
+  let fx = x - xi,
+    fy = y - yi,
+    fz = z - zi;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  fz = fz * fz * (3 - 2 * fz);
+  const a = hash3(xi, yi, zi),
+    b = hash3(xi + 1, yi, zi),
+    c = hash3(xi, yi + 1, zi),
+    d = hash3(xi + 1, yi + 1, zi),
+    e = hash3(xi, yi, zi + 1),
+    f = hash3(xi + 1, yi, zi + 1),
+    g = hash3(xi, yi + 1, zi + 1),
+    h = hash3(xi + 1, yi + 1, zi + 1);
+  const x00 = a + (b - a) * fx,
+    x10 = c + (d - c) * fx,
+    x01 = e + (f - e) * fx,
+    x11 = g + (h - g) * fx;
+  const y0 = x00 + (x10 - x00) * fy,
+    y1 = x01 + (x11 - x01) * fy;
+  return y0 + (y1 - y0) * fz;
+}
+
+// atan2 xấp xỉ nhanh (sai số < 1e-4 rad)
 function atan2f(y, x) {
   const ax = x < 0 ? -x : x,
     ay = y < 0 ? -y : y;
@@ -84,13 +121,25 @@ export function makePalette({ surface, accent } = {}) {
 }
 
 // regions[i] = { pct, learned, stars } theo cùng thứ tự với world.regions; sel = chỉ số vùng đang chọn (-1: không)
-export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
+// zoom: phóng to NGAY TRONG bộ vẽ (nét ở mọi mức); detail: bật nhiễu chi tiết địa hình (chỉ khi đứng yên)
+export function renderGlobe({
+  world,
+  M,
+  N,
+  buf,
+  pal,
+  regions,
+  sel = -1,
+  zoom = 1,
+  detail = false,
+}) {
   const { W, H, ratio, lab, q, terrain } = world;
   const c = N / 2,
-    rad = c * DISK;
-  const pixelDeg = DEG / rad; // số độ trên mặt cầu ứng với 1 điểm ảnh (ở tâm)
+    rad = c * DISK * zoom;
+  const pixelDeg = DEG / rad;
+  const aa = Math.max(0.008, 0.03 / Math.max(1, zoom)); // độ mịn mép bờ biển
+  const gscale = W / 384;
   const n = regions.length;
-  // màu từng vùng (đất nền, phần đã chinh phục)
   const baseC = new Array(n),
     fillC = new Array(n),
     pct = new Float32Array(n);
@@ -110,6 +159,10 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
     m6 = M[6],
     m7 = M[7],
     m8 = M[8];
+  // hướng ánh sáng trong hệ của cầu (để tạo bóng đồi núi chi tiết)
+  const lwx = m0 * LIGHT[0] + m3 * LIGHT[1] + m6 * LIGHT[2],
+    lwy = m1 * LIGHT[0] + m4 * LIGHT[1] + m7 * LIGHT[2],
+    lwz = m2 * LIGHT[0] + m5 * LIGHT[1] + m8 * LIGHT[2];
   const deepR = pal.deep[0],
     deepG = pal.deep[1],
     deepB = pal.deep[2];
@@ -140,7 +193,6 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
         continue;
       }
       const z = Math.sqrt(1 - d2);
-      // điểm trên mặt cầu (hệ của cầu) = M^T · (x, y, z)
       const wx = m0 * x + m3 * y + m6 * z,
         wy = m1 * x + m4 * y + m7 * z,
         wz = m2 * x + m5 * y + m8 * z;
@@ -170,14 +222,24 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
           (r01 * (1 - fx) + r11 * fx) * fy) *
         0.01;
 
+      // ----- bờ biển lởm chởm: nhiễu nhiều tầng quanh đường bờ -----
+      let rd = r;
+      if (r > 0.7 && r < 1.3) {
+        const cn =
+          noise3(wx * 10, wy * 10, wz * 10) -
+          0.5 +
+          0.55 * (noise3(wx * 31 + 7, wy * 31, wz * 31) - 0.5) +
+          0.3 * (noise3(wx * 83, wy * 83 + 3, wz * 83) - 0.5);
+        rd = r + 0.11 * cn;
+      }
+
       // ----- biển -----
-      let shelf = 1 - (r - 1) * 2; // thềm lục địa: nước nông quanh bờ
+      let shelf = 1 - (r - 1) * 2;
       shelf = shelf < 0 ? 0 : shelf > 1 ? 1 : shelf;
       shelf *= shelf * 0.85;
       let R = deepR + (shR - deepR) * shelf,
         G = deepG + (shG - deepG) * shelf,
         B = deepB + (shB - deepB) * shelf;
-      // kinh/vĩ tuyến mờ trên mặt biển
       const latDeg = lat * DEG,
         lonDeg = lon * DEG;
       let a = lonDeg % 30;
@@ -196,9 +258,8 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
       const dl2 = x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2];
 
       // ----- đất -----
-      const tl = clamp01((1 - r) / 0.03 + 0.5); // độ phủ đất (khử răng cưa bờ biển)
+      const tl = clamp01((1 - rd) / aa + 0.5);
       if (tl > 0) {
-        // vùng = ô có tỉ lệ nhỏ nhất trong 4 ô lân cận; q = thứ hạng "từ tâm ra bờ" (lấy lớn nhất để sát bờ không bị lệch)
         let li = lab[t00] - 1,
           best = r00;
         if (r10 < best) {
@@ -212,7 +273,6 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
         if (r11 < best) {
           li = lab[t11] - 1;
         }
-        // q nội suy chỉ trên các ô là đất (ô biển không có q) để ranh giới "đã chinh phục" mượt, không răng cưa
         const w00 = (1 - fx) * (1 - fy) * (r00 < 100 ? 1 : 0),
           w10 = fx * (1 - fy) * (r10 < 100 ? 1 : 0);
         const w01 = (1 - fx) * fy * (r01 < 100 ? 1 : 0),
@@ -226,21 +286,25 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
             : 1;
         const base = baseC[li],
           fill = fillC[li];
-        const ff = clamp01((pct[li] - qq) / 0.04 + 0.5); // phần đã chinh phục lan từ trung tâm ra
+        const ff = clamp01((pct[li] - qq) / 0.04 + 0.5);
         let lr = base[0] + (fill[0] - base[0]) * ff,
           lg = base[1] + (fill[1] - base[1]) * ff,
           lb = base[2] + (fill[2] - base[2]) * ff;
-        const h00 = terrain[t00], h10 = terrain[t10], h01 = terrain[t01], h11 = terrain[t11];
+        const h00 = terrain[t00],
+          h10 = terrain[t10],
+          h01 = terrain[t01],
+          h11 = terrain[t11];
         const elevation =
           ((h00 * (1 - fx) + h10 * fx) * (1 - fy) +
-            (h01 * (1 - fx) + h11 * fx) * fy) / 255;
-        const west = terrain[v0 * W + ((u0 + W - 1) % W)];
-        const east = terrain[v0 * W + ((u0 + 1) % W)];
-        const north = terrain[Math.max(0, v0 - 1) * W + u0];
-        const south = terrain[Math.min(H - 1, v0 + 1) * W + u0];
-        const hillshade = Math.min(
-          1.18,
-          Math.max(0.82, 1 + ((west - east) * 0.72 + (north - south) * 0.48) / 255)
+            (h01 * (1 - fx) + h11 * fx) * fy) /
+          255;
+        // độ dốc theo nội suy song tuyến (mượt, không còn khối vuông)
+        const gx = (h10 - h00) * (1 - fy) + (h11 - h01) * fy;
+        const gy = (h01 - h00) * (1 - fx) + (h11 - h10) * fx;
+        const hillshade = clampR(
+          1 + ((-1.44 * gx - 0.96 * gy) * gscale) / 255,
+          0.8,
+          1.2
         );
         const highland = clamp01((elevation - 0.58) * 3.2);
         const peak = clamp01((elevation - 0.78) * 3.8);
@@ -251,12 +315,44 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
         lr += (pal.terrain[0] - lr) * terrainMix;
         lg += (pal.terrain[1] - lg) * terrainMix;
         lb += (pal.terrain[2] - lb) * terrainMix;
-        const inland = clamp01((1 - r) * 1.4);
-        const relief = 0.88 + 0.12 * inland; // vào sâu trong đất hơi sáng hơn: có chiều sâu
+
+        // ----- chi tiết gồ ghề tính tại chỗ (đồi, núi, khe) -----
+        if (detail) {
+          const s1 = 0.6 / 18,
+            s2 = 0.6 / 47,
+            s3 = 0.6 / 120;
+          const n1 = noise3(wx * 18, wy * 18, wz * 18),
+            n2 = noise3(wx * 47 + 3, wy * 47, wz * 47),
+            n3 = noise3(wx * 120, wy * 120 + 1, wz * 120);
+          const k1 = noise3(
+              (wx + lwx * s1) * 18,
+              (wy + lwy * s1) * 18,
+              (wz + lwz * s1) * 18
+            ),
+            k2 = noise3(
+              (wx + lwx * s2) * 47 + 3,
+              (wy + lwy * s2) * 47,
+              (wz + lwz * s2) * 47
+            ),
+            k3 = noise3(
+              (wx + lwx * s3) * 120,
+              (wy + lwy * s3) * 120 + 1,
+              (wz + lwz * s3) * 120
+            );
+          const sh = (n1 - k1) * 1.3 + (n2 - k2) * 0.8 + (n3 - k3) * 0.5;
+          const bump = (n1 - 0.5) * 0.5 + (n2 - 0.5) * 0.3;
+          const dsh = clampR(1 + sh * 0.45, 0.7, 1.3) * (1 + bump * 0.18);
+          lr *= dsh;
+          lg *= dsh;
+          lb *= dsh;
+        }
+
+        const inland = clamp01((1 - rd) * 1.4);
+        const relief = 0.88 + 0.12 * inland;
         lr *= relief;
         lg *= relief;
         lb *= relief;
-        const ring = clamp01(1 - (1 - r) / 0.1) * 0.4; // viền bờ biển
+        const ring = clamp01(1 - (1 - rd) / 0.1) * 0.4;
         lr += (coR - lr) * ring;
         lg += (coG - lg) * ring;
         lb += (coB - lb) * ring;
@@ -264,7 +360,7 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
           lr += (255 - lr) * 0.1;
           lg += (255 - lg) * 0.1;
           lb += (255 - lb) * 0.1;
-          const edge = clamp01(1 - (1 - r) / 0.06); // đường viền nổi bật quanh vùng đang chọn
+          const edge = clamp01(1 - (1 - rd) / 0.06);
           const e = edge * edge;
           lr += (seR - lr) * e;
           lg += (seG - lg) * e;
@@ -276,24 +372,24 @@ export function renderGlobe({ world, M, N, buf, pal, regions, sel = -1 }) {
         spec = 0.2 + (0.05 - 0.2) * tl;
       }
 
-      // ----- ánh sáng: tối dần về rìa + điểm sáng -----
+      // ----- ánh sáng -----
       const shade = 0.78 + 0.22 * Math.sqrt(z);
       let sp = 0;
       if (dl2 > 0.6) {
         const p2 = dl2 * dl2,
           p4 = p2 * p2,
           p8 = p4 * p4;
-        sp = p8 * p8 * p2 * spec * 255; // dl2^18 bằng phép nhân, không dùng pow
+        sp = p8 * p8 * p2 * spec * 255;
       }
       R = R * shade * 1.16 + sp;
       G = G * shade * 1.16 + sp;
       B = B * shade * 1.16 + sp;
       const ra = 1 - z,
-        rimk = ra * ra * ra * (pal.dark ? 0.32 : 0.18); // ánh sáng khí quyển ở rìa cầu
+        rimk = ra * ra * ra * (pal.dark ? 0.32 : 0.18);
       R += atR * rimk * 0.6;
       G += atG * rimk * 0.6;
       B += atB * rimk * 0.6;
-      const rim = (1 - Math.sqrt(d2)) * rad; // khử răng cưa mép cầu
+      const rim = (1 - Math.sqrt(d2)) * rad;
       const alpha = rim >= 1 ? 255 : rim <= 0 ? 0 : (rim * 255) | 0;
       buf[o] =
         (alpha << 24) |
@@ -319,5 +415,5 @@ export function pickRegion(world, M, nx, ny) {
   if (d2 > 1) return -1;
   const w = applyT(M, [nx, ny, Math.sqrt(1 - d2)]);
   const s = sampleWorld(world, w[0], w[1], w[2]);
-  return s.ratio < 1.3 && s.idx >= 0 ? s.idx : -1; // chạm gần bờ cũng tính, để dễ bấm trên điện thoại
+  return s.ratio < 1.3 && s.idx >= 0 ? s.idx : -1;
 }

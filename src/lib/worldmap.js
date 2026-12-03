@@ -3,8 +3,8 @@
 // Cách dựng: mỗi vùng là một "hình tròn" trên mặt cầu bán kính r_i ∝ √(số từ) (diện tích ∝ số từ), méo bằng nhiễu
 // để bờ biển tự nhiên; điểm thuộc vùng có tỉ lệ d_i / r_i nhỏ nhất, là đất nếu tỉ lệ đó < 1.
 
-export const MAP_W = 384;
-export const MAP_H = 192;
+export const MAP_W = 768;
+export const MAP_H = 384;
 const LAND_TARGET = 0.42; // tỉ lệ diện tích mặt cầu là đất
 const STRAIT = 0.07; // hai vùng giáp nhau: dải "eo biển" mỏng ở giữa
 
@@ -157,7 +157,12 @@ export function buildWorld(weights, seed = 11) {
       const elevation = fbm(x * 4.2 + 2.4, y * 4.2, z * 4.2, 3, seed + 12);
       const ridgeNoise = fbm(x * 10.5, y * 10.5 + 6, z * 10.5, 3, seed + 15);
       const ridges = 1 - Math.abs(ridgeNoise);
-      terrain[i] = Math.round(Math.min(1, Math.max(0, 0.5 + elevation * 0.3 + (ridges - 0.5) * 0.28)) * 255);
+      terrain[i] = Math.round(
+        Math.min(
+          1,
+          Math.max(0, 0.5 + elevation * 0.3 + (ridges - 0.5) * 0.28)
+        ) * 255
+      );
       // bờ biển: nhiễu thấp tần (hình dáng chung) + nhiễu cao tần (mũi đất, vịnh nhỏ)
       mult[i] =
         1 +

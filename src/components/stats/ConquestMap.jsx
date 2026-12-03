@@ -1,35 +1,105 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Building2, Users, Coins, Megaphone, Factory, Plane, ConciergeBell, Scale, Cpu, HardHat, Mic, BookOpen,
-  Star, Compass, Pause, Play, Check,
+  Building2,
+  Users,
+  Coins,
+  Megaphone,
+  Factory,
+  Plane,
+  ConciergeBell,
+  Scale,
+  Cpu,
+  HardHat,
+  Mic,
+  BookOpen,
+  Star,
+  Compass,
+  Pause,
+  Play,
+  Check,
 } from "lucide-react";
-import { overallMastery, topicMastery, weakestRegion } from "../../lib/mastery";
-import { axisAngle, identity, levelRotation, matMul, orthonormalize, rotAxis, transpose } from "../../lib/globe";
-import { DISK, makePalette, pickRegion, projectPoint, renderGlobe } from "../../lib/globeRender";
+import {
+  overallMastery,
+  topicMastery,
+  weakestRegion,
+  starsOf,
+} from "../../lib/mastery";
+import {
+  axisAngle,
+  identity,
+  levelRotation,
+  matMul,
+  orthonormalize,
+  rotAxis,
+  transpose,
+} from "../../lib/globe";
+import {
+  DISK,
+  makePalette,
+  pickRegion,
+  projectPoint,
+  renderGlobe,
+} from "../../lib/globeRender";
 import { buildWorld } from "../../lib/worldmap";
+import { buildRegionRoute } from "../../lib/regionRoute";
 
 const ICON = {
-  office: Building2, hr: Users, finance: Coins, marketing: Megaphone, operations: Factory, travel: Plane,
-  service: ConciergeBell, legal: Scale, tech: Cpu, facilities: HardHat, events: Mic, general: BookOpen,
+  office: Building2,
+  hr: Users,
+  finance: Coins,
+  marketing: Megaphone,
+  operations: Factory,
+  travel: Plane,
+  service: ConciergeBell,
+  legal: Scale,
+  tech: Cpu,
+  facilities: HardHat,
+  events: Mic,
+  general: BookOpen,
 };
 // Tên ngắn để vừa trong vùng đất trên quả cầu
 const SHORT = {
-  office: "Văn phòng", hr: "Nhân sự", finance: "Tài chính", marketing: "Marketing", operations: "Sản xuất",
-  travel: "Du lịch", service: "Dịch vụ", legal: "Pháp lý", tech: "Công nghệ", facilities: "Cơ sở VC",
-  events: "Sự kiện", general: "Từ chung",
+  office: "Văn phòng",
+  hr: "Nhân sự",
+  finance: "Tài chính",
+  marketing: "Marketing",
+  operations: "Sản xuất",
+  travel: "Du lịch",
+  service: "Dịch vụ",
+  legal: "Pháp lý",
+  tech: "Công nghệ",
+  facilities: "Cơ sở VC",
+  events: "Sự kiện",
+  general: "Từ chung",
 };
-// Thứ tự chủ đề khi dựng bản đồ (cố định để mỗi chủ đề luôn nằm đúng một chỗ)
-const LAYOUT = ["general", "office", "finance", "marketing", "operations", "hr", "travel", "service", "legal", "tech", "facilities", "events"];
-const AUTO_SPEED = 0.17; // rad/giây khi tự xoay (≈ 10°/giây)
-const IDLE_MS = 3500; // sau khi người dùng thao tác, chờ chừng này mới tự xoay lại
-const EASE = 0.8; // giây: thời gian làm mượt khi tăng/giảm tốc
-const MAX_OMEGA = 9; // rad/giây, chặn vung tay quá mạnh
+const LAYOUT = [
+  "general",
+  "office",
+  "finance",
+  "marketing",
+  "operations",
+  "hr",
+  "travel",
+  "service",
+  "legal",
+  "tech",
+  "facilities",
+  "events",
+];
+const STOPS_TOTAL = 5; // số chặng mỗi vùng
+const AUTO_SPEED = 0.17;
+const IDLE_MS = 3500;
+const EASE = 0.8;
+const MAX_OMEGA = 9;
 const WORLD_CACHE = new Map();
 
 const pct = (x) => Math.round(x * 100);
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
-const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+const nowMs = () =>
+  typeof performance !== "undefined" ? performance.now() : Date.now();
+const reducedMotion = () =>
+  typeof window !== "undefined" &&
+  !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 const norm3 = (v) => Math.hypot(v[0], v[1], v[2]);
 
 function stateText(r) {
@@ -42,20 +112,66 @@ function Stars({ n, size = 14 }) {
   return (
     <span className="stars" role="img" aria-label={`${n} trên 3 sao`}>
       {[0, 1, 2].map((i) => (
-        <Star key={i} size={size} className={i < n ? "on" : ""} aria-hidden="true" />
+        <Star
+          key={i}
+          size={size}
+          className={i < n ? "on" : ""}
+          aria-hidden="true"
+        />
       ))}
     </span>
   );
 }
 
-// Bản đồ chinh phục: quả địa cầu xoay tự do. Mỗi chủ đề TOEIC là một vùng đất, DIỆN TÍCH tỉ lệ với số từ của chủ đề,
-// ngăn cách nhau bằng biển. Kéo theo hướng nào cũng xoay mãi được; chạm vào vùng để chọn (cầu xoay đưa vùng đó ra giữa).
-export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(), expeditionMode = false, showExpeditionRoute = false, onRegionSelect, conqueredRegions = {}, completedLocationIndices = [] }) {
-  const regions = useMemo(() => (data.isMain ? topicMastery(data.deck, cards, now) : []), [data, cards, now]);
+// Bản đồ chinh phục: quả địa cầu xoay tự do. Mỗi chủ đề TOEIC là một vùng đất, DIỆN TÍCH tỉ lệ với số từ của chủ đề.
+export default function ConquestMap({
+  data,
+  cards,
+  onStudyTopic,
+  now = Date.now(),
+  expeditionMode = false,
+  showExpeditionRoute = false,
+  onRegionSelect,
+  conqueredRegions = {},
+  completedLocations = {},
+  route = null,
+  onStopClick,
+  stageOverlay = null,
+}) {
+  const regions = useMemo(
+    () => (data.isMain ? topicMastery(data.deck, cards, now) : []),
+    [data, cards, now]
+  );
   const ordered = useMemo(() => {
     const present = new Map(regions.map((r) => [r.code, r]));
-    return [...LAYOUT.filter((c) => present.has(c)), ...regions.map((r) => r.code).filter((c) => !LAYOUT.includes(c))].map((c) => present.get(c));
+    return [
+      ...LAYOUT.filter((c) => present.has(c)),
+      ...regions.map((r) => r.code).filter((c) => !LAYOUT.includes(c)),
+    ].map((c) => present.get(c));
   }, [regions]);
+
+  // Chế độ thám hiểm: đất sáng dần theo số chặng đã qua; qua đủ chặng = chinh phục (3 sao, tô đầy)
+  const viewOrdered = useMemo(() => {
+    if (!expeditionMode) return ordered;
+    return ordered.map((r) => {
+      const conquered = !!conqueredRegions[r.code];
+      const loc = completedLocations[r.code];
+      const done = conquered
+        ? STOPS_TOTAL
+        : Array.isArray(loc)
+        ? loc.length
+        : 0;
+      const prog = Math.min(1, done / STOPS_TOTAL);
+      const p = Math.max(r.pct, prog);
+      return {
+        ...r,
+        pct: p,
+        learned: Math.max(r.learned, prog > 0 ? 1 : 0),
+        stars: conquered ? 3 : Math.min(2, Math.max(r.stars, starsOf(p))),
+      };
+    });
+  }, [ordered, expeditionMode, conqueredRegions, completedLocations]);
+
   const [picked, setPicked] = useState(null);
   const [spin, setSpin] = useState(() => !expeditionMode && !reducedMotion());
   const weightKey = ordered.map((r) => r.total).join(",");
@@ -64,22 +180,106 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
   const all = regions.length ? overallMastery(regions) : null;
   const weak = regions.length ? weakestRegion(regions) : null;
   const sel = regions.length
-    ? ordered.find((r) => r.code === picked) || weak || ordered.find((r) => r.new + r.due > 0) || ordered[0]
+    ? ordered.find((r) => r.code === picked) ||
+      weak ||
+      ordered.find((r) => r.new + r.due > 0) ||
+      ordered[0]
     : null;
   const selIdx = sel ? ordered.indexOf(sel) : -1;
-  const regionRadius = sel ? Math.sin(Math.acos(clamp(1 - 2 * sel.areaFraction, -1, 1))) : 1;
-  const globeZoom = expeditionMode && picked ? clamp(0.74 / Math.max(0.12, regionRadius), 1.4, 2.05) : 1;
 
-  // ----- trạng thái xoay; vẽ trực tiếp lên canvas, không render lại React mỗi khung hình -----
+  // Kích thước thật của vùng đang chọn (góc xa nhất từ tâm) → tính mức zoom vừa khung
+  const regionExtent = useMemo(() => {
+    if (!expeditionMode || !picked || !world || selIdx < 0) return null;
+    const reg = world.regions[selIdx];
+    if (!reg) return null;
+    const { W, H, lab, ratio } = world;
+    const cc = reg.centroid;
+    const theta = Math.acos(clamp(1 - 2 * reg.areaFraction, -1, 1));
+    const cosMin = Math.cos(Math.min(Math.PI, theta * 1.6 + 0.05));
+    const sinLon = new Float64Array(W),
+      cosLon = new Float64Array(W);
+    for (let u = 0; u < W; u++) {
+      const lon = ((u + 0.5) / W) * 2 * Math.PI - Math.PI;
+      sinLon[u] = Math.sin(lon);
+      cosLon[u] = Math.cos(lon);
+    }
+    let minDot = 1;
+    for (let v = 0; v < H; v++) {
+      const lat = Math.PI / 2 - ((v + 0.5) / H) * Math.PI;
+      const cl = Math.cos(lat),
+        sl = Math.sin(lat);
+      for (let u = 0; u < W; u++) {
+        const t = v * W + u;
+        if (lab[t] - 1 !== selIdx || ratio[t] >= 100) continue;
+        const d = cl * sinLon[u] * cc[0] + sl * cc[1] + cl * cosLon[u] * cc[2];
+        if (d >= cosMin && d < minDot) minDot = d;
+      }
+    }
+    return Math.acos(clamp(minDot, -1, 1));
+  }, [expeditionMode, picked, world, selIdx]);
+
+  const globeZoom =
+    expeditionMode && picked && regionExtent != null
+      ? clamp(
+          0.64 / (Math.max(0.05, Math.sin(Math.min(regionExtent, 1.2))) * DISK),
+          1.3,
+          5
+        )
+      : 1;
+  const routeData = useMemo(
+    () =>
+      expeditionMode && picked && showExpeditionRoute && world && selIdx >= 0
+        ? buildRegionRoute(world, selIdx)
+        : null,
+    [expeditionMode, picked, showExpeditionRoute, world, selIdx]
+  );
+
+  // Bấm "Toàn cảnh" ở trang cha → thu nhỏ về toàn cầu
+  useEffect(() => {
+    if (expeditionMode && !showExpeditionRoute) setPicked(null);
+  }, [expeditionMode, showExpeditionRoute]);
+
   const canvasRef = useRef(null);
   const worldRef = useRef(world);
   worldRef.current = world;
   const latest = useRef({});
-  latest.current = { ordered, selIdx, globeZoom };
+  latest.current = {
+    ordered,
+    viewOrdered,
+    selIdx,
+    globeZoom,
+    routeData,
+    route,
+    onStopClick,
+    conqueredRegions,
+    expeditionMode,
+  };
   const S = useRef({
-    M: identity(), omega: [0, 0, 0], pend: [0, 0], dragging: false, hover: false, press: null, target: null,
-    resumeAt: 0, spin, raf: 0, timer: 0, last: 0, quality: 1, ema: 0, visible: true, frames: 0,
-    buffers: new Map(), off: null, pal: null, palAt: -1e9, colors: null, inited: false,
+    M: identity(),
+    omega: [0, 0, 0],
+    pend: [0, 0],
+    dragging: false,
+    hover: false,
+    press: null,
+    target: null,
+    resumeAt: 0,
+    spin,
+    raf: 0,
+    timer: 0,
+    last: 0,
+    quality: 1,
+    ema: 0,
+    visible: true,
+    frames: 0,
+    buffers: new Map(),
+    base: null,
+    baseKey: "",
+    zoom: 1,
+    hits: [],
+    pal: null,
+    palAt: -1e9,
+    colors: null,
+    inited: false,
   });
 
   const readTheme = (cv) => {
@@ -90,69 +290,128 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     const cs = getComputedStyle(cv);
     const get = (n) => cs.getPropertyValue(n).trim();
     s.pal = makePalette({ surface: get("--surface"), accent: get("--accent") });
-    const ink = get("--ink") || "#171a2e", surface = get("--surface") || "#ffffff";
-    s.colors = { ink, halo: surface, font: cs.fontFamily || "system-ui, sans-serif" };
+    const ink = get("--ink") || "#171a2e",
+      surface = get("--surface") || "#ffffff";
+    s.colors = {
+      ink,
+      halo: surface,
+      font: cs.fontFamily || "system-ui, sans-serif",
+    };
   };
 
-  // lowRes: đang xoay nhanh → vẽ ở độ phân giải thấp hơn rồi phóng lên (mượt hơn); đứng yên/xoay chậm → vẽ nét
-  const draw = (lowFactor = 1) => {
-    const cv = canvasRef.current, world = worldRef.current;
+  // mode: "rest" = đứng yên → vẽ full nét + chi tiết địa hình; "move"/"fast" = đang xoay/zoom → vẽ nhẹ để mượt
+  const draw = (mode = "rest") => {
+    const cv = canvasRef.current,
+      world = worldRef.current;
     if (!cv || !world) return;
     const ctx = cv.getContext?.("2d");
     if (!ctx) return;
     const s = S.current;
     readTheme(cv);
     const css = cv.clientWidth || 320;
-    const dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 1.5);
-    const renderZoom = latest.current.globeZoom || 1;
-    const Nf = clamp(Math.round(css * dpr * s.quality * renderZoom), 160, 960);
+    const dpr = Math.min(
+      (typeof window !== "undefined" && window.devicePixelRatio) || 1,
+      2
+    );
+    const Nf = clamp(Math.round(css * dpr), 200, 1400);
     if (cv.width !== Nf) {
       cv.width = Nf;
       cv.height = Nf;
     }
-    const N = lowFactor < 1 ? Math.max(140, Math.round(Nf * lowFactor)) : Nf;
-    let b = s.buffers.get(N);
-    if (!b) {
-      const img = ctx.createImageData(N, N);
-      b = { img, buf: new Uint32Array(img.data.buffer) };
-      s.buffers.set(N, b);
-      if (s.buffers.size > 6) s.buffers.delete(s.buffers.keys().next().value);
-    }
-    const { ordered, selIdx } = latest.current;
+    const still = mode === "rest";
+    const scale = still
+      ? 1
+      : mode === "fast"
+      ? Math.max(0.4, 0.62 * s.quality)
+      : s.quality;
+    const N = still ? Nf : Math.max(160, Math.round(Nf * scale));
+    const Z = s.zoom;
+    const {
+      viewOrdered,
+      selIdx,
+      routeData: rd,
+      route: rt,
+      conqueredRegions: conq,
+      expeditionMode: exp,
+    } = latest.current;
+
+    // Vẽ lớp nền (đắt) chỉ khi có thay đổi; lớp phủ (nhãn, đường đi) vẽ lại nhẹ nhàng mỗi lần
+    const themeAttr =
+      typeof document !== "undefined"
+        ? document.documentElement.getAttribute("data-theme") || ""
+        : "";
+    const key = [
+      N,
+      Z.toFixed(3),
+      selIdx,
+      still ? 1 : 0,
+      themeAttr,
+      s.M.map((v) => v.toFixed(5)).join(","),
+      viewOrdered
+        .map((r) => `${r.stars}:${Math.round(r.pct * 100)}:${r.learned}`)
+        .join(","),
+    ].join("|");
     const t0 = nowMs();
-    renderGlobe({ world, M: s.M, N, buf: b.buf, pal: s.pal, regions: ordered, sel: selIdx });
-    if (N === Nf) ctx.putImageData(b.img, 0, 0);
-    else {
-      if (!s.off) s.off = document.createElement("canvas");
-      s.off.width = N;
-      s.off.height = N;
-      s.off.getContext("2d").putImageData(b.img, 0, 0);
-      ctx.clearRect(0, 0, Nf, Nf);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(s.off, 0, 0, Nf, Nf);
+    let rendered = false;
+    if (s.baseKey !== key || !s.base) {
+      let b = s.buffers.get(N);
+      if (!b) {
+        const img = ctx.createImageData(N, N);
+        b = { img, buf: new Uint32Array(img.data.buffer) };
+        s.buffers.set(N, b);
+        if (s.buffers.size > 6) s.buffers.delete(s.buffers.keys().next().value);
+      }
+      renderGlobe({
+        world,
+        M: s.M,
+        N,
+        buf: b.buf,
+        pal: s.pal,
+        regions: viewOrdered,
+        sel: selIdx,
+        zoom: Z,
+        detail: still,
+      });
+      if (!s.base) s.base = document.createElement("canvas");
+      s.base.width = N;
+      s.base.height = N;
+      s.base.getContext("2d").putImageData(b.img, 0, 0);
+      s.baseKey = key;
+      rendered = true;
     }
-    // tự hạ chất lượng nếu máy yếu (vẽ một khung quá lâu), tăng lại từ từ khi máy rảnh
-    const ms = nowMs() - t0;
-    s.ema = s.ema ? s.ema * 0.9 + ms * 0.1 : ms;
-    if (s.ema > 12 && s.quality > 0.55) {
-      s.quality = Math.max(0.55, s.quality * 0.9);
-      s.ema = 0;
-    } else if (s.ema < 4 && s.quality < 1 && lowFactor === 1) {
-      s.quality = Math.min(1, s.quality * 1.04);
+    ctx.clearRect(0, 0, Nf, Nf);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(s.base, 0, 0, Nf, Nf);
+
+    // tự hạ chất lượng khi xoay nếu máy yếu (chỉ ảnh hưởng lúc đang chuyển động)
+    if (rendered && !still) {
+      const ms = nowMs() - t0;
+      s.ema = s.ema ? s.ema * 0.9 + ms * 0.1 : ms;
+      if (s.ema > 16 && s.quality > 0.5) {
+        s.quality = Math.max(0.5, s.quality * 0.9);
+        s.ema = 0;
+      } else if (s.ema < 7 && s.quality < 1) {
+        s.quality = Math.min(1, s.quality * 1.05);
+      }
     }
 
-    // nhãn vùng: chỉ rõ khi vùng hướng về người xem, co theo phối cảnh, mờ dần về phía rìa
-    const k = Nf / css, radCss = (css / 2) * DISK, c = Nf / 2, radF = c * DISK;
+    // nhãn vùng
+    const k = Nf / css,
+      radCss = (css / 2) * DISK * Z,
+      c = Nf / 2,
+      radF = c * DISK * Z;
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
-    ordered.forEach((r, i) => {
+    viewOrdered.forEach((r, i) => {
       const reg = world.regions[i];
       if (!reg) return;
+      if (rd && i === selIdx) return; // đang hiện đường đi: ẩn tên vùng cho khỏi chồng chữ
       const [x, y, z] = projectPoint(s.M, reg.centroid);
       if (z < 0.12) return;
-      const theta = Math.acos(clamp(1 - 2 * reg.areaFraction, -1, 1)); // bán kính góc của vùng (tính theo diện tích)
+      const theta = Math.acos(clamp(1 - 2 * reg.areaFraction, -1, 1));
       const size = clamp(theta * radCss * 0.5, 10, 17) * k;
       ctx.save();
       ctx.translate(c + x * radF, c - y * radF);
@@ -165,12 +424,11 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
       const name = SHORT[r.code] || r.label;
       ctx.strokeText(name, 0, -size * 0.28);
       ctx.fillText(name, 0, -size * 0.28);
-      if (expeditionMode && conqueredRegions[r.code]) {
+      if (exp && conq[r.code]) {
         const badgeX = ctx.measureText(name).width / 2 + size * 0.45;
         ctx.beginPath();
         ctx.arc(badgeX, -size * 0.32, Math.max(5, size * 0.3), 0, Math.PI * 2);
         ctx.fillStyle = "#20a875";
-        ctx.globalAlpha = clamp((z - 0.12) / 0.35, 0, 1);
         ctx.fill();
         ctx.beginPath();
         ctx.moveTo(badgeX - size * 0.12, -size * 0.32);
@@ -180,14 +438,17 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
         ctx.lineWidth = Math.max(1.3, size * 0.1);
         ctx.stroke();
       }
-      // sao vẽ bằng hình (không dùng ký tự ★ vì một số phông không có)
-      const sr = size * 0.42, sy = size * 0.82, base = clamp((z - 0.12) / 0.35, 0, 1);
+      const sr = size * 0.42,
+        sy = size * 0.82,
+        base = clamp((z - 0.12) / 0.35, 0, 1);
       for (let j = 0; j < 3; j++) {
         const on = j < r.stars;
         ctx.beginPath();
         for (let p = 0; p < 10; p++) {
-          const ang = -Math.PI / 2 + (p * Math.PI) / 5, rr = p % 2 ? sr * 0.45 : sr;
-          const px = (j - 1) * size * 0.95 + Math.cos(ang) * rr, py = sy + Math.sin(ang) * rr;
+          const ang = -Math.PI / 2 + (p * Math.PI) / 5,
+            rr = p % 2 ? sr * 0.45 : sr;
+          const px = (j - 1) * size * 0.95 + Math.cos(ang) * rr,
+            py = sy + Math.sin(ang) * rr;
           if (p === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -195,7 +456,7 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
         ctx.lineWidth = Math.max(2, size * 0.24);
         ctx.strokeStyle = s.colors.halo;
         ctx.globalAlpha = base;
-        ctx.stroke(); // viền sáng cho dễ đọc trên nền đất
+        ctx.stroke();
         ctx.lineWidth = Math.max(1, size * 0.08);
         ctx.strokeStyle = on ? "#c77d00" : s.colors.ink;
         ctx.globalAlpha = base * (on ? 1 : 0.55);
@@ -208,12 +469,119 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
       ctx.restore();
     });
     ctx.restore();
+
+    // ----- đường lộ trình bám địa hình + các chặng (kích thước chữ/chấm cố định theo màn hình) -----
+    s.hits = [];
+    if (rd) {
+      const kk = k;
+      ctx.save();
+      const P = rd.pts.map((p) => projectPoint(s.M, p));
+      const XY = (q) => [c + q[0] * radF, c - q[1] * radF];
+      const lw = 3.6 * kk;
+      const strokePath = (a, b, color, w) => {
+        ctx.beginPath();
+        let pen = false;
+        for (let i = a; i <= b; i++) {
+          const q = P[i];
+          if (q[2] < 0.03) {
+            pen = false;
+            continue;
+          }
+          const [x, y] = XY(q);
+          if (!pen) {
+            ctx.moveTo(x, y);
+            pen = true;
+          } else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = w;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      };
+      const stops = rd.stops;
+      const cur = rt?.current ?? 0;
+      const allDone = cur >= stops.length;
+      const personAt = Math.min(cur, stops.length - 1);
+      const last = P.length - 1;
+      strokePath(0, last, "rgba(20,22,42,.92)", lw * 1.9);
+      strokePath(0, last, "#ffe56d", lw);
+      if (cur > 0) strokePath(0, stops[personAt], "#37d6a0", lw);
+
+      stops.forEach((pi, j) => {
+        const q = P[pi];
+        if (q[2] < 0.08) return;
+        const [x, y] = XY(q);
+        const person = j === personAt;
+        const done = (rt?.completed || []).includes(j);
+        const R = (person ? 14 : 11) * kk;
+        ctx.globalAlpha = clamp((q[2] - 0.08) / 0.25, 0, 1);
+        if (rt?.selected === j) {
+          ctx.beginPath();
+          ctx.arc(x, y, R + 4 * kk, 0, Math.PI * 2);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2 * kk;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, R, 0, Math.PI * 2);
+        ctx.fillStyle = person
+          ? allDone || done
+            ? "#20a875"
+            : "#f08a3c"
+          : done
+          ? "#20a875"
+          : "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2.5 * kk;
+        ctx.strokeStyle = person || done ? "#ffffff" : "#7156ff";
+        ctx.stroke();
+        if (person) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(x, y - R * 0.3, R * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y + R * 0.62, R * 0.52, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else if (done) {
+          ctx.beginPath();
+          ctx.moveTo(x - R * 0.38, y + R * 0.02);
+          ctx.lineTo(x - R * 0.1, y + R * 0.3);
+          ctx.lineTo(x + R * 0.42, y - R * 0.3);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = R * 0.28;
+          ctx.stroke();
+        }
+        // tên chặng: so le trên/dưới để không chồng nhau
+        const name = rt?.names?.[j];
+        if (name && q[2] > 0.25) {
+          ctx.globalAlpha = clamp((q[2] - 0.25) / 0.25, 0, 1);
+          ctx.font = `700 ${12.5 * kk}px ${s.colors.font}`;
+          ctx.textAlign = "center";
+          const above = j % 2 === 0;
+          ctx.textBaseline = above ? "alphabetic" : "hanging";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 3.4 * kk;
+          ctx.strokeStyle = "rgba(15,17,32,.92)";
+          ctx.fillStyle = "#ffffff";
+          const ty = above ? y - R - 7 * kk : y + R + 7 * kk;
+          ctx.strokeText(name, x, ty);
+          ctx.fillText(name, x, ty);
+        }
+        s.hits.push({ j, nx: q[0], ny: q[1], rn: R / radF });
+      });
+      ctx.restore();
+    }
   };
 
-  const radPx = () => ((canvasRef.current?.clientWidth || 320) / 2) * DISK * (latest.current.globeZoom || 1);
+  const radPx = () =>
+    ((canvasRef.current?.clientWidth || 320) / 2) * DISK * S.current.zoom;
   const ensureLoop = () => {
     const s = S.current;
-    if (s.raf || !s.visible || typeof requestAnimationFrame === "undefined") return;
+    if (s.raf || !s.visible || typeof requestAnimationFrame === "undefined")
+      return;
     s.raf = requestAnimationFrame(tick);
   };
   function tick() {
@@ -223,8 +591,16 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     const dt = clamp(s.last ? (t - s.last) / 1000 : 1 / 60, 0.001, 0.05);
     s.last = t;
     let active = false;
+    // zoom mượt tới mức đích
+    const zt = latest.current.globeZoom || 1;
+    let zooming = false;
+    if (Math.abs(zt - s.zoom) > 0.004) {
+      s.zoom += (zt - s.zoom) * (1 - Math.exp(-dt * 6));
+      zooming = true;
+      active = true;
+    } else s.zoom = zt;
+
     if (s.dragging) {
-      // áp dụng phần kéo tích lũy: xoay quanh trục vuông góc hướng kéo (theo mọi hướng, không giới hạn)
       const [dx, dy] = s.pend;
       s.pend = [0, 0];
       const len = Math.hypot(dx, dy);
@@ -233,14 +609,17 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
         const axis = [dy / len, dx / len, 0];
         s.M = matMul(rotAxis(axis, th), s.M);
         const inst = th / dt;
-        s.omega = [s.omega[0] * 0.5 + axis[0] * inst * 0.5, s.omega[1] * 0.5 + axis[1] * inst * 0.5, 0];
+        s.omega = [
+          s.omega[0] * 0.5 + axis[0] * inst * 0.5,
+          s.omega[1] * 0.5 + axis[1] * inst * 0.5,
+          0,
+        ];
       } else {
         const d = Math.exp(-dt * 14);
         s.omega = s.omega.map((v) => v * d);
       }
       active = true;
     } else if (s.target) {
-      // xoay mượt tới hướng đích (đưa vùng được chọn ra giữa, cực Bắc hướng lên)
       const { axis, angle } = axisAngle(matMul(s.target, transpose(s.M)));
       if (angle < 0.003) {
         s.M = s.target;
@@ -250,7 +629,6 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
         active = true;
       }
     } else {
-      // vận tốc góc tiến dần về vận tốc đích (tự xoay hoặc đứng yên) → tăng/giảm tốc êm, không khựng
       const auto = s.spin && !s.hover && t >= s.resumeAt;
       const want = [0, auto ? AUTO_SPEED : 0, 0];
       const k = 1 - Math.exp(-dt / EASE);
@@ -258,13 +636,22 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
       const mag = norm3(s.omega);
       if (mag > 1e-4) {
         const m = Math.min(mag, MAX_OMEGA);
-        s.M = matMul(rotAxis([s.omega[0] / mag, s.omega[1] / mag, s.omega[2] / mag], m * dt), s.M);
+        s.M = matMul(
+          rotAxis(
+            [s.omega[0] / mag, s.omega[1] / mag, s.omega[2] / mag],
+            m * dt
+          ),
+          s.M
+        );
       }
-      active = mag > 2e-3 || auto;
+      if (mag > 2e-3 || auto) active = true;
     }
-    if (++s.frames % 40 === 0) s.M = orthonormalize(s.M); // chống trôi số học sau nhiều phép xoay
+    if (++s.frames % 40 === 0) s.M = orthonormalize(s.M);
     const speed = norm3(s.omega);
-    draw(s.dragging || s.target || speed > 0.6 ? 0.62 : 1);
+    // đứng yên → vẽ full nét; đang chuyển động → vẽ nhẹ
+    if (!active) draw("rest");
+    else
+      draw(s.dragging || s.target || zooming || speed > 0.6 ? "fast" : "move");
     if (active) s.raf = requestAnimationFrame(tick);
     else s.last = 0;
   }
@@ -290,7 +677,7 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     }
   };
 
-  // dựng bản đồ thế giới (một lần cho mỗi bộ số từ) sau khi trang đã hiện, để không làm đơ tab Thống kê
+  // dựng bản đồ thế giới (một lần cho mỗi bộ số từ) sau khi trang đã hiện
   useEffect(() => {
     if (!weightKey) return undefined;
     const hit = WORLD_CACHE.get(weightKey);
@@ -306,7 +693,6 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     return () => clearTimeout(id);
   }, [weightKey]);
 
-  // có bản đồ: đưa vùng đang chọn ra giữa, vẽ, rồi tự xoay chậm khi rảnh
   useEffect(() => {
     const s = S.current;
     if (!world) return;
@@ -320,8 +706,13 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world]);
   useEffect(() => {
-    draw(); // vẽ lại khi dữ liệu đổi (mực chinh phục, nhãn, vùng đang chọn)
+    draw(); // lớp nền được cache nên vẽ lại sau mỗi lần render rất nhẹ
   });
+  // đổi mức zoom đích → chạy vòng lặp để zoom mượt
+  useEffect(() => {
+    ensureLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [globeZoom]);
   useEffect(() => {
     S.current.spin = spin;
     if (spin) rest();
@@ -330,9 +721,11 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
   useEffect(() => {
     const s = S.current;
     const cv = canvasRef.current;
-    const ro = typeof ResizeObserver !== "undefined" && cv ? new ResizeObserver(() => draw()) : null;
+    const ro =
+      typeof ResizeObserver !== "undefined" && cv
+        ? new ResizeObserver(() => draw())
+        : null;
     ro?.observe(cv);
-    // không vẽ khi canvas khuất khỏi màn hình hoặc tab ẩn
     const io =
       typeof IntersectionObserver !== "undefined" && cv
         ? new IntersectionObserver(([e]) => {
@@ -344,17 +737,26 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     return () => {
       ro?.disconnect();
       io?.disconnect();
-      if (s.raf && typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(s.raf);
+      if (s.raf && typeof cancelAnimationFrame !== "undefined")
+        cancelAnimationFrame(s.raf);
       clearTimeout(s.timer);
       s.raf = 0;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ----- kéo để xoay (mọi hướng, cả chuột và cảm ứng) / chạm để chọn vùng -----
+  // ----- kéo để xoay / chạm để chọn vùng hoặc chặng -----
   const onDown = (e) => {
-    if (!worldRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
-    S.current.press = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: nowMs(), moved: false };
+    if (!worldRef.current || (e.pointerType === "mouse" && e.button !== 0))
+      return;
+    S.current.press = {
+      sx: e.clientX,
+      sy: e.clientY,
+      lx: e.clientX,
+      ly: e.clientY,
+      lt: nowMs(),
+      moved: false,
+    };
     try {
       e.currentTarget.setPointerCapture?.(e.pointerId);
     } catch {
@@ -362,11 +764,13 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     }
   };
   const onMove = (e) => {
-    const s = S.current, p = s.press;
+    const s = S.current,
+      p = s.press;
     if (!p) return;
     if (!p.moved) {
-      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 5) return; // chưa đủ xa: vẫn coi là chạm
+      if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 5) return;
       p.moved = true;
+      latest.current.onStopClick?.(null);
       s.dragging = true;
       s.target = null;
       ensureLoop();
@@ -377,12 +781,13 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     p.lt = nowMs();
   };
   const onUp = (e) => {
-    const s = S.current, p = s.press;
+    const s = S.current,
+      p = s.press;
     s.press = null;
     if (!p) return;
     if (p.moved) {
       s.dragging = false;
-      const stale = nowMs() - p.lt > 90; // dừng tay trước khi thả: không quán tính
+      const stale = nowMs() - p.lt > 90;
       if (stale) s.omega = [0, 0, 0];
       else {
         const m = norm3(s.omega);
@@ -391,14 +796,27 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
       rest();
     } else if (e.type === "pointerup" && worldRef.current) {
       const rect = canvasRef.current.getBoundingClientRect();
-      const nx = (((e.clientX - rect.left) / rect.width) * 2 - 1) / DISK;
-      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1) / DISK;
+      const z = s.zoom;
+      const nx = (((e.clientX - rect.left) / rect.width) * 2 - 1) / (DISK * z);
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1) / (DISK * z);
+      const hit = (s.hits || []).find(
+        (h) => Math.hypot(h.nx - nx, h.ny - ny) < Math.max(0.07 / z, h.rn * 2)
+      );
+      if (hit) {
+        latest.current.onStopClick?.(hit.j, {
+          x: 0.5 + ((hit.nx * DISK) / 2) * z,
+          y: 0.5 - ((hit.ny * DISK) / 2) * z,
+        });
+        return;
+      }
+      latest.current.onStopClick?.(null);
       const i = pickRegion(worldRef.current, s.M, nx, ny);
-      if (i >= 0 && latest.current.ordered[i]) select(latest.current.ordered[i].code);
+      if (i >= 0 && latest.current.ordered[i])
+        select(latest.current.ordered[i].code);
     }
   };
   const onEnter = (e) => {
-    if (e.pointerType === "mouse") S.current.hover = true; // đưa chuột vào thì cầu giảm tốc êm để dễ bấm
+    if (e.pointerType === "mouse") S.current.hover = true;
   };
   const onLeave = (e) => {
     if (e.pointerType === "mouse") {
@@ -407,109 +825,154 @@ export default function ConquestMap({ data, cards, onStudyTopic, now = Date.now(
     }
   };
 
-  if (!regions.length) return null; // chỉ có nhãn chủ đề ở Kho chung
+  if (!regions.length) return null;
   const left = sel.new + sel.due;
   const SelIcon = ICON[sel.code] || BookOpen;
-  const routeD = {
-    general: "M15 72 C22 67 17 57 27 54 S35 68 43 61 S45 45 53 47 S58 60 66 51 S66 37 75 38 S82 47 86 34 S84 27 90 23",
-    office: "M14 65 C20 55 26 70 33 59 S37 45 46 49 S53 60 59 50 S62 38 70 42 S77 48 82 36 S85 27 91 24",
-    finance: "M13 70 C20 65 22 48 30 51 S39 65 45 57 S49 42 57 45 S62 59 69 49 S72 34 79 36 S84 42 90 23",
-    marketing: "M14 68 C19 57 27 60 32 51 S35 42 43 48 S51 68 58 55 S61 39 70 42 S78 50 82 38 S86 28 91 23",
-    operations: "M13 72 C18 62 25 65 31 55 S37 41 44 45 S49 63 57 57 S62 42 70 44 S76 54 82 39 S86 29 91 23",
-    hr: "M14 67 C21 59 25 45 34 48 S40 65 48 58 S52 41 61 46 S67 61 74 49 S79 35 84 36 S87 27 91 23",
-    travel: "M13 72 C20 69 22 54 29 55 S38 63 44 54 S48 40 57 43 S64 57 71 50 S77 35 83 38 S87 28 91 23",
-    service: "M14 69 C20 60 24 51 32 54 S39 67 46 57 S51 42 59 47 S66 61 73 51 S78 37 84 39 S88 28 91 23",
-    legal: "M14 70 C21 64 24 50 31 50 S39 62 47 56 S52 43 59 44 S66 59 72 49 S79 34 84 37 S88 27 91 23",
-    tech: "M13 72 C20 66 20 50 29 52 S37 66 44 58 S47 42 56 44 S63 58 70 51 S75 36 82 38 S87 29 91 23",
-    facilities: "M14 68 C20 60 24 47 32 50 S39 63 46 58 S51 43 59 47 S66 60 73 50 S79 38 85 38 S88 28 91 23",
-    events: "M13 71 C20 61 25 65 32 55 S36 40 44 44 S51 63 58 55 S62 40 70 43 S76 56 83 43 S87 30 91 23",
-  }[picked] || "M15 72 C22 67 17 57 27 54 S35 68 43 61 S45 45 53 47 S58 60 66 51 S66 37 75 38 S82 47 86 34 S84 27 90 23";
 
   return (
-    <div className={`panel wide conquest${expeditionMode ? " expedition-globe" : ""}${expeditionMode && picked ? " is-zoomed" : ""}`} style={expeditionMode ? { "--globe-zoom": globeZoom } : undefined}>
+    <div
+      className={`panel wide conquest${
+        expeditionMode ? " expedition-globe" : ""
+      }${expeditionMode && picked ? " is-zoomed" : ""}`}
+    >
       <h3>
         <Compass size={16} /> Bản đồ chinh phục
       </h3>
-      {!expeditionMode && <p className="plan-line">
-        Đã chinh phục {all.conquered}/{regions.length} vùng · {pct(all.pct)}% từ TOEIC ưu tiên đã nhớ vững
-      </p>}
+      {!expeditionMode && (
+        <p className="plan-line">
+          Đã chinh phục {all.conquered}/{regions.length} vùng · {pct(all.pct)}%
+          từ TOEIC ưu tiên đã nhớ vững
+        </p>
+      )}
 
       <div className="globe-wrap">
         <div className="globe-col">
-          <div className="globe-stage">
-            <canvas
-              ref={canvasRef}
-              className="globe-canvas"
-              role="img"
-              aria-label="Quả địa cầu: mỗi chủ đề TOEIC là một vùng đất, vùng càng to thì chủ đề càng nhiều từ. Dùng danh sách chủ đề bên dưới để chọn vùng."
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-              onPointerEnter={onEnter}
-              onPointerLeave={onLeave}
-            />
-            {!world && <div className="globe-loading">Đang dựng bản đồ…</div>}
-            {expeditionMode && picked && showExpeditionRoute && <svg className="expedition-globe-trail" viewBox="0 0 100 100" aria-hidden="true">
-              <path className="globe-trail-shadow" d={routeD} />
-              <path className="globe-trail-line" d={routeD} />
-              {[{ x: 17, y: 68 }, { x: 38, y: 60 }, { x: 60, y: 52 }, { x: 81, y: 38 }, { x: 88, y: 25 }].map((point, i) => <circle key={i} className={`globe-trail-stop${completedLocationIndices.includes(i) ? " done" : ""}`} cx={point.x} cy={point.y} r="1.9" />)}
-            </svg>}
+          <div className="globe-stage-wrap">
+            <div className="globe-stage">
+              <canvas
+                ref={canvasRef}
+                className="globe-canvas"
+                role="img"
+                aria-label="Quả địa cầu: mỗi chủ đề TOEIC là một vùng đất, vùng càng to thì chủ đề càng nhiều từ. Dùng danh sách chủ đề bên dưới để chọn vùng."
+                // zoom đã nằm trong bộ vẽ (nét), nên tắt phóng to bằng CSS
+                style={
+                  expeditionMode
+                    ? { transform: "none", filter: "none", transition: "none" }
+                    : undefined
+                }
+                onPointerDown={onDown}
+                onPointerMove={onMove}
+                onPointerUp={onUp}
+                onPointerCancel={onUp}
+                onPointerEnter={onEnter}
+                onPointerLeave={onLeave}
+              />
+              {!world && <div className="globe-loading">Đang dựng bản đồ…</div>}
+            </div>
+            {stageOverlay}
           </div>
           <div className="globe-tools">
-            <span className="muted">{expeditionMode ? "Chạm một vùng đất để bắt đầu hành trình" : "Kéo để xoay mọi hướng · chạm vào vùng đất để chọn"}</span>
-            {!expeditionMode && <button className="spin-btn" aria-pressed={spin} onClick={() => setSpin((v) => !v)}>
-              {spin ? <Pause size={14} /> : <Play size={14} />} {spin ? "Dừng xoay" : "Tự xoay"}
-            </button>}
+            <span className="muted">
+              {expeditionMode
+                ? picked
+                  ? "Kéo để xoay · chạm chấm tròn để mở chặng"
+                  : "Chạm một vùng đất để bắt đầu hành trình"
+                : "Kéo để xoay mọi hướng · chạm vào vùng đất để chọn"}
+            </span>
+            {!expeditionMode && (
+              <button
+                className="spin-btn"
+                aria-pressed={spin}
+                onClick={() => setSpin((v) => !v)}
+              >
+                {spin ? <Pause size={14} /> : <Play size={14} />}{" "}
+                {spin ? "Dừng xoay" : "Tự xoay"}
+              </button>
+            )}
           </div>
         </div>
 
-        {!expeditionMode && <div className="globe-detail" aria-live="polite">
-          <h4>
-            <SelIcon size={18} aria-hidden="true" /> {sel.label}
-          </h4>
-          <Stars n={sel.stars} />
-          <p className="muted">
-            {sel.mastered + sel.solid}/{sel.total} từ nhớ vững · {stateText(sel)}
-          </p>
-          <div className="chips">
-            <span>Chưa học {sel.new}</span>
-            <span>Đang học {sel.learning}</span>
-            <span>Vững {sel.solid}</span>
-            <span>Thuộc {sel.mastered}</span>
+        {!expeditionMode && (
+          <div className="globe-detail" aria-live="polite">
+            <h4>
+              <SelIcon size={18} aria-hidden="true" /> {sel.label}
+            </h4>
+            <Stars n={sel.stars} />
+            <p className="muted">
+              {sel.mastered + sel.solid}/{sel.total} từ nhớ vững ·{" "}
+              {stateText(sel)}
+            </p>
+            <div className="chips">
+              <span>Chưa học {sel.new}</span>
+              <span>Đang học {sel.learning}</span>
+              <span>Vững {sel.solid}</span>
+              <span>Thuộc {sel.mastered}</span>
+            </div>
+            {sel === weak && (
+              <p className="muted">
+                Đây là vùng cần củng cố nhất (nhớ trung bình {pct(sel.avgR)}%).
+              </p>
+            )}
+            <button
+              className="primary"
+              disabled={left === 0}
+              onClick={() => onStudyTopic(sel.code)}
+            >
+              {left === 0
+                ? "Đã ôn xong vùng này"
+                : sel.due > 0
+                ? `Học vùng này: ôn ${sel.due} thẻ${
+                    sel.new ? ` + ${Math.min(sel.new, 10)} từ mới` : ""
+                  }`
+                : `Học vùng này: ${Math.min(sel.new, 10)} từ mới`}
+            </button>
           </div>
-          {sel === weak && <p className="muted">Đây là vùng cần củng cố nhất (nhớ trung bình {pct(sel.avgR)}%).</p>}
-          <button className="primary" disabled={left === 0} onClick={() => onStudyTopic(sel.code)}>
-            {left === 0
-              ? "Đã ôn xong vùng này"
-              : sel.due > 0
-              ? `Học vùng này: ôn ${sel.due} thẻ${sel.new ? ` + ${Math.min(sel.new, 10)} từ mới` : ""}`
-              : `Học vùng này: ${Math.min(sel.new, 10)} từ mới`}
-          </button>
-        </div>}
+        )}
       </div>
 
-      {/* Danh sách chủ đề: chọn nhanh vùng ở mặt sau quả cầu, và dành cho bàn phím / trình đọc màn hình */}
-      <div className={`region-chips${expeditionMode ? " expedition-region-list" : ""}`} role="group" aria-label="Chọn vùng chủ đề">
-        {ordered.map((r) => (
+      <div
+        className={`region-chips${
+          expeditionMode ? " expedition-region-list" : ""
+        }`}
+        role="group"
+        aria-label="Chọn vùng chủ đề"
+      >
+        {viewOrdered.map((r) => (
           <button
             key={r.code}
-            className={`region-chip s${r.stars}${r.code === sel.code ? " on" : ""}`}
+            className={`region-chip s${r.stars}${
+              r.code === sel.code ? " on" : ""
+            }`}
             aria-pressed={r.code === sel.code}
-            aria-label={`${r.label}, ${r.total} từ, ${r.stars} trên 3 sao, ${r.mastered + r.solid} từ nhớ vững`}
+            aria-label={`${r.label}, ${r.total} từ, ${r.stars} trên 3 sao, ${
+              r.mastered + r.solid
+            } từ nhớ vững`}
             onClick={() => select(r.code)}
           >
             {SHORT[r.code] || r.label}
-            {expeditionMode ? (conqueredRegions[r.code] ? <span className="region-conquered"><Check size={12} /> Đã chinh phục</span> : <span>{r.total} từ</span>) : <span aria-hidden="true">{"★".repeat(r.stars) || "·"}</span>}
+            {expeditionMode ? (
+              conqueredRegions[r.code] ? (
+                <span className="region-conquered">
+                  <Check size={12} /> Đã chinh phục
+                </span>
+              ) : (
+                <span>{r.total} từ</span>
+              )
+            ) : (
+              <span aria-hidden="true">{"★".repeat(r.stars) || "·"}</span>
+            )}
           </button>
         ))}
       </div>
 
-      {!expeditionMode && <p className="muted">
-        Vùng đất càng to thì chủ đề càng nhiều từ; giữa các vùng là biển. Phần đất đã chinh phục lan từ trung tâm
-        ra bờ theo mức nhớ vững (nhớ được từ 1 tuần trở lên), không theo số lần lật thẻ; từ quên sẽ làm phần đó thu
-        lại. 3 sao là đã chinh phục.
-      </p>}
+      {!expeditionMode && (
+        <p className="muted">
+          Vùng đất càng to thì chủ đề càng nhiều từ; giữa các vùng là biển. Phần
+          đất đã chinh phục lan từ trung tâm ra bờ theo mức nhớ vững (nhớ được
+          từ 1 tuần trở lên), không theo số lần lật thẻ; từ quên sẽ làm phần đó
+          thu lại. 3 sao là đã chinh phục.
+        </p>
+      )}
     </div>
   );
 }
