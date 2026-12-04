@@ -6,6 +6,7 @@ import {
   Map as MapIcon,
   RotateCcw,
   ShieldCheck,
+  Swords,
   Target,
   X,
 } from "lucide-react";
@@ -16,109 +17,34 @@ import { priorityOf } from "../lib/levels";
 import { mixKey, todayKey } from "../lib/utils";
 import ConquestMap from "./stats/ConquestMap";
 import ExpeditionSession from "./ExpeditionSession";
+import BossBattle from "./BossBattle";
+import { BOSS_RULES, bossWords, completedStages, stagesFor } from "../lib/expedition";
 
-const STOP_NAMES = {
-  office: [
-    "Sảnh tiếp đón",
-    "Khu làm việc",
-    "Phòng họp",
-    "Văn phòng quản lý",
-    "Trụ sở chính",
-  ],
-  finance: [
-    "Quầy giao dịch",
-    "Phòng kế toán",
-    "Kho hồ sơ",
-    "Trung tâm ngân quỹ",
-    "Sở giao dịch",
-  ],
-  marketing: [
-    "Phòng ý tưởng",
-    "Xưởng sáng tạo",
-    "Khu chiến dịch",
-    "Trạm truyền thông",
-    "Tháp thương hiệu",
-  ],
-  operations: [
-    "Cổng nhà máy",
-    "Dây chuyền",
-    "Kho vận",
-    "Trạm kiểm định",
-    "Trung tâm điều phối",
-  ],
-  hr: [
-    "Quầy tuyển dụng",
-    "Phòng phỏng vấn",
-    "Trung tâm đào tạo",
-    "Khu nhân sự",
-    "Văn phòng điều hành",
-  ],
-  travel: ["Nhà ga", "Sân bay", "Quầy khách sạn", "Trạm hướng dẫn", "Điểm đến"],
-  service: [
-    "Quầy hỗ trợ",
-    "Trung tâm chăm sóc",
-    "Trạm tiếp nhận",
-    "Khu giải quyết",
-    "Trung tâm dịch vụ",
-  ],
-  legal: [
-    "Quầy tiếp nhận",
-    "Phòng hợp đồng",
-    "Kho hồ sơ",
-    "Tòa nhà pháp lý",
-    "Phòng công chứng",
-  ],
-  tech: [
-    "Trạm dữ liệu",
-    "Phòng máy chủ",
-    "Phòng nghiên cứu",
-    "Khu thử nghiệm",
-    "Tháp công nghệ",
-  ],
-  facilities: [
-    "Cổng cơ sở",
-    "Khu bảo trì",
-    "Trạm an ninh",
-    "Phòng thiết bị",
-    "Trung tâm vận hành",
-  ],
-  events: [
-    "Cổng sự kiện",
-    "Quầy đăng ký",
-    "Hậu trường",
-    "Sân khấu",
-    "Trung tâm triển lãm",
-  ],
-  general: [
-    "Trại xuất phát",
-    "Thung lũng từ mới",
-    "Đèo thử thách",
-    "Hồ ghi nhớ",
-    "Đích thám hiểm",
-  ],
-};
 const FALLBACK_PROGRESS = { conqueredRegions: {}, completedLocations: {} };
 
 export default function ExpeditionTab({ progress, setProgress, speak }) {
   const expedition = progress.expedition || FALLBACK_PROGRESS;
   const [region, setRegion] = useState(null);
   const [popup, setPopup] = useState(null); // { j, x, y }
-  const [session, setSession] = useState(null); // chỉ số chặng đang học
+  const [session, setSession] = useState(null); // { j, words, attempt } của chặng đang chơi
   const [celebrate, setCelebrate] = useState(null); // { label, total }
 
   const regionWords = useMemo(
-    () => words.filter((w) => w?.t === region?.code && w?.word && w?.meaning),
+    () => words.filter((w) => region && w?.t === region.code && w?.word && w?.meaning),
     [region]
   );
-  const stopNames = STOP_NAMES[region?.code] || STOP_NAMES.general;
+  const stages = useMemo(
+    () => (region ? stagesFor(region.code, regionWords.length) : []),
+    [region, regionWords]
+  );
 
   // Chia ĐỀU toàn bộ từ của vùng cho các chặng: xếp theo mức ưu tiên rồi chia vòng tròn,
   // nên chặng nào cũng có đủ từ quan trọng lẫn từ ít gặp; trong chặng trộn ổn định để
   // các từ cùng gốc (abandon / abandoned...) không đứng liền nhau → nhớ lâu hơn.
   const stopWords = useMemo(() => {
-    const n = stopNames.length;
+    const n = stages.filter((s) => s.kind === "stop").length;
     const buckets = Array.from({ length: n }, () => []);
-    if (!regionWords.length) return buckets;
+    if (!n || !regionWords.length) return buckets;
     const sorted = [...regionWords].sort(
       (a, b) => priorityOf(a) - priorityOf(b) || mixKey(a.id) - mixKey(b.id)
     );
@@ -128,20 +54,40 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
       b.sort((a, c) => mixKey(a.id) - mixKey(c.id));
     });
     return buckets;
-  }, [regionWords, stopNames]);
+  }, [regionWords, stages]);
 
-  const stored = region ? expedition.completedLocations?.[region.code] : null;
-  const completedStops = Array.isArray(stored)
-    ? stored
-    : region && expedition.conqueredRegions?.[region.code]
-    ? stopNames.map((_, i) => i)
-    : [];
+  const done = region ? completedStages(expedition, region.code, stages) : [];
   const current = (() => {
-    const i = stopNames.findIndex((_, k) => !completedStops.includes(k));
-    return i < 0 ? stopNames.length : i;
+    const i = stages.findIndex((_, k) => !done.includes(k));
+    return i < 0 ? stages.length : i;
   })();
 
-  const wordsOfStop = (j) => stopWords[j] || [];
+  // Tiến độ từng vùng (0..1) để đất sáng dần trên địa cầu
+  const regionProgress = useMemo(() => {
+    const counts = {};
+    words.forEach((w) => {
+      if (w?.t && w.word && w.meaning) counts[w.t] = (counts[w.t] || 0) + 1;
+    });
+    return Object.fromEntries(
+      Object.entries(counts).map(([code, count]) => {
+        const list = stagesFor(code, count);
+        return [code, completedStages(expedition, code, list).length / list.length];
+      })
+    );
+  }, [expedition]);
+
+  const wordsOfStage = (j) =>
+    (stages[j]?.covers || []).flatMap((i) => stopWords[i] || []);
+  const questionCount = (j) =>
+    Math.min(BOSS_RULES[stages[j].kind].questions, wordsOfStage(j).length);
+
+  const startStage = (j) => {
+    const pool = wordsOfStage(j);
+    const list =
+      stages[j].kind === "stop" ? pool : bossWords(pool, progress.cards, questionCount(j));
+    setSession((old) => ({ j, words: list, attempt: (old?.attempt || 0) + 1 }));
+    setPopup(null);
+  };
 
   const onStopClick = (j, pos) => setPopup(j == null ? null : { j, ...pos });
 
@@ -181,29 +127,23 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
     });
   };
 
-  const finishStop = () => {
-    const j = session;
-    const nextStops = [...new Set([...completedStops, j])].sort(
-      (a, b) => a - b
-    );
+  const finishStage = () => {
+    const j = session.j;
+    const next = [...new Set([...done, j])];
     const justConquered =
-      nextStops.length === stopNames.length &&
-      !expedition.conqueredRegions?.[region.code];
+      next.length === stages.length && !expedition.conqueredRegions?.[region.code];
     setProgress((p) => {
       const old = p.expedition || FALLBACK_PROGRESS;
-      const completedLocations = {
-        ...(old.completedLocations || {}),
-        [region.code]: nextStops,
+      const completed = {
+        ...(old.completedStages || {}),
+        [region.code]: next.sort((a, b) => a - b).map((i) => stages[i].id),
       };
       const conqueredRegions = { ...(old.conqueredRegions || {}) };
-      if (
-        nextStops.length === stopNames.length &&
-        !conqueredRegions[region.code]
-      )
+      if (next.length === stages.length && !conqueredRegions[region.code])
         conqueredRegions[region.code] = { conqueredAt: Date.now() };
       return {
         ...p,
-        expedition: { ...old, completedLocations, conqueredRegions },
+        expedition: { ...old, completedStages: completed, conqueredRegions },
       };
     });
     if (justConquered)
@@ -211,16 +151,18 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
     setSession(null);
   };
 
+  const stage = region && popup ? stages[popup.j] : null;
+  const isBoss = !!stage && stage.kind !== "stop";
   const popupEl =
-    region && popup ? (
+    stage ? (
       <div
-        className={`exp-popup ${popup.y < 0.4 ? "below" : "above"}`}
+        className={`exp-popup ${popup.y < 0.4 ? "below" : "above"}${isBoss ? " boss" : ""}`}
         style={{
           left: `${Math.min(80, Math.max(20, popup.x * 100))}%`,
           top: `${popup.y * 100}%`,
         }}
         role="dialog"
-        aria-label={stopNames[popup.j]}
+        aria-label={stage.name}
       >
         <button
           className="icon-btn sm exp-popup-close"
@@ -230,40 +172,40 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
           <X size={14} />
         </button>
         <small>
-          CHẶNG {popup.j + 1}/{stopNames.length}
+          {stage.kind === "boss"
+            ? "TRÙM CUỐI"
+            : stage.kind === "mini"
+            ? "TRÙM CANH CỬA"
+            : "CHẶNG"}{" "}
+          {popup.j + 1}/{stages.length}
         </small>
-        <h4>{stopNames[popup.j]}</h4>
-        {completedStops.includes(popup.j) ? (
+        <h4>{stage.name}</h4>
+        {done.includes(popup.j) ? (
           <>
             <p>
-              <Check size={13} style={{ verticalAlign: -2 }} /> Bạn đã vượt qua
-              chặng này ({wordsOfStop(popup.j).length} từ).
+              <Check size={13} style={{ verticalAlign: -2 }} />{" "}
+              {isBoss
+                ? "Bạn đã hạ trùm này."
+                : `Bạn đã vượt qua chặng này (${wordsOfStage(popup.j).length} từ).`}
             </p>
-            <button
-              className="secondary"
-              onClick={() => {
-                setSession(popup.j);
-                setPopup(null);
-              }}
-            >
-              <RotateCcw size={15} /> Ôn lại chặng này
+            <button className="secondary" onClick={() => startStage(popup.j)}>
+              <RotateCcw size={15} /> {isBoss ? "Đấu lại" : "Ôn lại chặng này"}
             </button>
           </>
         ) : popup.j === current ? (
           <>
             <p>
-              Nhớ đúng {wordsOfStop(popup.j).length} từ của chặng để qua. Từ
-              quên sẽ được hỏi lại ngay trong phiên và xếp lịch ôn sau.
+              {isBoss
+                ? `${questionCount(popup.j)} câu chọn nghĩa, bạn có ${BOSS_RULES[stage.kind].hearts} mạng. Sai một câu mất một mạng.`
+                : `Nhớ đúng ${wordsOfStage(popup.j).length} từ của chặng để qua. Từ quên sẽ được hỏi lại ngay trong phiên và xếp lịch ôn sau.`}
             </p>
             <button
               className="primary"
-              disabled={!wordsOfStop(popup.j).length}
-              onClick={() => {
-                setSession(popup.j);
-                setPopup(null);
-              }}
+              disabled={!wordsOfStage(popup.j).length}
+              onClick={() => startStage(popup.j)}
             >
-              <Target size={16} /> Bắt đầu chinh phục
+              {isBoss ? <Swords size={16} /> : <Target size={16} />}{" "}
+              {isBoss ? "Khiêu chiến" : "Bắt đầu chinh phục"}
             </button>
           </>
         ) : (
@@ -325,19 +267,21 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
               setCelebrate(null);
             }}
             conqueredRegions={expedition.conqueredRegions || {}}
-            completedLocations={expedition.completedLocations || {}}
+            regionProgress={regionProgress}
             route={
               region
                 ? {
-                    completed: completedStops,
+                    completed: done,
                     current,
                     selected: popup?.j,
-                    names: stopNames,
+                    names: stages.map((s) => s.name),
+                    kinds: stages.map((s) => s.kind),
                   }
                 : null
             }
             onStopClick={onStopClick}
             stageOverlay={popupEl}
+            paused={!!session}
           />
         </div>
       </div>
@@ -361,21 +305,35 @@ export default function ExpeditionTab({ progress, setProgress, speak }) {
       )}
 
       <p className="expedition-footer-note">
-        <ShieldCheck size={14} /> Vượt đủ 5 chặng để ghi dấu chinh phục vùng đất
-        trên địa cầu. Từ học ở đây được tính vào lịch ôn.
+        <ShieldCheck size={14} /> Vùng càng nhiều từ càng nhiều chặng. Hạ trùm cuối để
+        chinh phục vùng đất. Từ học ở đây được tính vào lịch ôn.
       </p>
 
-      {session != null && (
-        <ExpeditionSession
-          key={`${region.code}-${session}`}
-          title={stopNames[session]}
-          words={wordsOfStop(session)}
-          speak={speak}
-          onRate={rateWord}
-          onExit={() => setSession(null)}
-          onComplete={finishStop}
-        />
-      )}
+      {session &&
+        (stages[session.j].kind === "stop" ? (
+          <ExpeditionSession
+            key={`${region.code}-${session.attempt}`}
+            title={stages[session.j].name}
+            words={session.words}
+            speak={speak}
+            onRate={rateWord}
+            onExit={() => setSession(null)}
+            onComplete={finishStage}
+          />
+        ) : (
+          <BossBattle
+            key={`${region.code}-${session.attempt}`}
+            stage={stages[session.j]}
+            words={session.words}
+            pool={regionWords}
+            hearts={BOSS_RULES[stages[session.j].kind].hearts}
+            speak={speak}
+            onRate={rateWord}
+            onExit={() => setSession(null)}
+            onRetry={() => startStage(session.j)}
+            onWin={finishStage}
+          />
+        ))}
     </section>
   );
 }

@@ -1,8 +1,6 @@
 // Dựng đường lộ trình bám theo địa hình của một vùng đất trên quả cầu.
 // Trả về { pts: [[x,y,z]...] (điểm trên mặt cầu, theo hệ của cầu), stops: [chỉ số trong pts] }
-const STOPS = 5;
 const BINS = 56;
-const FRACS = [0.03, 0.27, 0.5, 0.73, 0.97]; // vị trí 5 chặng dọc theo đường
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -18,17 +16,18 @@ const norm = (v) => {
 
 const CACHE = new WeakMap(); // world -> Map(idx -> route)
 
-export function buildRegionRoute(world, idx) {
+export function buildRegionRoute(world, idx, count = 5) {
   if (!world || idx < 0) return null;
   let m = CACHE.get(world);
   if (!m) CACHE.set(world, (m = new Map()));
-  if (m.has(idx)) return m.get(idx);
-  const r = compute(world, idx);
-  m.set(idx, r);
+  const key = `${idx}:${count}`;
+  if (m.has(key)) return m.get(key);
+  const r = compute(world, idx, count);
+  m.set(key, r);
   return r;
 }
 
-function compute(world, idx) {
+function compute(world, idx, count) {
   const { W, H, ratio, lab, terrain, regions } = world;
   const reg = regions[idx];
   if (!reg) return null;
@@ -132,7 +131,10 @@ function compute(world, idx) {
       0.5 * (q.sl / q.n) +
       0.25 * q.vL +
       0.25 * mid +
-      0.2 * half * Math.sin((b / BINS) * Math.PI * 3);
+      // càng nhiều chặng đường càng ngoằn ngoèo để các chấm không chồng nhau
+      (count > 7 ? 0.62 : 0.2) *
+        half *
+        Math.sin((b / BINS) * Math.PI * (count > 11 ? 5 : count > 7 ? 4 : 3));
     l = clamp(l, q.minL + half * 0.15, q.maxL - half * 0.15);
     pts2.push({ s: s0 + ((b + 0.5) / BINS) * (s1 - s0), l });
   });
@@ -153,7 +155,7 @@ function compute(world, idx) {
     ]);
   });
 
-  // 5 chặng chia theo chiều dài đường
+  // các chặng chia đều theo chiều dài đường
   const cum = [0];
   for (let i = 1; i < pts.length; i++)
     cum.push(
@@ -165,7 +167,8 @@ function compute(world, idx) {
         )
     );
   const total = cum[cum.length - 1] || 1;
-  const stops = FRACS.slice(0, STOPS).map((f) => {
+  const stops = Array.from({ length: count }, (_, k) => {
+    const f = count > 1 ? 0.02 + (0.96 * k) / (count - 1) : 0.5;
     let best = 0;
     for (let i = 0; i < cum.length; i++)
       if (Math.abs(cum[i] / total - f) < Math.abs(cum[best] / total - f))

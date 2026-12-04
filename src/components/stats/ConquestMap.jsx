@@ -87,7 +87,6 @@ const LAYOUT = [
   "facilities",
   "events",
 ];
-const STOPS_TOTAL = 5; // số chặng mỗi vùng
 const AUTO_SPEED = 0.17;
 const IDLE_MS = 3500;
 const EASE = 0.8;
@@ -135,10 +134,11 @@ export default function ConquestMap({
   showExpeditionRoute = false,
   onRegionSelect,
   conqueredRegions = {},
-  completedLocations = {},
+  regionProgress = {},
   route = null,
   onStopClick,
   stageOverlay = null,
+  paused = false, // đang bị phiên học / trận đấu che kín: ngừng vẽ để dành máy
 }) {
   const regions = useMemo(
     () => (data.isMain ? topicMastery(data.deck, cards, now) : []),
@@ -157,13 +157,7 @@ export default function ConquestMap({
     if (!expeditionMode) return ordered;
     return ordered.map((r) => {
       const conquered = !!conqueredRegions[r.code];
-      const loc = completedLocations[r.code];
-      const done = conquered
-        ? STOPS_TOTAL
-        : Array.isArray(loc)
-        ? loc.length
-        : 0;
-      const prog = Math.min(1, done / STOPS_TOTAL);
+      const prog = conquered ? 1 : Math.min(1, regionProgress[r.code] || 0);
       const p = Math.max(r.pct, prog);
       return {
         ...r,
@@ -172,7 +166,7 @@ export default function ConquestMap({
         stars: conquered ? 3 : Math.min(2, Math.max(r.stars, starsOf(p))),
       };
     });
-  }, [ordered, expeditionMode, conqueredRegions, completedLocations]);
+  }, [ordered, expeditionMode, conqueredRegions, regionProgress]);
 
   const [picked, setPicked] = useState(null);
   const [spin, setSpin] = useState(() => !expeditionMode && !reducedMotion());
@@ -228,12 +222,13 @@ export default function ConquestMap({
           5
         )
       : 1;
+  const stopCount = route?.kinds?.length || 5;
   const routeData = useMemo(
     () =>
       expeditionMode && picked && showExpeditionRoute && world && selIdx >= 0
-        ? buildRegionRoute(world, selIdx)
+        ? buildRegionRoute(world, selIdx, stopCount)
         : null,
-    [expeditionMode, picked, showExpeditionRoute, world, selIdx]
+    [expeditionMode, picked, showExpeditionRoute, world, selIdx, stopCount]
   );
 
   // Bấm "Toàn cảnh" ở trang cha → thu nhỏ về toàn cầu
@@ -255,6 +250,7 @@ export default function ConquestMap({
     onStopClick,
     conqueredRegions,
     expeditionMode,
+    paused,
   };
   const S = useRef({
     M: identity(),
@@ -551,7 +547,11 @@ export default function ConquestMap({
         const [x, y] = XY(q);
         const person = j === personAt;
         const done = (rt?.completed || []).includes(j);
-        const R = (person ? 14 : 11) * kk;
+        const kind = rt?.kinds?.[j] || "stop";
+        const boss = kind !== "stop";
+        const crowded = stops.length > 7;
+        const R =
+          (kind === "boss" ? 16 : boss ? 13 : person ? (crowded ? 12 : 14) : crowded ? 8 : 11) * kk;
         ctx.globalAlpha = clamp((q[2] - 0.08) / 0.25, 0, 1);
         if (rt?.selected === j) {
           ctx.beginPath();
@@ -562,18 +562,39 @@ export default function ConquestMap({
         }
         ctx.beginPath();
         ctx.arc(x, y, R, 0, Math.PI * 2);
-        ctx.fillStyle = person
-          ? allDone || done
+        ctx.fillStyle = done
+          ? "#20a875"
+          : boss
+          ? "#d6334c"
+          : person
+          ? allDone
             ? "#20a875"
             : "#f08a3c"
-          : done
-          ? "#20a875"
           : "#ffffff";
         ctx.fill();
         ctx.lineWidth = 2.5 * kk;
-        ctx.strokeStyle = person || done ? "#ffffff" : "#7156ff";
+        ctx.strokeStyle = person || done || boss ? "#ffffff" : "#7156ff";
         ctx.stroke();
-        if (person) {
+        if (boss && !done) {
+          // trùm cuối đội vương miện, trùm canh cửa là hai thanh kiếm bắt chéo
+          ctx.fillStyle = ctx.strokeStyle = "#ffffff";
+          ctx.beginPath();
+          if (kind === "boss") {
+            [[-0.55, 0.38], [-0.62, -0.35], [-0.26, -0.02], [0, -0.52], [0.26, -0.02], [0.62, -0.35], [0.55, 0.38]]
+              .forEach(([a, b], i) => ctx[i ? "lineTo" : "moveTo"](x + a * R, y + b * R));
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.lineWidth = R * 0.2;
+            for (const d of [1, -1]) {
+              ctx.moveTo(x - d * R * 0.42, y - R * 0.42);
+              ctx.lineTo(x + d * R * 0.42, y + R * 0.42);
+              ctx.moveTo(x + d * R * 0.12, y + R * 0.42);
+              ctx.lineTo(x + d * R * 0.42, y + R * 0.12);
+            }
+            ctx.stroke();
+          }
+        } else if (person && !done) {
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
           ctx.arc(x, y - R * 0.3, R * 0.26, 0, Math.PI * 2);
@@ -592,7 +613,9 @@ export default function ConquestMap({
           ctx.stroke();
         }
         // tên chặng: so le trên/dưới để không chồng nhau
-        const name = rt?.names?.[j];
+        // nhiều chặng thì chỉ ghi tên chặng đang đứng, đang chọn và trùm cuối
+        const named = !crowded || person || rt?.selected === j || kind === "boss";
+        const name = named ? rt?.names?.[j] : null;
         if (name && q[2] > 0.25) {
           ctx.globalAlpha = clamp((q[2] - 0.25) / 0.25, 0, 1);
           ctx.font = `700 ${12.5 * kk}px ${s.colors.font}`;
@@ -617,7 +640,12 @@ export default function ConquestMap({
     ((canvasRef.current?.clientWidth || 320) / 2) * DISK * S.current.zoom;
   const ensureLoop = () => {
     const s = S.current;
-    if (s.raf || !s.visible || typeof requestAnimationFrame === "undefined")
+    if (
+      s.raf ||
+      !s.visible ||
+      latest.current.paused ||
+      typeof requestAnimationFrame === "undefined"
+    )
       return;
     s.raf = requestAnimationFrame(tick);
   };
@@ -700,7 +728,7 @@ export default function ConquestMap({
     } else if (!animate || s.wasActive || t - s.lastDraw >= IDLE_FRAME_MS)
       draw("rest");
     s.wasActive = active;
-    if (s.visible && (active || animate)) s.raf = requestAnimationFrame(tick);
+    if (s.visible && !latest.current.paused && (active || animate)) s.raf = requestAnimationFrame(tick);
     else s.last = 0;
   }
   const rest = () => {
@@ -761,6 +789,10 @@ export default function ConquestMap({
     ensureLoop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [globeZoom]);
+  useEffect(() => {
+    if (!paused) ensureLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused]);
   useEffect(() => {
     S.current.spin = spin;
     if (spin) rest();

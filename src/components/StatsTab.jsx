@@ -10,7 +10,13 @@ import {
 import { words } from "../lib/words";
 import { isHard, retrievability, getRetention } from "../lib/srs";
 import { buildForecast, buildHeatmap } from "../lib/stats";
-import { levelOf, LEVELS, LEVEL_LABEL, NEW_ORDERS, DEFAULT_NEW_ORDER } from "../lib/levels";
+import {
+  levelOf,
+  LEVELS,
+  LEVEL_LABEL,
+  NEW_ORDERS,
+  DEFAULT_NEW_ORDER,
+} from "../lib/levels";
 import Heatmap from "./stats/Heatmap";
 import Forecast from "./stats/Forecast";
 import VoiceSettings from "./stats/VoiceSettings";
@@ -21,6 +27,8 @@ import ReminderSettings from "./stats/ReminderSettings";
 import RetentionPanel from "./stats/RetentionPanel";
 import ExamGoal from "./stats/ExamGoal";
 import ConquestMap from "./stats/ConquestMap";
+import AuthPanel from "./AuthPanel";
+import { syncAdapter } from "../lib/syncAdapter";
 
 export default function StatsTab({
   onStudyTopic,
@@ -110,7 +118,11 @@ export default function StatsTab({
       </div>
 
       <div className="panels">
-        <ConquestMap data={data} cards={progress.cards} onStudyTopic={onStudyTopic} />
+        <ConquestMap
+          data={data}
+          cards={progress.cards}
+          onStudyTopic={onStudyTopic}
+        />
         <ExamGoal
           progress={progress}
           setProgress={setProgress}
@@ -131,19 +143,26 @@ export default function StatsTab({
           {LEVELS.map((l) => (
             <div key={l} className="lv-row">
               <span>
-                {LEVEL_LABEL[l]} <small>{byLevel[l][0]}/{byLevel[l][1]}</small>
+                {LEVEL_LABEL[l]}{" "}
+                <small>
+                  {byLevel[l][0]}/{byLevel[l][1]}
+                </small>
               </span>
               <div className="track">
                 <i
                   className={`lv${l}`}
-                  style={{ width: `${Math.round((byLevel[l][0] / byLevel[l][1]) * 100)}%` }}
+                  style={{
+                    width: `${Math.round(
+                      (byLevel[l][0] / byLevel[l][1]) * 100
+                    )}%`,
+                  }}
                 />
               </div>
             </div>
           ))}
           <p className="muted">
-            Mức độ dựa trên độ phổ biến của từ trong tiếng Anh nói chung, không riêng
-            TOEIC; từ ít phổ biến chưa chắc khó hiểu.
+            Mức độ dựa trên độ phổ biến của từ trong tiếng Anh nói chung, không
+            riêng TOEIC; từ ít phổ biến chưa chắc khó hiểu.
           </p>
           <h3>Thứ tự từ mới (kho chung)</h3>
           <select
@@ -162,9 +181,10 @@ export default function StatsTab({
             ))}
           </select>
           <p className="muted">
-            "Ưu tiên TOEIC": từ hay gặp trong đề học trước (xen kẽ các chủ đề), từ đời thường như
-            horse hay spider học sau cùng. "Phổ biến trước": theo độ phổ biến của tiếng Anh nói chung.
-            Chỉ ảnh hưởng các từ chưa học.
+            "Ưu tiên TOEIC": từ hay gặp trong đề học trước (xen kẽ các chủ đề),
+            từ đời thường như horse hay spider học sau cùng. "Phổ biến trước":
+            theo độ phổ biến của tiếng Anh nói chung. Chỉ ảnh hưởng các từ chưa
+            học.
           </p>
           <h3>Từ mới mỗi ngày (kho chung)</h3>
           <div className="goal">
@@ -241,6 +261,11 @@ export default function StatsTab({
           today={today}
           setToast={setToast}
           endSession={endSession}
+        />
+
+        <AuthPanel
+          adapter={syncAdapter}
+          onSynced={() => window.location.reload()}
         />
       </div>
     </section>
