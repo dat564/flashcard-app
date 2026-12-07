@@ -28,9 +28,9 @@ import RetentionPanel from "./stats/RetentionPanel";
 import ExamGoal from "./stats/ExamGoal";
 import ConquestMap from "./stats/ConquestMap";
 import AuthPanel from "./AuthPanel";
-import { syncAdapter } from "../lib/syncAdapter";
 
 export default function StatsTab({
+  syncAdapter,
   onStudyTopic,
   progress,
   setProgress,

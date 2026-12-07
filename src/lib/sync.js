@@ -43,7 +43,13 @@ async function upsertChunks(table, rows, onConflict, ignoreDuplicates = false) {
  * Đồng bộ hai chiều. Gọi sau khi đăng nhập, sau mỗi phiên học, hoặc khi bấm nút.
  * @returns {Promise<{cardsUp:number,cardsDown:number,reviewsUp:number,reviewsDown:number,settings:string}>}
  */
-export async function syncNow(adapter) {
+let inflight = null;
+export function syncNow(adapter) {
+  if (!inflight) inflight = runSync(adapter).finally(() => (inflight = null));
+  return inflight;
+}
+
+async function runSync(adapter) {
   if (!isSyncConfigured) throw new Error("Chưa cấu hình Supabase.");
   const { data: sess } = await supabase.auth.getSession();
   const userId = sess?.session?.user?.id;
@@ -100,7 +106,7 @@ export async function syncNow(adapter) {
   if (pick === "local") {
     const { error } = await supabase
       .from("settings")
-      .upsert({ user_id: userId, data: localSettings.data, updated_at: localSettings.updatedAt }, { onConflict: "user_id" });
+      .upsert({ user_id: userId, data: localSettings.data, updated_at: localSettings.updatedAt || Date.now() }, { onConflict: "user_id" });
     if (error) throw error;
   } else if (pick === "remote") {
     await adapter.putSettings(remoteSettings);

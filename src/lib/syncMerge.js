@@ -3,7 +3,7 @@
 // Lấy mốc thời gian (ms) của một thẻ. Chỉnh cho khớp tên trường thật trong thẻ của bạn.
 export function cardTime(card) {
   if (!card) return 0;
-  const v = card.updatedAt ?? card.updated_at ?? card.last ?? card.lastReview ?? card.last_review ?? 0;
+  const v = card.updatedAt ?? card.lastReviewed ?? card.updated_at ?? card.last ?? 0;
   if (typeof v === "number") return v;
   const t = Date.parse(v);
   return Number.isNaN(t) ? 0 : t;

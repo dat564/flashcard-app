@@ -1,0 +1,32 @@
+/* Tab Từ loại */
+.pos-modes { display: grid; gap: 10px; margin: 16px 0; }
+.pos-mode {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 16px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink);
+  transition: border-color 0.15s, transform 0.1s;
+}
+.pos-mode:hover { border-color: var(--accent); }
+.pos-mode:active { transform: scale(0.99); }
+.pos-mode > svg { flex: none; color: var(--accent); }
+.pos-mode b { display: block; font-size: 15px; }
+.pos-mode small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.pos-hl { padding: 0 6px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+.pos-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
+.pos-actions .primary { width: 100%; max-width: 360px; margin-top: 0; }
+.pos-page .q-card { margin-top: 12px; }
+.pos-page .q-wrong-item { margin-top: 10px; }
+.pos-page .q-wrong-item p { margin: 4px 0 0; }
+.pos-lines .q-sent { font-size: 16px; font-weight: 500; }
+
+.pos-lesson h3 { margin-top: 22px; }
+.pos-lesson h3:first-child { margin-top: 0; }
+.pos-lesson ol, .pos-lesson ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.6; font-size: 14.5px; }
+.pos-lesson p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+.pos-rule {
+  display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; margin-top: 8px;
+  border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.pos-rule code { font-size: 13px; color: var(--muted); white-space: normal; }
+.pos-rule b { font-size: 14.5px; color: var(--accent); }
+.pos-rule small { color: var(--muted); font-style: italic; }

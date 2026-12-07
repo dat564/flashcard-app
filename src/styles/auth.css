@@ -1,65 +1,27 @@
-/* Dùng biến màu của app nếu có (đổi tên biến cho khớp), nếu không dùng giá trị dự phòng. */
-.auth-panel {
-  --a-bg: var(--card-bg, Canvas);
-  --a-fg: var(--text, CanvasText);
-  --a-muted: var(--text-muted, color-mix(in srgb, CanvasText 60%, transparent));
-  --a-line: var(--border, color-mix(in srgb, CanvasText 18%, transparent));
-  --a-accent: var(--accent, #2563eb);
-  --a-danger: #b42318;
+/* Panel dùng khung .panel.wide của app; chỉ thêm phần riêng cho form đăng nhập. */
+.auth-panel { display: grid; gap: 12px; --a-danger: #b42318; }
+.auth-panel h3 { margin: 0; }
+.auth-hint, .auth-user { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.auth-user strong { color: var(--ink); }
 
-  background: var(--a-bg);
-  color: var(--a-fg);
-  border: 1px solid var(--a-line);
-  border-radius: 12px;
-  padding: 16px;
-  display: grid;
-  gap: 12px;
-  max-width: 420px;
-}
-.auth-panel h3 { margin: 0; font-size: 1.05rem; }
-.auth-hint, .auth-user { margin: 0; color: var(--a-muted); font-size: 0.9rem; line-height: 1.5; }
-.auth-user strong { color: var(--a-fg); }
-
-.auth-form { display: grid; gap: 10px; }
-.auth-form label { display: grid; gap: 4px; font-size: 0.9rem; }
+.auth-form { display: grid; gap: 10px; max-width: 380px; }
+.auth-form label { display: grid; gap: 4px; font-size: 14px; }
 .auth-form input {
-  font: inherit;
-  padding: 10px 12px;
-  border: 1px solid var(--a-line);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
+  padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface-2); color: var(--ink);
 }
-.auth-form input:focus-visible,
-.auth-btn:focus-visible,
-.auth-link:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 2px; }
-
 .auth-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .auth-btn {
-  font: inherit;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--a-line);
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+  padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--ink); font-weight: 600;
 }
-.auth-btn.primary { background: var(--a-accent); border-color: var(--a-accent); color: #fff; }
+.auth-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .auth-btn:disabled { opacity: 0.6; cursor: default; }
-
 .auth-link {
-  font: inherit;
-  font-size: 0.9rem;
-  background: none;
-  border: 0;
-  padding: 0;
-  text-align: left;
-  color: var(--a-accent);
-  text-decoration: underline;
-  cursor: pointer;
+  background: none; border: 0; padding: 0; text-align: left; font-size: 14px;
+  color: var(--accent); text-decoration: underline; cursor: pointer;
 }
 .auth-link.danger { color: var(--a-danger); }
-
-.auth-msg { margin: 0; font-size: 0.9rem; }
-.auth-msg.ok { color: #067647; }
+.auth-msg { margin: 0; font-size: 14px; }
+.auth-msg.ok { color: var(--easy); }
 .auth-msg.err { color: var(--a-danger); }

@@ -1,44 +1,93 @@
-// MẪU adapter: nối sync.js với tầng lưu trữ IndexedDB hiện có của bạn.
-// Đổi tên file thành syncAdapter.js rồi thay các lệnh gọi "TODO" bằng hàm thật trong src/lib.
-//
-// Gợi ý: README nói app đã có (1) ghi từng thẻ thay đổi vào IndexedDB `toeic-recall-db`
-// (kho `cards`, `meta`, `reviews`) và (2) logic gộp khi nhập JSON. Dùng lại các hàm đó ở đây.
+// Adapter nối sync.js với tầng lưu trữ của app.
+// Thẻ và cài đặt nằm trong state `progress` (useProgress tự lưu vào IndexedDB), nên ghi qua setProgress.
+// Nhật ký ôn nằm ở kho `reviews`, đọc/ghi bằng getReviews / importReviews trong storage.js.
+import { getReviews, importReviews } from "./storage";
+import { cardTime } from "./syncMerge";
 
-// TODO: import { ... } from "./storage";   // đổi theo tên file thật của bạn
+const MAIN_ID = /^\d+$/; // chỉ đồng bộ thẻ của kho chung (danh sách riêng chưa đồng bộ)
+const DEVICE_KEYS = ["activeDeck", "reminder", "goalCelebrated"]; // cài đặt riêng từng thiết bị
+const META_KEY = "toeic-recall-sync-settings-meta";
 
-export const syncAdapter = {
-  // Trả về mọi thẻ đã học: [{ wordId, card }]
-  async listCards() {
-    // TODO: const all = await db.getAll("cards");
-    // return all.map((card) => ({ wordId: String(card.id), card }));
-    return [];
-  },
+// JSON ổn định (khóa sắp xếp) để so sánh cài đặt
+const stable = (v) =>
+  v && typeof v === "object"
+    ? Array.isArray(v)
+      ? `[${v.map(stable).join(",")}]`
+      : `{${Object.keys(v)
+          .filter((k) => v[k] !== undefined)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${stable(v[k])}`)
+          .join(",")}}`
+    : JSON.stringify(v);
 
-  // Ghi các thẻ kéo từ server về (đã được quyết định là mới hơn bản local).
-  async putCards(items) {
-    // TODO: await db.putMany("cards", items.map((x) => x.card));
-  },
+const syncable = (s = {}) =>
+  Object.fromEntries(Object.entries(s).filter(([k]) => !DEVICE_KEYS.includes(k)));
+const deviceOnly = (s = {}) =>
+  Object.fromEntries(Object.entries(s).filter(([k]) => DEVICE_KEYS.includes(k)));
 
-  // Nhật ký ôn: [{ wordId, ts, rating, n, ... }]
-  async listReviews() {
-    // TODO: const all = await db.getAll("reviews");
-    // return all.map((r) => ({ ...r, wordId: String(r.wordId ?? r.id), ts: r.ts }));
-    return [];
-  },
-
-  async addReviews(items) {
-    // TODO: await db.putMany("reviews", items);
-  },
-
-  // Cài đặt gồm: mức nhớ mục tiêu, từ mới/ngày, tham số FSRS cá nhân, mục tiêu tuần...
-  // Quan trọng: mỗi lần người dùng đổi cài đặt, hãy lưu kèm updatedAt = Date.now().
-  async getSettings() {
-    // TODO: const s = await db.get("meta", "settings");
-    // return s ? { data: s.data, updatedAt: s.updatedAt } : null;
+const readMeta = () => {
+  try {
+    return JSON.parse(localStorage.getItem(META_KEY) || "null");
+  } catch {
     return null;
-  },
-
-  async putSettings({ data, updatedAt }) {
-    // TODO: await db.put("meta", { key: "settings", data, updatedAt });
-  },
+  }
 };
+const writeMeta = (m) => {
+  try {
+    localStorage.setItem(META_KEY, JSON.stringify(m));
+  } catch {
+    /* bỏ qua */
+  }
+};
+
+export function createSyncAdapter({ getProgress, setProgress }) {
+  return {
+    async listCards() {
+      return Object.entries(getProgress().cards || {})
+        .filter(([id]) => MAIN_ID.test(id))
+        .map(([id, card]) => ({ wordId: id, card }));
+    },
+
+    // Chỉ ghi đè thẻ nếu bản kéo về vẫn mới hơn bản hiện có (phòng khi bạn vừa chấm thẻ lúc đang đồng bộ)
+    async putCards(items) {
+      setProgress((p) => {
+        const cards = { ...(p.cards || {}) };
+        for (const { wordId, card } of items)
+          if (cardTime(card) > cardTime(cards[wordId])) cards[wordId] = card;
+        return { ...p, cards };
+      });
+    },
+
+    async listReviews() {
+      return (await getReviews())
+        .filter((r) => MAIN_ID.test(String(r.c)))
+        .map((r) => ({
+          wordId: String(r.c),
+          ts: r.t,
+          g: r.g,
+          ...(r.n === 0 || r.n === 1 ? { n: r.n } : {}),
+        }));
+    },
+
+    async addReviews(items) {
+      await importReviews(items.map((r) => ({ c: r.wordId, t: r.ts, g: r.g, n: r.n })));
+    },
+
+    // App chưa ghi mốc thời gian cho cài đặt, nên adapter tự phát hiện thay đổi bằng cách so sánh nội dung.
+    // Lần đầu trên một thiết bị: updatedAt = 0, để bản trên máy chủ (nếu có) thắng cài đặt mặc định.
+    async getSettings() {
+      const data = syncable(getProgress().settings);
+      const hash = stable(data);
+      let meta = readMeta();
+      if (!meta) meta = { hash, updatedAt: 0 };
+      else if (meta.hash !== hash) meta = { hash, updatedAt: Date.now() };
+      writeMeta(meta);
+      return { data, updatedAt: meta.updatedAt };
+    },
+
+    async putSettings({ data, updatedAt }) {
+      setProgress((p) => ({ ...p, settings: { ...deviceOnly(p.settings), ...data } }));
+      writeMeta({ hash: stable(data), updatedAt });
+    },
+  };
+}

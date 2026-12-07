@@ -10,6 +10,8 @@ import { useDeck } from "./hooks/useDeck";
 import { useStudySession } from "./hooks/useStudySession";
 import { useQuiz } from "./hooks/useQuiz";
 import { useReminder } from "./hooks/useReminder";
+import { useSyncAdapter } from "./hooks/useSyncAdapter";
+import { scheduleSync } from "./lib/sync";
 import Nav from "./components/Nav";
 import Toast from "./components/Toast";
 import StudyTab from "./components/study/StudyTab";
@@ -18,10 +20,16 @@ import LibraryTab from "./components/LibraryTab";
 import MineTab from "./components/MineTab";
 import StatsTab from "./components/StatsTab";
 import ExamTab from "./components/exam/ExamTab";
+import PosTab from "./components/pos/PosTab";
 import "./styles/index.css";
 
 export default function App() {
   const [progress, setProgress] = useProgress();
+  const syncAdapter = useSyncAdapter(progress, setProgress);
+  // Tự đồng bộ 15 giây sau lần chấm thẻ cuối (chưa đăng nhập / offline thì không làm gì)
+  useEffect(() => {
+    scheduleSync(syncAdapter, 15000);
+  }, [progress.cards, syncAdapter]);
   const { theme, setTheme } = useTheme();
   const pwa = usePwaInstall();
   const speech = useSpeech();
@@ -109,7 +117,10 @@ export default function App() {
             settings={progress.settings}
             applyPace={(n) => {
               setNewLimit(n);
-              setProgress((p) => ({ ...p, settings: { ...p.settings, newPerDay: n } }));
+              setProgress((p) => ({
+                ...p,
+                settings: { ...p.settings, newPerDay: n },
+              }));
             }}
           />
         )}
@@ -131,6 +142,7 @@ export default function App() {
             />
           </div>
         )}
+        {tab === "pos" && <PosTab setProgress={setProgress} speech={speech} />}
         {tab === "library" && (
           <LibraryTab cards={data.cards} speak={speech.speak} />
         )}
@@ -149,6 +161,7 @@ export default function App() {
         )}
         {tab === "stats" && (
           <StatsTab
+            syncAdapter={syncAdapter}
             progress={progress}
             setProgress={setProgress}
             data={data}

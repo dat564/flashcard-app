@@ -23,7 +23,7 @@ export default function AuthPanel({ adapter, onSynced }) {
 
   if (!isSyncConfigured) {
     return (
-      <section className="auth-panel">
+      <section className="panel wide auth-panel">
         <h3>Đồng bộ giữa các thiết bị</h3>
         <p className="auth-hint">Chưa bật. Thêm VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY vào file .env để dùng.</p>
       </section>
@@ -82,7 +82,7 @@ export default function AuthPanel({ adapter, onSynced }) {
 
   if (session) {
     return (
-      <section className="auth-panel">
+      <section className="panel wide auth-panel">
         <h3>Đồng bộ giữa các thiết bị</h3>
         <p className="auth-user">Đã đăng nhập: <strong>{session.user.email}</strong></p>
         <div className="auth-row">
@@ -100,7 +100,7 @@ export default function AuthPanel({ adapter, onSynced }) {
   }
 
   return (
-    <section className="auth-panel">
+    <section className="panel wide auth-panel">
       <h3>Đồng bộ giữa các thiết bị</h3>
       <p className="auth-hint">
         Không bắt buộc. Đăng nhập để sao lưu tiến độ lên máy chủ và học trên nhiều thiết bị.

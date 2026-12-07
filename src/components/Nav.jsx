@@ -1,63 +1,131 @@
+import { useEffect, useState } from "react";
 import {
   BarChart3,
   Brain,
   Compass,
   FolderOpen,
   GraduationCap,
-  Layers,
+  Home,
   Library,
+  Menu,
   Monitor,
   Moon,
   Sun,
+  Type,
 } from "lucide-react";
 
-const TABS = [
-  ["study", "Học", Layers],
-  ["expedition", "Thám hiểm", Compass],
+// 3 tab chính hiện sẵn; còn lại nằm trong menu "Thêm"
+const MAIN = [
+  ["study", "Trang chủ", Home],
   ["exam", "Luyện thi", GraduationCap],
   ["library", "Kho từ", Library],
-  ["mine", "Từ của tôi", FolderOpen],
-  ["stats", "Thống kê", BarChart3],
+];
+const MORE = [
+  ["pos", "Luyện từ loại", Type, "Danh từ, động từ, tính từ, trạng từ"],
+  ["expedition", "Thám hiểm", Compass, "Chinh phục bản đồ từ vựng"],
+  ["mine", "Từ của tôi", FolderOpen, "Danh sách từ riêng"],
+  ["stats", "Thống kê & cài đặt", BarChart3, "Tiến độ, nhắc học, sao lưu"],
 ];
 const NEXT_THEME = { auto: "light", light: "dark", dark: "auto" };
 const THEME_NAME = { auto: "tự động", light: "sáng", dark: "tối" };
 
+const ThemeIcon = ({ theme }) =>
+  theme === "dark" ? (
+    <Moon size={20} />
+  ) : theme === "light" ? (
+    <Sun size={20} />
+  ) : (
+    <Monitor size={20} />
+  );
+
 export default function Nav({ tab, setTab, theme, setTheme }) {
+  const [open, setOpen] = useState(false);
+  const moreOn = MORE.some(([k]) => k === tab);
+  const go = (k) => {
+    setTab(k);
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const h = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [open]);
+
   return (
-    <header className="nav">
-      <div className="brand">
-        <span className="logo">
-          <Brain size={20} />
-        </span>
-        <b>TOEIC Recall</b>
-      </div>
-      <nav className="tabs" aria-label="Điều hướng">
-        {TABS.map(([key, label, Icon]) => (
+    <>
+      <header className="nav">
+        <div className="brand">
+          <span className="logo">
+            <Brain size={20} />
+          </span>
+          <b>TOEIC Recall</b>
+        </div>
+        <nav className="tabs" aria-label="Điều hướng">
+          {MAIN.map(([key, label, Icon]) => (
+            <button
+              key={key}
+              className={tab === key ? "on" : ""}
+              onClick={() => go(key)}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </button>
+          ))}
           <button
-            key={key}
-            className={tab === key ? "on" : ""}
-            onClick={() => setTab(key)}
+            className={`more-tab${moreOn || open ? " on" : ""}`}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
           >
-            <Icon size={17} />
-            <span>{label}</span>
+            <Menu size={17} />
+            <span>Thêm</span>
           </button>
-        ))}
-      </nav>
-      <div className="nav-right">
-        <button
-          className="icon-btn"
-          title={`Giao diện: ${THEME_NAME[theme]} (bấm để đổi)`}
-          onClick={() => setTheme(NEXT_THEME[theme])}
-        >
-          {theme === "dark" ? (
-            <Moon size={18} />
-          ) : theme === "light" ? (
-            <Sun size={18} />
-          ) : (
-            <Monitor size={18} />
-          )}
-        </button>
-      </div>
-    </header>
+        </nav>
+        <div className="nav-right">
+          <button
+            className="icon-btn"
+            title={`Giao diện: ${THEME_NAME[theme]} (bấm để đổi)`}
+            onClick={() => setTheme(NEXT_THEME[theme])}
+          >
+            <ThemeIcon theme={theme} />
+          </button>
+        </div>
+      </header>
+
+      {/* nằm ngoài <header> vì header mobile có backdrop-filter, sẽ làm vỡ vị trí fixed */}
+      {open && (
+        <div className="more-sheet-wrap" onClick={() => setOpen(false)}>
+          <div
+            className="more-sheet"
+            role="menu"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {MORE.map(([key, label, Icon, desc]) => (
+              <button
+                key={key}
+                role="menuitem"
+                className={tab === key ? "on" : ""}
+                onClick={() => go(key)}
+              >
+                <Icon size={20} />
+                <span>
+                  <b>{label}</b>
+                  <small>{desc}</small>
+                </span>
+              </button>
+            ))}
+            <button role="menuitem" onClick={() => setTheme(NEXT_THEME[theme])}>
+              <ThemeIcon theme={theme} />
+              <span>
+                <b>Giao diện: {THEME_NAME[theme]}</b>
+                <small>Bấm để đổi sáng / tối / tự động</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
