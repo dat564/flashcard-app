@@ -21,6 +21,9 @@ import MineTab from "./components/MineTab";
 import StatsTab from "./components/StatsTab";
 import ExamTab from "./components/exam/ExamTab";
 import PosTab from "./components/pos/PosTab";
+import HomeMenu from "./components/HomeMenu";
+import { useIsMobile } from "./hooks/useIsMobile";
+import { ArrowLeft } from "lucide-react";
 import "./styles/index.css";
 
 export default function App() {
@@ -34,12 +37,21 @@ export default function App() {
   const pwa = usePwaInstall();
   const speech = useSpeech();
 
-  const [tab, setTab] = useState("study");
+  const isMobile = useIsMobile();
+  const [tab, setTab] = useState(() =>
+    window.matchMedia?.("(max-width: 760px)").matches ? "home" : "study"
+  );
+
   const [toast, setToast] = useState("");
   const [examSeen, setExamSeen] = useState(false); // tab Luyện thi giữ nguyên trạng thái sau lần mở đầu tiên
-  useEffect(() => {
-    if (tab === "exam") setExamSeen(true);
-  }, [tab]);
+
+  const SUB_TITLES = {
+    study: "Học từ vựng",
+    pos: "Luyện từ loại",
+    expedition: "Thám hiểm",
+    mine: "Từ của tôi",
+  };
+  const subPage = isMobile && SUB_TITLES[tab];
   const closeToast = useCallback(() => setToast(""), []);
   const [newLimit, setNewLimit] = useState(progress.settings?.newPerDay || 20);
   const [deckId, setDeckId] = useState(progress.settings?.activeDeck || "main");
@@ -96,9 +108,32 @@ export default function App() {
     endAll();
   };
 
+  // xoay máy / đổi cỡ cửa sổ sang desktop thì "home" không tồn tại → về Học
+  useEffect(() => {
+    if (!isMobile && tab === "home") setTab("study");
+  }, [isMobile, tab]);
+
+  useEffect(() => {
+    if (tab === "exam") setExamSeen(true);
+  }, [tab]);
+
   return (
-    <div className="app">
-      <Nav tab={tab} setTab={setTab} theme={theme} setTheme={setTheme} />
+    <div className={`app${subPage ? " no-nav" : ""}`}>
+      <Nav
+        tab={tab}
+        setTab={setTab}
+        theme={theme}
+        setTheme={setTheme}
+        hidden={!!subPage}
+      />
+      {subPage && (
+        <div className="subbar">
+          <button onClick={() => setTab("home")}>
+            <ArrowLeft size={18} /> Trang chủ
+          </button>
+          <b>{SUB_TITLES[tab]}</b>
+        </div>
+      )}
 
       <main className={`main ${tab === "study" ? "main-study" : ""}`}>
         {tab === "study" && (
@@ -141,6 +176,15 @@ export default function App() {
               setToast={setToast}
             />
           </div>
+        )}
+        {tab === "home" && (
+          <HomeMenu
+            setTab={setTab}
+            theme={theme}
+            setTheme={setTheme}
+            dueCount={data.reviewCount}
+            streak={streak.cur}
+          />
         )}
         {tab === "pos" && <PosTab setProgress={setProgress} speech={speech} />}
         {tab === "library" && (

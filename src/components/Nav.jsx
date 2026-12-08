@@ -6,15 +6,18 @@ import {
   FolderOpen,
   GraduationCap,
   Home,
+  LayoutGrid,
   Library,
   Menu,
   Monitor,
   Moon,
+  Settings,
   Sun,
   Type,
 } from "lucide-react";
+import { useIsMobile } from "../hooks/useIsMobile";
 
-// 3 tab chính hiện sẵn; còn lại nằm trong menu "Thêm"
+// Desktop
 const MAIN = [
   ["study", "Trang chủ", Home],
   ["exam", "Luyện thi", GraduationCap],
@@ -25,6 +28,13 @@ const MORE = [
   ["expedition", "Thám hiểm", Compass, "Chinh phục bản đồ từ vựng"],
   ["mine", "Từ của tôi", FolderOpen, "Danh sách từ riêng"],
   ["stats", "Thống kê & cài đặt", BarChart3, "Tiến độ, nhắc học, sao lưu"],
+];
+// Mobile: luôn 4 tab
+const MOBILE = [
+  ["home", "Trang chủ", LayoutGrid],
+  ["exam", "Luyện thi", GraduationCap],
+  ["library", "Kho từ", Library],
+  ["stats", "Cài đặt", Settings],
 ];
 const NEXT_THEME = { auto: "light", light: "dark", dark: "auto" };
 const THEME_NAME = { auto: "tự động", light: "sáng", dark: "tối" };
@@ -38,7 +48,8 @@ const ThemeIcon = ({ theme }) =>
     <Monitor size={20} />
   );
 
-export default function Nav({ tab, setTab, theme, setTheme }) {
+export default function Nav({ tab, setTab, theme, setTheme, hidden = false }) {
+  const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const moreOn = MORE.some(([k]) => k === tab);
   const go = (k) => {
@@ -52,6 +63,26 @@ export default function Nav({ tab, setTab, theme, setTheme }) {
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [open]);
+
+  if (mobile) {
+    if (hidden) return null; // đang ở trang chức năng: ẩn thanh điều hướng
+    return (
+      <header className="nav">
+        <nav className="tabs" aria-label="Điều hướng">
+          {MOBILE.map(([key, label, Icon]) => (
+            <button
+              key={key}
+              className={tab === key ? "on" : ""}
+              onClick={() => go(key)}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      </header>
+    );
+  }
 
   return (
     <>
@@ -94,7 +125,6 @@ export default function Nav({ tab, setTab, theme, setTheme }) {
         </div>
       </header>
 
-      {/* nằm ngoài <header> vì header mobile có backdrop-filter, sẽ làm vỡ vị trí fixed */}
       {open && (
         <div className="more-sheet-wrap" onClick={() => setOpen(false)}>
           <div
