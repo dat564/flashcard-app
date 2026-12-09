@@ -4,6 +4,7 @@ import "./styles.css";
 import { loadWords } from "./lib/words";
 import { initStorage } from "./lib/storage";
 import { requestPersistence } from "./lib/persist";
+import AuthGate from "./components/AuthGate";
 
 const root = document.getElementById("root");
 const splash = document.getElementById("splash"); // màn hình chờ vẽ sẵn trong index.html
@@ -27,19 +28,27 @@ function fontsReady(maxMs = 1500) {
   const nextFrames = () =>
     new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const loaded = cssLoaded.then(nextFrames).then(() => document.fonts?.ready);
-  return Promise.race([loaded, new Promise((r) => setTimeout(r, maxMs))]).catch(() => {});
+  return Promise.race([loaded, new Promise((r) => setTimeout(r, maxMs))]).catch(
+    () => {}
+  );
 }
 
 // Nạp dữ liệu từ vựng, tiến độ (IndexedDB) và mã giao diện song song, rồi mới hiển thị app
 function start() {
-  return Promise.all([loadWords(), initStorage(), import("./App.jsx")]).then(([, , { default: App }]) => {
-    createRoot(root).render(
-      <React.StrictMode>
-        <App />
-      </React.StrictMode>
-    );
-    fontsReady().then(() => requestAnimationFrame(() => requestAnimationFrame(hideSplash)));
-  });
+  return Promise.all([loadWords(), initStorage(), import("./App.jsx")]).then(
+    ([, , { default: App }]) => {
+      createRoot(root).render(
+        <React.StrictMode>
+          <AuthGate>
+            <App />
+          </AuthGate>
+        </React.StrictMode>
+      );
+      fontsReady().then(() =>
+        requestAnimationFrame(() => requestAnimationFrame(hideSplash))
+      );
+    }
+  );
 }
 
 function showError(err) {
@@ -58,4 +67,6 @@ function showError(err) {
 start().catch(showError);
 
 // Xin lưu trữ bền vững ở lần chạm đầu tiên (cần thao tác của người dùng ở một số trình duyệt)
-window.addEventListener("pointerdown", () => requestPersistence(), { once: true });
+window.addEventListener("pointerdown", () => requestPersistence(), {
+  once: true,
+});

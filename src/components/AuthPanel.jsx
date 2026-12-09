@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase, isSyncConfigured } from "../lib/supabaseClient";
 import { syncNow, deleteMyAccount } from "../lib/sync";
+import { translateAuthError } from "../lib/authErrors";
 import "../styles/auth.css";
 
 // Đặt trong tab Thống kê (hoặc Cài đặt). Đăng nhập là tùy chọn: không đăng nhập app vẫn học bình thường.
@@ -36,7 +37,7 @@ export default function AuthPanel({ adapter, onSynced }) {
     try {
       await fn();
     } catch (e) {
-      setMsg({ type: "err", text: translateError(e) });
+      setMsg({ type: "err", text: translateAuthError(e) });
     } finally {
       setBusy(false);
     }
@@ -71,7 +72,7 @@ export default function AuthPanel({ adapter, onSynced }) {
     });
   };
 
-  const signOut = () => run(() => supabase.auth.signOut());
+  const signOut = () => run(() => supabase.auth.signOut({ scope: "local" }));
 
   const removeAccount = () => {
     const ok = window.confirm(
@@ -130,13 +131,3 @@ export default function AuthPanel({ adapter, onSynced }) {
   );
 }
 
-function translateError(e) {
-  const m = String(e?.message || e);
-  if (/Invalid login credentials/i.test(m)) return "Email hoặc mật khẩu không đúng.";
-  if (/already registered|already been registered/i.test(m)) return "Email này đã được đăng ký. Hãy đăng nhập.";
-  if (/Email not confirmed/i.test(m)) return "Email chưa được xác nhận. Kiểm tra hộp thư.";
-  if (/at least 6/i.test(m)) return "Mật khẩu cần ít nhất 6 ký tự.";
-  if (/rate limit/i.test(m)) return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";
-  if (/Failed to fetch|NetworkError/i.test(m)) return "Không kết nối được máy chủ. Kiểm tra mạng.";
-  return m;
-}

@@ -117,6 +117,9 @@ export default function App() {
     if (tab === "exam") setExamSeen(true);
   }, [tab]);
 
+  useEffect(() => {
+    scheduleSync(syncAdapter, 1500);
+  }, [syncAdapter]);
   return (
     <div className={`app${subPage ? " no-nav" : ""}`}>
       <Nav

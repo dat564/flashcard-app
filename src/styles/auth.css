@@ -25,3 +25,17 @@
 .auth-msg { margin: 0; font-size: 14px; }
 .auth-msg.ok { color: var(--easy); }
 .auth-msg.err { color: var(--a-danger); }
+
+/* ---- Màn hình đăng nhập bắt buộc (AuthGate) ---- */
+.auth-gate {
+  min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+  background: var(--bg); color: var(--ink);
+}
+.auth-gate-card {
+  width: 100%; max-width: 400px; display: grid; gap: 14px; padding: 28px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow);
+}
+.auth-gate-card h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.auth-gate-card .auth-form { max-width: none; }
+.auth-gate-card .auth-btn { padding: 14px 16px; font-size: 16px; }
+.auth-gate-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; }
