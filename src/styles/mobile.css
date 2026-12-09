@@ -133,6 +133,9 @@
     padding-top: 0;
     padding-bottom: calc(var(--nav-space) + 8px);
   }
+  /* Tab chức năng ẩn nav đáy nên không cần chừa khoảng trống cho nav. */
+  .app.no-nav .study { padding-bottom: 0; }
+  .app.no-nav .page { padding-bottom: 8px; }
   .page h1 {
     font-size: 24px;
     margin: 2px 0 14px;

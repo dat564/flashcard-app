@@ -3,9 +3,7 @@ import {
   Compass,
   Flame,
   FolderOpen,
-  GraduationCap,
   Layers,
-  Library,
   Monitor,
   Moon,
   Sun,
@@ -15,8 +13,6 @@ import {
 const TILES = [
   ["study", "Học từ vựng", Layers, "#6258e8"],
   ["pos", "Từ loại", Type, "#3b82f6"],
-  ["exam", "Luyện thi", GraduationCap, "#f59e0b"],
-  ["library", "Kho từ", Library, "#10b981"],
   ["expedition", "Thám hiểm", Compass, "#ef4444"],
   ["mine", "Từ của tôi", FolderOpen, "#a855f7"],
 ];
