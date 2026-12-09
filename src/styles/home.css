@@ -1,5 +1,5 @@
 .home {
-  margin: 0 -18px;
+  margin: 0;
 }
 .home-hero {
   position: relative;
@@ -54,7 +54,8 @@
 }
 
 .home-body {
-  padding: 18px 18px 8px;
+  margin-top: 4px;
+  padding: 18px 22px calc(var(--nav-space, 90px) + 12px); /* lề 22px + chừa chỗ cho thanh nav nổi */
 }
 .home-cta {
   display: flex;
@@ -94,7 +95,7 @@
 .home-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px 10px;
+  gap: 26px 14px;
 }
 .home-tile {
   display: flex;
@@ -109,9 +110,9 @@
 .home-ico {
   display: grid;
   place-items: center;
-  width: 82px;
-  height: 82px;
-  border-radius: 26px;
+  width: 76px;
+  height: 76px;
+  border-radius: 24px;
   color: var(--c);
   background: color-mix(in srgb, var(--c) 14%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--c) 22%, var(--line));
