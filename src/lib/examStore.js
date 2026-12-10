@@ -1,114 +1,49 @@
-// Lưu đề do người dùng nhập + lịch sử làm bài. Tách riêng khỏi tiến độ flashcard
-// (IndexedDB "toeic-recall-exam"; không dùng được thì tự chuyển sang localStorage).
-const DB_NAME = "toeic-recall-exam";
-const LS_KEY = "toeic-recall-exam-v1";
+// Đề do người dùng nhập + lịch sử làm bài + câu sai, lưu THEO TÀI KHOẢN (bảng user_kv trên Supabase).
+// Giữ nguyên các hàm xuất ra như bản cũ để useExamData không phải đổi.
+import { supabase } from "./supabaseClient";
+
 const MAX_ATTEMPTS = 400;
+const K_ATTEMPTS = "exam:attempts";
+const K_MISTAKES = "exam:mistakes";
+const K_SET = (id) => `exam:set:${id}`;
 
-let dbp = null;
-function open() {
-  if (dbp) return dbp;
-  dbp = new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") return reject(new Error("Không có IndexedDB"));
-    const r = indexedDB.open(DB_NAME, 1);
-    r.onupgradeneeded = () => {
-      const db = r.result;
-      if (!db.objectStoreNames.contains("sets")) db.createObjectStore("sets"); // key = id đề
-      if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); // "attempts", "mistakes"
-    };
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
-  });
-  dbp.catch(() => {
-    dbp = null;
-  });
-  return dbp;
+async function uid() {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user?.id;
+  if (!id) throw new Error("Chưa đăng nhập.");
+  return id;
 }
-const wrap = (rq) =>
-  new Promise((res, rej) => {
-    rq.onsuccess = () => res(rq.result);
-    rq.onerror = () => rej(rq.error);
-  });
-const done = (tx) =>
-  new Promise((res, rej) => {
-    tx.oncomplete = () => res();
-    tx.onerror = tx.onabort = () => rej(tx.error);
-  });
-
-const readLocal = () => {
-  try {
-    return { sets: {}, kv: {}, ...JSON.parse(localStorage.getItem(LS_KEY) || "{}") };
-  } catch {
-    return { sets: {}, kv: {} };
-  }
-};
-const writeLocal = (o) => {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify(o));
-  } catch {
-    /* đầy bộ nhớ thì thôi */
-  }
-};
-
-async function db() {
-  try {
-    return await open();
-  } catch {
-    return null;
-  }
+async function put(key, data) {
+  const user_id = await uid();
+  const { error } = await supabase
+    .from("user_kv")
+    .upsert({ user_id, key, data, updated_at: Date.now() }, { onConflict: "user_id,key" });
+  if (error) throw error;
+}
+async function del(key) {
+  const user_id = await uid();
+  const { error } = await supabase.from("user_kv").delete().eq("user_id", user_id).eq("key", key);
+  if (error) throw error;
 }
 
 export async function loadExamData() {
-  const d = await db();
-  if (!d) {
-    const l = readLocal();
-    return { sets: Object.values(l.sets), attempts: l.kv.attempts || [], mistakes: l.kv.mistakes || {} };
+  const { data, error } = await supabase.from("user_kv").select("key,data").like("key", "exam:%");
+  if (error) throw error;
+  const sets = [];
+  let attempts = [];
+  let mistakes = {};
+  for (const r of data) {
+    if (r.key === K_ATTEMPTS) attempts = r.data || [];
+    else if (r.key === K_MISTAKES) mistakes = r.data || {};
+    else if (r.key.startsWith("exam:set:")) sets.push(r.data);
   }
-  const tx = d.transaction(["sets", "kv"], "readonly");
-  const [sets, attempts, mistakes] = await Promise.all([
-    wrap(tx.objectStore("sets").getAll()),
-    wrap(tx.objectStore("kv").get("attempts")),
-    wrap(tx.objectStore("kv").get("mistakes")),
-  ]);
-  return { sets, attempts: attempts || [], mistakes: mistakes || {} };
+  return { sets, attempts, mistakes };
 }
 
-export async function saveSet(set) {
-  const d = await db();
-  if (!d) {
-    const l = readLocal();
-    l.sets[set.id] = set;
-    return writeLocal(l);
-  }
-  const tx = d.transaction("sets", "readwrite");
-  tx.objectStore("sets").put(set, set.id);
-  await done(tx);
-}
-
-export async function deleteSet(id) {
-  const d = await db();
-  if (!d) {
-    const l = readLocal();
-    delete l.sets[id];
-    return writeLocal(l);
-  }
-  const tx = d.transaction("sets", "readwrite");
-  tx.objectStore("sets").delete(id);
-  await done(tx);
-}
-
-async function putKv(key, value) {
-  const d = await db();
-  if (!d) {
-    const l = readLocal();
-    l.kv[key] = value;
-    return writeLocal(l);
-  }
-  const tx = d.transaction("kv", "readwrite");
-  tx.objectStore("kv").put(value, key);
-  await done(tx);
-}
-export const saveAttempts = (list) => putKv("attempts", list.slice(-MAX_ATTEMPTS));
-export const saveMistakes = (map) => putKv("mistakes", map);
+export const saveSet = (set) => put(K_SET(set.id), set);
+export const deleteSet = (id) => del(K_SET(id));
+export const saveAttempts = (list) => put(K_ATTEMPTS, list.slice(-MAX_ATTEMPTS)).catch((e) => console.warn("Không lưu được lịch sử làm bài:", e));
+export const saveMistakes = (map) => put(K_MISTAKES, map).catch((e) => console.warn("Không lưu được câu sai:", e));
 
 // Sao lưu / khôi phục (đề nhập + lịch sử + câu sai) dưới dạng một file JSON
 export async function exportExamBackup() {
@@ -135,7 +70,4 @@ export function mergeExamBackup(cur, b) {
   return { sets, attempts, mistakes };
 }
 
-export function closeExamStore() {
-  dbp?.then((d) => d.close()).catch(() => {});
-  dbp = null;
-}
+export function closeExamStore() {}

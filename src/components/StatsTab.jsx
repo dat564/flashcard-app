@@ -30,7 +30,6 @@ import ConquestMap from "./stats/ConquestMap";
 import AuthPanel from "./AuthPanel";
 
 export default function StatsTab({
-  syncAdapter,
   onStudyTopic,
   progress,
   setProgress,
@@ -263,10 +262,7 @@ export default function StatsTab({
           endSession={endSession}
         />
 
-        <AuthPanel
-          adapter={syncAdapter}
-          onSynced={() => window.location.reload()}
-        />
+        <AuthPanel onSynced={() => window.location.reload()} />
       </div>
     </section>
   );

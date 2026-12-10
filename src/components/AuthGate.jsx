@@ -1,78 +1,106 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Brain } from "lucide-react";
-import { supabase, isSyncConfigured, STORAGE_KEY, DEVICE_ID } from "../lib/supabaseClient";
-import { claimDevice, deviceStatus, watchDevice } from "../lib/device";
+import { supabase, isSyncConfigured, DEVICE_ID } from "../lib/supabaseClient";
+import { claimDevice, sessionCheck, watchDevice } from "../lib/device";
+import { loadFromServer, unloadStorage, onSaveState } from "../lib/storageCloud";
+import { freshProgress } from "../lib/storage";
 import { translateAuthError } from "../lib/authErrors";
 import "../styles/auth.css";
 
 const CHECK_MS = 60 * 1000;
-const KICKED = "Tài khoản vừa được đăng nhập trên thiết bị khác nên thiết bị này đã bị đăng xuất.";
-
-// Người dùng đã lưu trong localStorage: dùng khi mất mạng để vẫn học được (app học offline)
-const storedUser = () => {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null")?.user ?? null;
-  } catch {
-    return null;
-  }
+const MSG = {
+  pending: "Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ đăng nhập được sau khi được duyệt.",
+  rejected: "Tài khoản này không được duyệt hoặc đã bị thu hồi quyền truy cập.",
+  kicked: "Tài khoản vừa được đăng nhập trên thiết bị khác nên thiết bị này đã bị đăng xuất.",
 };
 
-// Bắt buộc đăng nhập mới vào được app; mỗi tài khoản chỉ dùng được trên một thiết bị.
+function SaveBanner() {
+  const [s, setS] = useState("saved");
+  useEffect(() => onSaveState(setS), []);
+  if (s !== "error") return null;
+  return (
+    <div className="save-banner" role="alert">
+      Chưa lưu được tiến độ lên máy chủ (mất mạng?). Đừng đóng trang, app sẽ tự thử lại.
+    </div>
+  );
+}
+
+// Bắt buộc đăng nhập + được admin duyệt mới vào được app. Mỗi tài khoản chỉ dùng trên một thiết bị.
+// Dữ liệu học nằm trên tài khoản: nạp từ máy chủ sau khi đăng nhập, xóa khỏi bộ nhớ khi đăng xuất.
 export default function AuthGate({ children }) {
-  const [status, setStatus] = useState("loading"); // loading | in | out
+  const [status, setStatus] = useState("loading"); // loading | in | out | offline
   const [mode, setMode] = useState("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const claiming = useRef(false); // đang đăng nhập/chiếm thiết bị: tạm dừng kiểm tra để khỏi tự đá mình
+  const [info, setInfo] = useState(false); // true = thông báo trung tính, false = lỗi
+  const claiming = useRef(false);
   const userRef = useRef(null);
 
-  const kickedOut = useCallback(async (text) => {
+  const dropSession = useCallback(async (text, neutral = false) => {
     userRef.current = null;
+    unloadStorage();
     setMsg(text);
+    setInfo(neutral);
     setStatus("out");
-    // scope "local": chỉ đăng xuất máy này, KHÔNG thu hồi phiên của máy mới
-    await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    await supabase.auth.signOut({ scope: "local" }).catch(() => {}); // chỉ máy này, không thu hồi phiên máy mới
   }, []);
+
+  // Kiểm tra quyền + thiết bị, rồi nạp dữ liệu. Trả về null nếu vào được, hoặc nội dung lý do không vào được.
+  const enter = useCallback(async (user, takeover) => {
+    const c = await sessionCheck();
+    if (c.status === "pending") return { text: MSG.pending, neutral: true };
+    if (c.status !== "approved") return { text: MSG.rejected };
+    if (c.device === "no" && !takeover) return { text: MSG.kicked };
+    if (takeover || c.device === "none") await claimDevice();
+    await loadFromServer(user.id, freshProgress);
+    return null;
+  }, []);
+
+  const boot = useCallback(async () => {
+    setStatus("loading");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const user = data.session?.user;
+      if (!user) return setStatus("out");
+      userRef.current = user;
+      const fail = await enter(user, false);
+      if (fail) await dropSession(fail.text, fail.neutral);
+      else setStatus("in");
+    } catch (e) {
+      setMsg(translateAuthError(e));
+      setInfo(false);
+      setStatus("offline");
+    }
+  }, [enter, dropSession]);
 
   const verify = useCallback(async () => {
     if (claiming.current || !userRef.current) return;
     try {
-      const s = await deviceStatus();
+      const c = await sessionCheck();
       if (claiming.current || !userRef.current) return;
-      if (s === "no") await kickedOut(KICKED);
-      else if (s === "none") await claimDevice();
+      if (c.status !== "approved") await dropSession(c.status === "pending" ? MSG.pending : MSG.rejected, c.status === "pending");
+      else if (c.device === "no") await dropSession(MSG.kicked);
+      else if (c.device === "none") await claimDevice();
     } catch {
-      /* mất mạng hoặc lỗi tạm: giữ nguyên, lần kiểm tra sau sẽ thử lại */
+      /* mất mạng: giữ nguyên, lần sau thử lại */
     }
-  }, [kickedOut]);
+  }, [dropSession]);
 
-  // Khởi động: khôi phục phiên đã lưu
   useEffect(() => {
     if (!isSyncConfigured) return undefined;
-    let off = false;
-    (async () => {
-      const { data } = await supabase.auth.getSession();
-      if (off) return;
-      userRef.current = data.session?.user ?? (navigator.onLine ? null : storedUser());
-      if (!userRef.current) return setStatus("out");
-      await verify(); // đã bị máy khác chiếm → bị đăng xuất ngay, không vào app
-      if (!off && userRef.current) setStatus("in");
-    })();
-    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+    boot();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         userRef.current = null;
-        setStatus("out");
-      } else if (s?.user) userRef.current = s.user;
+        unloadStorage();
+        setStatus((s) => (s === "offline" ? s : "out"));
+      }
     });
-    return () => {
-      off = true;
-      sub.subscription.unsubscribe();
-    };
-  }, [verify]);
+    return () => sub.subscription.unsubscribe();
+  }, [boot]);
 
-  // Khi đã vào app: kiểm tra định kỳ, khi quay lại tab, khi có mạng, và nghe thời gian thực
   useEffect(() => {
     if (status !== "in" || !userRef.current) return undefined;
     const onVisible = () => document.visibilityState === "visible" && verify();
@@ -80,7 +108,7 @@ export default function AuthGate({ children }) {
     window.addEventListener("online", verify);
     document.addEventListener("visibilitychange", onVisible);
     const stop = watchDevice(userRef.current.id, (deviceId) => {
-      if (deviceId && deviceId !== DEVICE_ID && !claiming.current) kickedOut(KICKED);
+      if (deviceId && deviceId !== DEVICE_ID && !claiming.current) dropSession(MSG.kicked);
     });
     return () => {
       clearInterval(id);
@@ -88,7 +116,7 @@ export default function AuthGate({ children }) {
       document.removeEventListener("visibilitychange", onVisible);
       stop();
     };
-  }, [status, verify, kickedOut]);
+  }, [status, verify, dropSession]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -101,15 +129,27 @@ export default function AuthGate({ children }) {
           ? await supabase.auth.signUp({ email, password })
           : await supabase.auth.signInWithPassword({ email, password });
       if (res.error) throw res.error;
-      if (!res.data.session) {
-        setMsg("Đã đăng ký. Kiểm tra email để xác nhận rồi đăng nhập.");
+      const user = res.data.session?.user;
+      if (!user) {
+        setInfo(true);
+        setMsg("Đã đăng ký. Hãy chờ quản trị viên duyệt rồi đăng nhập lại.");
         return;
       }
-      await claimDevice(); // chiếm thiết bị: máy đang đăng nhập khác sẽ bị đá ra
-      userRef.current = res.data.session.user;
+      userRef.current = user;
+      const fail = await enter(user, true); // đăng nhập mới = chiếm thiết bị, đá máy cũ ra
+      if (fail) {
+        await dropSession(
+          mode === "signup" ? "Đã đăng ký. " + MSG.pending : fail.text,
+          fail.neutral
+        );
+        return;
+      }
       setPassword("");
       setStatus("in");
     } catch (err) {
+      userRef.current = null;
+      unloadStorage();
+      setInfo(false);
       setMsg(translateAuthError(err));
       await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     } finally {
@@ -130,12 +170,36 @@ export default function AuthGate({ children }) {
       </div>
     );
 
-  if (status === "in") return children;
+  if (status === "in")
+    return (
+      <>
+        {children}
+        <SaveBanner />
+      </>
+    );
 
   if (status === "loading")
     return (
       <div className="auth-gate">
-        <p className="auth-hint">Đang kiểm tra đăng nhập…</p>
+        <p className="auth-hint">Đang tải dữ liệu của bạn…</p>
+      </div>
+    );
+
+  if (status === "offline")
+    return (
+      <div className="auth-gate">
+        <div className="auth-gate-card">
+          <h2>Không tải được dữ liệu</h2>
+          <p className="auth-hint">
+            Dữ liệu học nằm trên tài khoản nên cần có mạng để vào app. Kiểm tra kết nối rồi thử lại.
+          </p>
+          {msg && <p className="auth-msg err" role="alert">{msg}</p>}
+          <button type="button" className="auth-btn primary" onClick={boot}>Thử lại</button>
+          <button type="button" className="auth-link"
+                  onClick={() => supabase.auth.signOut({ scope: "local" }).then(() => { setMsg(""); setStatus("out"); })}>
+            Đăng xuất
+          </button>
+        </div>
       </div>
     );
 
@@ -148,10 +212,10 @@ export default function AuthGate({ children }) {
           </span>
           <b>TOEIC Recall</b>
         </div>
-        <h2>{mode === "signup" ? "Tạo tài khoản" : "Đăng nhập để học"}</h2>
+        <h2>{mode === "signup" ? "Đăng ký tài khoản" : "Đăng nhập để học"}</h2>
         <p className="auth-hint">
-          Cần đăng nhập để sử dụng. Mỗi tài khoản chỉ dùng được trên một thiết bị; đăng nhập ở máy mới sẽ
-          đăng xuất máy cũ.
+          Tài khoản mới cần được quản trị viên duyệt mới vào được. Mỗi tài khoản chỉ dùng được trên một thiết
+          bị; đăng nhập ở máy mới sẽ đăng xuất máy cũ.
         </p>
         <div className="auth-form">
           <label>
@@ -173,7 +237,11 @@ export default function AuthGate({ children }) {
                 onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setMsg(""); }}>
           {mode === "signup" ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
         </button>
-        {msg && <p className="auth-msg err" role="alert">{msg}</p>}
+        {msg && (
+          <p className={`auth-msg ${info ? "ok" : "err"}`} role={info ? "status" : "alert"}>
+            {msg}
+          </p>
+        )}
       </form>
     </div>
   );
