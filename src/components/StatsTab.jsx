@@ -28,6 +28,8 @@ import RetentionPanel from "./stats/RetentionPanel";
 import ExamGoal from "./stats/ExamGoal";
 import ConquestMap from "./stats/ConquestMap";
 import AuthPanel from "./AuthPanel";
+import AdminPanel from "./AdminPanel";
+import { AUTH_ENABLED } from "../lib/authConfig";
 
 export default function StatsTab({
   onStudyTopic,
@@ -262,7 +264,10 @@ export default function StatsTab({
           endSession={endSession}
         />
 
-        <AuthPanel onSynced={() => window.location.reload()} />
+        {AUTH_ENABLED && (
+          <AuthPanel onSynced={() => window.location.reload()} />
+        )}
+        <AdminPanel />
       </div>
     </section>
   );

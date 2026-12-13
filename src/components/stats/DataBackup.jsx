@@ -73,15 +73,21 @@ export default function DataBackup({
       <h3>Dữ liệu & sao lưu</h3>
       <p className="muted">
         Tiến độ, nhật ký ôn và các danh sách từ riêng được lưu ngay trong trình
-        duyệt của bạn ({backend === "idb" ? "IndexedDB" : "localStorage, vì IndexedDB không dùng được"}),
-        chỉ trên máy và trình duyệt này, không gửi lên máy chủ nào. Xóa dữ liệu
-        duyệt web, dùng chế độ ẩn danh hoặc đổi máy sẽ làm mất dữ liệu, nên hãy
-        xuất file sao lưu định kỳ. Cài đặt giọng đọc được lưu riêng cho từng
+        duyệt của bạn (
+        {backend === "cloud"
+          ? "tài khoản của bạn trên máy chủ"
+          : "localStorage của trình duyệt"}
+        ), chỉ trên máy và trình duyệt này, không gửi lên máy chủ nào. Xóa dữ
+        liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy sẽ làm mất dữ liệu, nên
+        hãy xuất file sao lưu định kỳ. Cài đặt giọng đọc được lưu riêng cho từng
         trình duyệt.
       </p>
       {stale && (
         <p className="warn">
-          ⚠ {progress.lastExportAt ? "Đã hơn 7 ngày bạn chưa sao lưu." : "Bạn chưa sao lưu lần nào."}{" "}
+          ⚠{" "}
+          {progress.lastExportAt
+            ? "Đã hơn 7 ngày bạn chưa sao lưu."
+            : "Bạn chưa sao lưu lần nào."}{" "}
           Hãy bấm "Xuất tiến độ" để không mất dữ liệu học.
         </p>
       )}

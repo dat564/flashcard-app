@@ -1,20 +1,23 @@
-import { loadProgress, getReviews } from "./storageCloud"; // cho downloadBackup dùng
-export {
-  loadProgress,
-  saveProgress,
-  logReview,
-  removeReview,
-  getReviews,
-  importReviews,
-  clearReviews,
-  initStorage,
-  storageInfo,
-  __resetStorageForTests,
-} from "./storageCloud";
-/* ---------- Lưu trữ tiến độ ----------
- * Chính: IndexedDB (thẻ lưu riêng từng bản ghi → mỗi lần chấm chỉ ghi thẻ thay đổi).
- * Dự phòng: localStorage (khi IndexedDB không dùng được, ví dụ một số chế độ riêng tư).
- */
+import * as cloud from "./storageCloud";
+import * as local from "./storageLocal";
+import { AUTH_ENABLED } from "./authConfig";
+
+const B = AUTH_ENABLED ? cloud : local;
+export const initStorage = B.initStorage;
+export const storageInfo = B.storageInfo;
+export const saveProgress = B.saveProgress;
+export const logReview = B.logReview;
+export const removeReview = B.removeReview;
+export const getReviews = B.getReviews;
+export const importReviews = B.importReviews;
+export const clearReviews = B.clearReviews;
+export const __resetStorageForTests = B.__resetStorageForTests;
+// bản lưu cũ có thể thiếu trường mới → trộn với bản mặc định
+export const loadProgress = () => {
+  const p = B.loadProgress();
+  return p ? { ...freshProgress(), ...p } : freshProgress();
+};
+
 export const freshProgress = () => ({
   cards: {},
   stats: {},
@@ -72,7 +75,6 @@ export function mergeProgress(a, b) {
 }
 
 // Tải file sao lưu JSON về máy; trả về mốc thời gian xuất.
-// `reviews` là nhật ký ôn (từ getReviews()) để mang theo sang máy khác.
 export function downloadBackup(progress, dayKey, reviews = []) {
   const lastExportAt = Date.now();
   const data = {

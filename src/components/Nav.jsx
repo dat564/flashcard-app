@@ -15,6 +15,7 @@ import {
   Sun,
   Type,
 } from "lucide-react";
+import { scrollToTop } from "../lib/scrollTop";
 import { useIsMobile } from "../hooks/useIsMobile";
 
 // Desktop

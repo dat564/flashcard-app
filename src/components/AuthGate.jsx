@@ -33,6 +33,7 @@ export default function AuthGate({ children }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [busyText, setBusyText] = useState("");
   const [msg, setMsg] = useState("");
   const [info, setInfo] = useState(false); // true = thông báo trung tính, false = lỗi
   const claiming = useRef(false);
@@ -48,12 +49,13 @@ export default function AuthGate({ children }) {
   }, []);
 
   // Kiểm tra quyền + thiết bị, rồi nạp dữ liệu. Trả về null nếu vào được, hoặc nội dung lý do không vào được.
-  const enter = useCallback(async (user, takeover) => {
+  const enter = useCallback(async (user, takeover, onProgress) => {
     const c = await sessionCheck();
     if (c.status === "pending") return { text: MSG.pending, neutral: true };
     if (c.status !== "approved") return { text: MSG.rejected };
     if (c.device === "no" && !takeover) return { text: MSG.kicked };
     if (takeover || c.device === "none") await claimDevice();
+    onProgress?.("Đang tải dữ liệu học…");
     await loadFromServer(user.id, freshProgress);
     return null;
   }, []);
@@ -121,6 +123,7 @@ export default function AuthGate({ children }) {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
+    setBusyText(mode === "signup" ? "Đang tạo tài khoản…" : "Đang xác thực tài khoản…");
     setMsg("");
     claiming.current = true;
     try {
@@ -136,7 +139,8 @@ export default function AuthGate({ children }) {
         return;
       }
       userRef.current = user;
-      const fail = await enter(user, true); // đăng nhập mới = chiếm thiết bị, đá máy cũ ra
+      setBusyText("Đang kiểm tra quyền truy cập…");
+      const fail = await enter(user, true, setBusyText); // đăng nhập mới = chiếm thiết bị, đá máy cũ ra
       if (fail) {
         await dropSession(
           mode === "signup" ? "Đã đăng ký. " + MSG.pending : fail.text,
@@ -155,6 +159,7 @@ export default function AuthGate({ children }) {
     } finally {
       claiming.current = false;
       setBusy(false);
+      setBusyText("");
     }
   };
 
@@ -181,7 +186,10 @@ export default function AuthGate({ children }) {
   if (status === "loading")
     return (
       <div className="auth-gate">
-        <p className="auth-hint">Đang tải dữ liệu của bạn…</p>
+        <div className="auth-gate-card auth-loading" role="status" aria-live="polite">
+          <span className="auth-spinner" aria-hidden="true" />
+          <p className="auth-hint">Đang tải dữ liệu của bạn…</p>
+        </div>
       </div>
     );
 
@@ -231,8 +239,10 @@ export default function AuthGate({ children }) {
           </label>
         </div>
         <button type="submit" className="auth-btn primary" disabled={busy}>
-          {busy ? "Đang xử lý…" : mode === "signup" ? "Đăng ký" : "Đăng nhập"}
+          {busy && <span className="auth-spinner small" aria-hidden="true" />}
+          {busy ? busyText || "Đang xử lý…" : mode === "signup" ? "Đăng ký" : "Đăng nhập"}
         </button>
+        {busy && <p className="auth-loading-text" role="status" aria-live="polite">{busyText}</p>}
         <button type="button" className="auth-link"
                 onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setMsg(""); }}>
           {mode === "signup" ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}

@@ -22,6 +22,8 @@ import PosTab from "./components/pos/PosTab";
 import HomeMenu from "./components/HomeMenu";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { ArrowLeft } from "lucide-react";
+import { useLayoutEffect } from "react";          // thêm vào import react
+import { scrollToTop } from "./lib/scrollTop";  
 import "./styles/index.css";
 
 export default function App() {
@@ -109,6 +111,8 @@ export default function App() {
   useEffect(() => {
     if (tab === "exam") setExamSeen(true);
   }, [tab]);
+
+  useLayoutEffect(() => { scrollToTop(); }, [tab]);
   return (
     <div className={`app${subPage ? " no-nav" : ""}`}>
       <Nav
@@ -171,12 +175,16 @@ export default function App() {
         )}
         {tab === "home" && (
           <HomeMenu
-            setTab={setTab}
-            theme={theme}
-            setTheme={setTheme}
-            dueCount={data.reviewCount}
-            streak={streak.cur}
-          />
+          setTab={setTab}
+          theme={theme}
+          setTheme={setTheme}
+          dueCount={data.reviewCount}
+          newCount={Math.min(data.remainingNew, data.newWords.length)}
+          streak={streak.cur}
+          week={week}
+          learned={data.deckLearned}
+          total={data.deck.length}
+        />
         )}
         {tab === "pos" && <PosTab setProgress={setProgress} speech={speech} />}
         {tab === "library" && (
