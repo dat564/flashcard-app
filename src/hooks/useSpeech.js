@@ -8,6 +8,7 @@ import {
 import {
   audioEls,
   getHumanAudio,
+  peekHumanAudio,
   pickVoice,
   scoreVoice,
   unlockAudio,
@@ -60,6 +61,14 @@ export function useSpeech() {
   }, []);
 
   const lastTts = useRef({ text: "", t: 0 });
+  const ttsSeq = useRef(0); // lần đọc mới nhất thắng
+  const cancelAt = useRef(0);
+  const cancelTts = () => {
+    const sy = window.speechSynthesis;
+    if (!sy) return;
+    sy.cancel();
+    cancelAt.current = Date.now();
+  };
   const speakBrowser = (text) => {
     const sy = window.speechSynthesis;
     if (!sy) return;
@@ -68,15 +77,40 @@ export function useSpeech() {
     const now = Date.now();
     if (lastTts.current.text === text && now - lastTts.current.t < 400) return;
     lastTts.current = { text, t: now };
-    sy.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(voices, voiceURI);
-    if (v) {
-      u.voice = v;
-      u.lang = v.lang;
-    } else u.lang = "en-US";
-    u.rate = rate;
-    sy.speak(u);
+    const id = ++ttsSeq.current;
+    const justCancelled = now - cancelAt.current < 30;
+    const busy = !!(sy.speaking || sy.pending);
+    // speak() ngay sau cancel() thì Chrome hay "nuốt" câu mới (không đọc gì): đợi một nhịp ngắn
+    const begin = (retried) => {
+      if (id !== ttsSeq.current) return; // đã có lần đọc mới hơn
+      if (sy.paused) sy.resume?.(); // Chrome đôi khi kẹt ở trạng thái tạm dừng
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice(voices, voiceURI);
+      if (v) {
+        u.voice = v;
+        u.lang = v.lang;
+      } else u.lang = "en-US";
+      u.rate = rate;
+      let started = false;
+      u.onstart = () => (started = true);
+      sy.speak(u);
+      // Sau ~0,9 giây không bắt đầu và trình duyệt cũng không đang đọc / xếp hàng gì → câu bị nuốt: thử lại đúng 1 lần.
+      // (Chỉ khi báo rõ speaking === false && pending === false.)
+      if (!retried)
+        setTimeout(() => {
+          if (started || id !== ttsSeq.current) return;
+          if (sy.speaking === false && sy.pending === false) {
+            sy.cancel();
+            setTimeout(() => begin(true), 50);
+          }
+        }, 900);
+    };
+    if (busy) {
+      sy.cancel();
+      cancelAt.current = now;
+      setTimeout(() => begin(false), 50);
+    } else if (justCancelled) setTimeout(() => begin(false), 50);
+    else begin(false);
   };
 
   // Phát ngay nếu âm thanh đã tải sẵn; chưa có thì hỏi từ điển.
@@ -87,7 +121,7 @@ export function useSpeech() {
   const speak = (text) => {
     const seq = ++speakSeq.current;
     audioRef.current?.pause();
-    window.speechSynthesis?.cancel();
+    cancelTts();
     if (voiceMode !== "human") return speakBrowser(text);
     const key = text.toLowerCase().trim();
     const current = () => seq === speakSeq.current;
@@ -125,14 +159,12 @@ export function useSpeech() {
     const pre = audioEls.get(key);
     audioEls.delete(key); // đã dùng: lần sau (từ lặp lại) sẽ tạo phần tử mới
     if (pre && !pre.error) return play(pre);
-    Promise.race([
-      getHumanAudio(text),
-      new Promise((r) => setTimeout(() => r("__slow__"), 800)),
-    ]).then((url) => {
-      if (!current()) return;
-      if (!url || url === "__slow__") return speakBrowser(text);
-      play(new Audio(url));
-    });
+    // Quyết định nguồn NGAY, không chờ mạng: đã biết file thì phát; chắc chắn không có thì đọc bằng giọng trình duyệt;
+    // chưa biết (từ ngoài kho, lần đầu) thì đọc bằng giọng trình duyệt luôn và tra từ điển ngầm để lần sau có giọng người.
+    const known = peekHumanAudio(text);
+    if (known) return play(new Audio(known));
+    if (known === undefined) getHumanAudio(text);
+    speakBrowser(text);
   };
 
   return {

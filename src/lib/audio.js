@@ -61,6 +61,20 @@ const hasLocalAudio = (key) => {
   return localAudio.has(key);
 };
 
+// Tra NGAY (không chờ mạng): url đã biết | null = chắc chắn không có file người đọc | undefined = chưa biết.
+// Dùng để quyết định nguồn âm thanh tức thì, tránh bắt người học chờ tra từ điển.
+export function peekHumanAudio(word) {
+  const key = word.toLowerCase().trim();
+  if (hasLocalAudio(key)) return `${import.meta.env.BASE_URL}audio/${audioSlug(key)}.mp3`;
+  if (audioCache.has(key)) return audioCache.get(key);
+  if (!/^[a-z'-]+$/i.test(key)) return null; // cụm từ / câu: từ điển không có
+  return undefined;
+}
+
+// Lần tra lỗi mạng gần đây: không gọi lại dồn dập (mỗi lần bấm loa một request) trong lúc mất mạng / bị giới hạn
+const lookupFailedAt = new Map();
+const FAIL_COOLDOWN_MS = 60_000;
+
 export async function getHumanAudio(word) {
   const key = word.toLowerCase().trim();
   if (hasLocalAudio(key)) return `${import.meta.env.BASE_URL}audio/${audioSlug(key)}.mp3`;
@@ -70,6 +84,7 @@ export async function getHumanAudio(word) {
     return null;
   }
   if (audioInflight.has(key)) return audioInflight.get(key);
+  if (Date.now() - (lookupFailedAt.get(key) || 0) < FAIL_COOLDOWN_MS) return null;
   const job = (async () => {
     try {
       const ctrl = new AbortController();
@@ -85,7 +100,10 @@ export async function getHumanAudio(word) {
         setAudioCache(key, null);
         return null;
       }
-      if (!r.ok) return null;
+      if (!r.ok) {
+        lookupFailedAt.set(key, Date.now());
+        return null;
+      }
       const auds = (await r.json())
         .flatMap((e) => e.phonetics || [])
         .map((p) => p.audio)
@@ -98,6 +116,7 @@ export async function getHumanAudio(word) {
       setAudioCache(key, url);
       return url;
     } catch {
+      lookupFailedAt.set(key, Date.now());
       return null;
     }
   })();
