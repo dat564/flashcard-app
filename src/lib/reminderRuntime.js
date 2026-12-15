@@ -40,6 +40,22 @@ export async function setLastNotified(day) {
   }
 }
 
+// Bản tóm tắt cho service worker (xem reminderSnapshot). Ghi/xóa xếp hàng để lệnh sau luôn thắng.
+const snapshotKey = () => `${location.origin}/__reminder__/state`;
+let snapshotQueue = Promise.resolve();
+const withCache = (job) =>
+  (snapshotQueue = snapshotQueue.then(async () => {
+    try {
+      if (typeof caches !== "undefined") await job(await caches.open(CACHE));
+    } catch {
+      /* không có Cache API: chỉ mất phần nhắc khi đóng app */
+    }
+  }));
+export const saveReminderSnapshot = (snapshot) =>
+  withCache((c) => c.put(snapshotKey(), new Response(JSON.stringify(snapshot))));
+// Gọi khi tắt nhắc hoặc đăng xuất
+export const clearReminderSnapshot = () => withCache((c) => c.delete(snapshotKey()));
+
 const assetUrl = (p) => new URL(p, document.baseURI).href;
 
 // Hiện thông báo qua service worker (bắt buộc trên Android; dùng được cả khi trang ở nền)

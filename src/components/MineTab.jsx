@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 import { parseVocabFile } from "../vocabImport";
 import { dueAt } from "../lib/srs";
+import { words } from "../lib/words";
 import WordRow from "./WordRow";
 
 export default function MineTab({
@@ -112,7 +113,7 @@ export default function MineTab({
       {lists.length === 0 && (
         <div className="no-results">
           Chưa có danh sách nào. Danh sách riêng học tách biệt hoàn toàn với kho
-          chung 3600 từ.
+          chung {words.length} từ.
         </div>
       )}
       {lists.map((l) => {

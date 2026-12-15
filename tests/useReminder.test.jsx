@@ -196,3 +196,47 @@ describe("useReminder — mục tiêu tuần", () => {
     expect(mk.result.current.week.reached).toBe(true);
   });
 });
+
+describe("useReminder — bản tóm tắt cho service worker", () => {
+  const KEY = `${location.origin}/__reminder__/state`;
+  let store;
+  const saved = async () => (store.has(KEY) ? JSON.parse(await store.get(KEY).clone().text()) : null);
+  const wait = () => act(async () => void (await vi.advanceTimersByTimeAsync(600)));
+  beforeEach(() => {
+    store = new Map();
+    const cache = {
+      match: async (k) => store.get(k)?.clone(),
+      put: async (k, r) => void store.set(k, r),
+      delete: async (k) => store.delete(k),
+    };
+    vi.stubGlobal("caches", { open: async () => cache });
+  });
+
+  it("ghi giờ nhắc, ngày học gần nhất, số thẻ theo hạn; không chứa id từ hay danh sách", async () => {
+    const tomorrow = Date.now() + DAY;
+    setup(
+      prog({
+        cards: { 1: { dueAt: Date.now() - 5 }, 2: { dueAt: Date.now() - 9 }, 3: { dueAt: tomorrow } },
+        stats: { "2026-11-17": { reviewed: 4 }, "2026-11-18": { reviewed: 0 } },
+        lists: [{ id: "L1", words: [] }],
+      })
+    );
+    await wait();
+    const s = await saved();
+    expect(s.reminder).toEqual({ enabled: true, time: "20:00", badge: true });
+    expect(s.lastActive).toBe("2026-11-17");
+    expect(s.due.sort((a, b) => a[0] - b[0])).toEqual([[0, 2], [tomorrow, 1]]);
+    expect(Object.keys(s).sort()).toEqual(["due", "lastActive", "reminder"]);
+  });
+
+  it("vừa học xong thì cập nhật; tắt nhắc thì xóa", async () => {
+    const h = setup(prog());
+    await wait();
+    h.rerender(prog({ stats: { [TODAY]: { reviewed: 1 } } }));
+    await wait();
+    expect((await saved()).lastActive).toBe(TODAY);
+    h.rerender(prog({ settings: { reminder: { enabled: false } } }));
+    await wait();
+    expect(await saved()).toBeNull();
+  });
+});

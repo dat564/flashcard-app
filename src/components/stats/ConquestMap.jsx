@@ -129,7 +129,7 @@ export default function ConquestMap({
   data,
   cards,
   onStudyTopic,
-  now = Date.now(),
+  now, // mặc định: thời điểm tính (không đặt Date.now() ở đây vì sẽ làm useMemo tính lại mỗi lần vẽ)
   expeditionMode = false,
   showExpeditionRoute = false,
   onRegionSelect,
@@ -142,7 +142,7 @@ export default function ConquestMap({
 }) {
   const regions = useMemo(
     () => (data.isMain ? topicMastery(data.deck, cards, now) : []),
-    [data, cards, now]
+    [data.isMain, data.deck, cards, now]
   );
   const ordered = useMemo(() => {
     const present = new Map(regions.map((r) => [r.code, r]));

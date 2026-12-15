@@ -120,3 +120,20 @@ describe("service worker — audio", () => {
     expect(SRC).toContain('"toeic-audio-v2"');
   });
 });
+
+describe("service worker — file tĩnh", () => {
+  it("file có hash trong assets/ chỉ tải một lần; icon vẫn được cập nhật ngầm", async () => {
+    const sw = makeSw(() => new Response("x", { status: 200 }));
+    const tick = () => new Promise((r) => setTimeout(r, 0)); // chờ ghi cache ngầm
+    for (let i = 0; i < 3; i++) {
+      await sw.ask({}, "https://x.test/app/assets/words-01-abc.js");
+      await tick();
+    }
+    expect(sw.state.netHits).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      await sw.ask({}, "https://x.test/app/icon-192.png");
+      await tick();
+    }
+    expect(sw.state.netHits).toBe(4);
+  });
+});

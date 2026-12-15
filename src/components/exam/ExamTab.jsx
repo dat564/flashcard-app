@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { BookOpen, Download, Headphones, Play, RotateCcw, Timer, Trash2, Upload } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { BookOpen, Download, Headphones, RotateCcw, Timer, Trash2, Upload } from "lucide-react";
 import { useExamData } from "../../hooks/useExamData";
 import {
   PARTS,
@@ -15,6 +15,8 @@ import {
   pickUnits,
   summarizeAttempts,
 } from "../../lib/examEngine";
+import { addPracticed } from "../../lib/stats";
+import { todayKey } from "../../lib/utils";
 import ExamRunner from "./ExamRunner";
 import ExamResult from "./ExamResult";
 import WordSheet, { EXAM_LIST_ID } from "./WordSheet";
@@ -97,15 +99,8 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
     const attempt = makeAttempt({ units, answers, secs, mode, title });
     data.record(attempt, units, answers);
     // ghi nhận hoạt động trong ngày (tính vào chuỗi ngày), không đổi lịch ôn flashcard
-    const today = new Date();
-    const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    setProgress((p) => {
-      const st = { ...(p.stats || {}) };
-      const day = { ...(st[key] || { reviewed: 0, correct: 0, newLearned: 0 }) };
-      day.practiced = (day.practiced || 0) + attempt.answered;
-      st[key] = day;
-      return { ...p, stats: st };
-    });
+    const today = todayKey();
+    setProgress((p) => addPracticed(p, today, attempt.answered));
     setView({ name: "result", units, answers, attempt });
   };
 
@@ -123,7 +118,7 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
     setToast(`Đã lưu “${w.word}” vào danh sách Từ trong đề thi (tab Từ của tôi).`);
     setWord(null);
   };
-  const onWord = (w, sentence) => setWord({ word: w, sentence });
+  const onWord = useCallback((w, sentence) => setWord({ word: w, sentence }), []); // ổn định để TapText không tách lại văn bản
 
   const handleImport = async (file) => {
     if (!file) return;
@@ -185,12 +180,12 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
   }
 
   const acc = pct(stats.correct, stats.total);
-  const PartCard = ({ part }) => {
+  const partCard = (part) => {
     const n = countByPart[part] || 0;
     const ps = stats.perPart[part];
     const a = pct(ps.recentC, ps.recentN);
     return (
-      <button className="ex-part" disabled={!n || !data.ready} onClick={() => startPart(part)}>
+      <button key={part} className="ex-part" disabled={!n || !data.ready} onClick={() => startPart(part)}>
         <b>Part {part}</b>
         <span>{PARTS[part].label}</span>
         <small>{n ? `${n} câu${a != null ? ` · gần đây ${a}%` : ""}` : "Chưa có đề"}</small>
@@ -206,6 +201,12 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
           ? `Đã làm ${stats.total} câu · đúng ${acc}%`
           : "Chọn một Part để bắt đầu. Bấm vào bất kỳ từ nào trong đề để tra và lưu vào flashcard."}
       </p>
+
+      {data.ready && !data.loaded && (
+        <p className="warn" role="status">
+          Chưa tải được lịch sử luyện thi (mất mạng?). Bạn vẫn làm bài được; kết quả sẽ được gộp và lưu khi có mạng, đừng đóng trang.
+        </p>
+      )}
 
       <div className="ex-prefs">
         <div className="seg" role="group" aria-label="Chế độ">
@@ -232,17 +233,13 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
         <Headphones size={16} /> Nghe (Listening)
       </h3>
       <div className="ex-parts">
-        {LISTENING_PARTS.map((p) => (
-          <PartCard key={p} part={p} />
-        ))}
+        {LISTENING_PARTS.map(partCard)}
       </div>
       <h3 className="ex-group">
         <BookOpen size={16} /> Đọc (Reading)
       </h3>
       <div className="ex-parts ex-parts3">
-        {READING_PARTS.map((p) => (
-          <PartCard key={p} part={p} />
-        ))}
+        {READING_PARTS.map(partCard)}
       </div>
 
       <div className="ex-quick">

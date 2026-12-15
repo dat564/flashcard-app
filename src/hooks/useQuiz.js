@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { words } from "../lib/words";
 import { buildQuizItems } from "../lib/quiz";
 import { unlockAudio } from "../lib/audio";
+import { addPracticed } from "../lib/stats";
 
 // Lượt "điền từ vào câu" (kiểu Part 5)
 //   beforeStart(): dọn phiên học đang mở và chuyển sang tab Học
@@ -43,15 +44,7 @@ export function useQuiz({
       wrong: ok ? q.wrong : [...q.wrong, it],
     }));
     // ghi nhận hoạt động trong ngày (tính vào chuỗi ngày), không đổi lịch ôn
-    setProgress((p) => {
-      const st = { ...(p.stats || {}) };
-      const day = {
-        ...(st[today] || { reviewed: 0, correct: 0, newLearned: 0 }),
-      };
-      day.practiced = (day.practiced || 0) + 1;
-      st[today] = day;
-      return { ...p, stats: st };
-    });
+    setProgress((p) => addPracticed(p, today));
     if (speech.autoSpeak) speech.speak(it.w.word);
   };
 

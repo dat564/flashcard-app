@@ -72,15 +72,10 @@ export default function DataBackup({
     <div className="panel wide">
       <h3>Dữ liệu & sao lưu</h3>
       <p className="muted">
-        Tiến độ, nhật ký ôn và các danh sách từ riêng được lưu ngay trong trình
-        duyệt của bạn (
         {backend === "cloud"
-          ? "tài khoản của bạn trên máy chủ"
-          : "localStorage của trình duyệt"}
-        ), chỉ trên máy và trình duyệt này, không gửi lên máy chủ nào. Xóa dữ
-        liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy sẽ làm mất dữ liệu, nên
-        hãy xuất file sao lưu định kỳ. Cài đặt giọng đọc được lưu riêng cho từng
-        trình duyệt.
+          ? "Tiến độ, nhật ký ôn và các danh sách từ riêng được lưu theo tài khoản của bạn trên máy chủ, nên đổi máy vẫn còn. Vẫn nên xuất file sao lưu định kỳ để phòng khi lỡ tay xóa."
+          : "Tiến độ, nhật ký ôn và các danh sách từ riêng chỉ được lưu trong trình duyệt này, không gửi lên máy chủ nào. Xóa dữ liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy sẽ làm mất dữ liệu, nên hãy xuất file sao lưu định kỳ."}{" "}
+        Cài đặt giọng đọc được lưu riêng cho từng trình duyệt.
       </p>
       {stale && (
         <p className="warn">

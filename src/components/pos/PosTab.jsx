@@ -17,6 +17,7 @@ import {
   Tag,
 } from "lucide-react";
 import { unlockAudio } from "../../lib/audio";
+import { addPracticed } from "../../lib/stats";
 import { todayKey } from "../../lib/utils";
 
 const KEY = "toeic-recall-pos-stats-v1";
@@ -370,15 +371,7 @@ export default function PosTab({ setProgress, speech }) {
       return n;
     });
     const today = todayKey();
-    setProgress((p) => {
-      const st = { ...(p.stats || {}) };
-      const day = {
-        ...(st[today] || { reviewed: 0, correct: 0, newLearned: 0 }),
-      };
-      day.practiced = (day.practiced || 0) + 1;
-      st[today] = day;
-      return { ...p, stats: st };
-    });
+    setProgress((p) => addPracticed(p, today));
     if (speech?.autoSpeak) speech.speak(it.w.word);
   };
   const next = () =>

@@ -265,9 +265,11 @@ export default function StatsTab({
         />
 
         {AUTH_ENABLED && (
-          <AuthPanel onSynced={() => window.location.reload()} />
+          <>
+            <AuthPanel />
+            <AdminPanel />
+          </>
         )}
-        <AdminPanel />
       </div>
     </section>
   );

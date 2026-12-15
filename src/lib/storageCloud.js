@@ -1,4 +1,5 @@
-// Lưu tiến độ THEO TÀI KHOẢN trên Supabase. Không lưu dữ liệu học vào máy.
+// Lưu tiến độ THEO TÀI KHOẢN trên Supabase. Không lưu dữ liệu học vào máy
+// (ngoại lệ duy nhất: bản tóm tắt nhắc học, chỉ khi bật nhắc — xem reminderSnapshot trong reminder.js).
 // Trong trình duyệt chỉ giữ bản sao trong bộ nhớ (RAM) của tab đang mở; đóng tab là mất bản sao đó.
 import { supabase } from "./supabaseClient";
 
@@ -12,10 +13,14 @@ let cache = null; // tiến độ hiện tại (cards + meta) trong RAM
 let persisted = { cards: new Map(), meta: "" }; // trạng thái đã chắc chắn nằm trên server
 let reviews = []; // nhật ký ôn trong RAM: [{ c, t, g, n? }]
 let pendingRev = []; // dòng nhật ký chưa gửi được
+let pendingDel = []; // dòng nhật ký đã hoàn tác nhưng chưa xóa được trên server: [{ c, t }]
+let pendingClear = false; // đã yêu cầu xóa toàn bộ nhật ký nhưng chưa xóa được trên server
+let epoch = 0; // tăng mỗi lần dỡ dữ liệu; lệnh mạng của phiên cũ về muộn sẽ bị bỏ qua
 let queue = Promise.resolve();
 let lastP = null;
 let retryTimer = 0;
 let saveFailed = false;
+let reviewFailed = false;
 let lastError = null;
 let saveState = "saved"; // "saved" | "saving" | "error"
 const listeners = new Set();
@@ -33,7 +38,7 @@ export function onSaveState(cb) {
 }
 
 const reviewRow = (r) => ({
-  c: String(r.c ?? r.wordId),
+  c: String(r.c ?? r.wordId ?? ""),
   t: Number(r.t ?? r.ts),
   g: r.g,
   ...(r.n === 0 || r.n === 1 ? { n: r.n } : {}),
@@ -81,14 +86,18 @@ export async function loadFromServer(uid, makeFresh) {
 
 /** Xóa sạch dữ liệu trong RAM (khi đăng xuất / bị đá / hủy duyệt). */
 export function unloadStorage() {
+  epoch++;
   clearTimeout(retryTimer);
   userId = null;
   cache = null;
   persisted = { cards: new Map(), meta: "" };
   reviews = [];
   pendingRev = [];
+  pendingDel = [];
+  pendingClear = false;
   lastP = null;
   saveFailed = false;
+  reviewFailed = false;
   lastError = null;
   queue = Promise.resolve();
   setState("saved");
@@ -104,17 +113,21 @@ export const storageInfo = () => ({ backend: "cloud", lastError: lastError ? Str
 // ---------- hàng đợi ghi (tuần tự) ----------
 function enqueue(task) {
   const uid = userId;
+  const mine = epoch;
+  const alive = () => mine === epoch; // false: đã đăng xuất / đổi tài khoản trong lúc chờ mạng
   const run = async () => {
-    if (!uid || uid !== userId) return;
+    if (!uid || !alive()) return;
     setState("saving");
     try {
-      await task(uid);
+      await task(uid, alive);
+      if (!alive()) return;
       lastError = null;
     } catch (e) {
+      if (!alive()) return;
       lastError = e;
       scheduleRetry();
     }
-    setState(saveFailed || pendingRev.length ? "error" : "saved");
+    setState(saveFailed || reviewFailed ? "error" : "saved");
   };
   queue = queue.then(run, run);
   return queue;
@@ -126,10 +139,10 @@ function scheduleRetry() {
 function retry() {
   if (!userId) return;
   if (lastP) saveProgress(lastP);
-  if (pendingRev.length) enqueue(flushReviews);
+  if (reviewsDirty()) enqueue(flushReviews);
 }
 
-async function doSave(p, uid) {
+async function doSave(p, uid, alive) {
   const { cards, meta } = splitProgress(p);
   const changed = [];
   for (const [id, c] of Object.entries(cards)) if (persisted.cards.get(id) !== c) changed.push([id, c]);
@@ -163,10 +176,11 @@ async function doSave(p, uid) {
         .upsert({ user_id: uid, key: "meta", data: meta, updated_at: Date.now() }, { onConflict: "user_id,key" });
       if (error) throw error;
     }
+    if (!alive()) return;
     persisted = { cards: new Map(Object.entries(cards)), meta: metaStr };
     saveFailed = false;
   } catch (e) {
-    saveFailed = true; // snapshot giữ nguyên → lần sau ghi lại phần còn thiếu
+    if (alive()) saveFailed = true; // snapshot giữ nguyên → lần sau ghi lại phần còn thiếu
     throw e;
   }
 }
@@ -175,14 +189,24 @@ export function saveProgress(p) {
   if (!userId) return Promise.resolve();
   cache = p;
   lastP = p;
-  return enqueue((uid) => doSave(p, uid));
+  return enqueue((uid, alive) => doSave(p, uid, alive));
 }
 
 // ---------- nhật ký ôn ----------
-async function flushReviews(uid) {
-  if (!pendingRev.length) return;
-  const batch = pendingRev.splice(0);
+const reviewsDirty = () => pendingClear || pendingRev.length > 0 || pendingDel.length > 0;
+
+// Thứ tự bắt buộc: xóa toàn bộ → thêm dòng mới → xóa dòng đã hoàn tác.
+// Phần nào lỗi thì giữ lại trong hàng chờ để lần thử sau làm tiếp.
+async function flushReviews(uid, alive) {
+  let batch = [];
   try {
+    if (pendingClear) {
+      const { error } = await supabase.from("reviews").delete().eq("user_id", uid);
+      if (error) throw error;
+      if (!alive()) return;
+      pendingClear = false;
+    }
+    batch = pendingRev.splice(0);
     for (let i = 0; i < batch.length; i += CHUNK) {
       const rows = batch.slice(i, i + CHUNK).map((r) => ({
         user_id: uid,
@@ -194,9 +218,29 @@ async function flushReviews(uid) {
         .from("reviews")
         .upsert(rows, { onConflict: "user_id,word_id,ts", ignoreDuplicates: true });
       if (error) throw error;
+      if (!alive()) return;
     }
+    batch = [];
+    while (pendingDel.length) {
+      const d = pendingDel[0];
+      const { error } = await supabase
+        .from("reviews")
+        .delete()
+        .eq("user_id", uid)
+        .eq("word_id", d.c)
+        .eq("ts", d.t);
+      if (error) throw error;
+      if (!alive()) return;
+      pendingDel = pendingDel.filter((x) => x !== d);
+    }
+    reviewFailed = false;
   } catch (e) {
-    pendingRev.unshift(...batch);
+    if (alive()) {
+      reviewFailed = true;
+      // trả lại hàng chờ, trừ những dòng đã bị hoàn tác / xóa sạch trong lúc đang gửi
+      const undone = new Set(pendingDel.map(reviewKey));
+      if (!pendingClear) pendingRev.unshift(...batch.filter((r) => !undone.has(reviewKey(r))));
+    }
     throw e;
   }
 }
@@ -212,15 +256,8 @@ export async function removeReview(c, t) {
   const key = `${c}:${t}`;
   reviews = reviews.filter((r) => reviewKey(r) !== key);
   pendingRev = pendingRev.filter((r) => reviewKey(r) !== key);
-  await enqueue(async (uid) => {
-    const { error } = await supabase
-      .from("reviews")
-      .delete()
-      .eq("user_id", uid)
-      .eq("word_id", String(c))
-      .eq("ts", Number(t));
-    if (error) throw error;
-  });
+  pendingDel.push({ c: String(c), t: Number(t) });
+  await enqueue(flushReviews);
 }
 
 export async function getReviews() {
@@ -231,6 +268,7 @@ export async function importReviews(list) {
   const have = new Set(reviews.map(reviewKey));
   let added = 0;
   for (const raw of Array.isArray(list) ? list : []) {
+    if (!raw) continue;
     const r = reviewRow(raw);
     if (!r.c || !Number.isFinite(r.t) || (r.g !== 1 && r.g !== 3)) continue;
     const k = reviewKey(r);
@@ -247,17 +285,16 @@ export async function importReviews(list) {
 export async function clearReviews() {
   reviews = [];
   pendingRev = [];
-  await enqueue(async (uid) => {
-    const { error } = await supabase.from("reviews").delete().eq("user_id", uid);
-    if (error) throw error;
-  });
+  pendingDel = [];
+  pendingClear = true;
+  await enqueue(flushReviews);
 }
 
 /** Đợi mọi thứ đang chờ ghi xong. Trả về true nếu đã lưu hết. Gọi trước khi đăng xuất. */
 export async function flushSaves() {
   if (!userId) return true;
   if (lastP) saveProgress(lastP);
-  if (pendingRev.length) enqueue(flushReviews);
+  if (reviewsDirty()) enqueue(flushReviews);
   await queue;
   return saveState === "saved";
 }

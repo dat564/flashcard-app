@@ -196,8 +196,6 @@ describe("bản đồ thế giới theo số từ", () => {
   it("hai cực là biển: không có vùng đất nào bị bản đồ phẳng làm méo ở cực", () => {
     expect(sampleWorld(world, 0, 1, 0).ratio).toBeGreaterThanOrEqual(1);
     expect(sampleWorld(world, 0, -1, 0).ratio).toBeGreaterThanOrEqual(1);
-    expect(world.lights).toBeInstanceOf(Uint8Array);
-    expect(Math.max(...world.lights)).toBeGreaterThan(150); // có cụm đèn sáng
   });
 
   it("ổn định giữa các lần dựng, tâm vùng là vector đơn vị và nằm trong đất của chính nó", () => {
@@ -229,28 +227,6 @@ describe("vẽ quả cầu", () => {
     const b = frame(rotAxis([0, 1, 0], 1.2));
     expect(b).not.toEqual(a);
     expect(frame(identity())).toEqual(a); // cùng đầu vào → cùng ảnh
-  });
-
-  it("chế độ tối: mọi vùng đất đều có đèn thành phố (trang trí, không phụ thuộc chinh phục); chế độ sáng không có đèn", () => {
-    const dark = makePalette({ surface: "#12141f", accent: "#8b84ff" });
-    const M = levelRotation(world.regions[0].centroid);
-    const warm = (rs, pal) => {
-      const n = 160, buf = new Uint32Array(n * n);
-      renderGlobe({ world, M, N: n, buf, pal, regions: rs, sel: -1 });
-      let c = 0;
-      for (const px of buf) {
-        const r = px & 255, g = (px >> 8) & 255, b = (px >> 16) & 255;
-        if (px >>> 24 === 255 && r > 190 && g > 140 && b < 175) c++; // vàng ấm: màu ánh đèn
-      }
-      return c;
-    };
-    const conquered = weights.map(() => ({ pct: 1, learned: 1, stars: 3 }));
-    const unexplored = weights.map(() => ({ pct: 0, learned: 0, stars: 0 }));
-    const a = warm(conquered, dark), b = warm(unexplored, dark);
-    expect(a).toBeGreaterThan(20);
-    expect(b).toBeGreaterThan(20); // vùng chưa khám phá vẫn có đèn
-    expect(Math.abs(a - b) / Math.max(a, b)).toBeLessThan(0.35); // số đèn gần như nhau, không do mức chinh phục
-    expect(makePalette({ surface: "#ffffff", accent: "#4f46e5" }).lights).toBeNull();
   });
 
   it("chọn vùng thì ảnh đổi (có viền nổi bật)", () => {

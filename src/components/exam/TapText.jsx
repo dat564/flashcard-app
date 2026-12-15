@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import { sentenceAround } from "../../lib/examEngine";
 
+const NO_FILLS = {}; // hằng số: object mới mỗi lần vẽ sẽ làm hỏng useMemo bên dưới
+
 // Văn bản mà từng từ bấm được (tra nghĩa / lưu từ). "[n]" là chỗ trống của Part 6.
 //   fills: { [n]: { text, cls } } điền sẵn vào chỗ trống (sau khi chọn / xem đáp án)
-export default function TapText({ text, onWord, fills = {}, className = "" }) {
+export default function TapText({ text, onWord, fills = NO_FILLS, className = "" }) {
   const nodes = useMemo(() => {
     const out = [];
     const re = /\[(\d+)\]|[A-Za-z][A-Za-z'’-]*/g;

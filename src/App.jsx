@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { calcStreaks } from "./lib/stats";
 import { configureSrs } from "./lib/srs";
 import { todayKey } from "./lib/utils";
@@ -22,8 +22,7 @@ import PosTab from "./components/pos/PosTab";
 import HomeMenu from "./components/HomeMenu";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { ArrowLeft } from "lucide-react";
-import { useLayoutEffect } from "react";          // thêm vào import react
-import { scrollToTop } from "./lib/scrollTop";  
+import { scrollToTop } from "./lib/scrollTop";
 import "./styles/index.css";
 
 export default function App() {

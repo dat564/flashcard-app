@@ -5,10 +5,17 @@ import { buildBlankPool } from "../lib/quiz";
 import { orderNewWords, DEFAULT_NEW_ORDER } from "../lib/levels";
 import { MAX_REVIEWS_PER_DAY, BACKLOG_NEW_STOP } from "../lib/constants";
 
-// Dữ liệu dẫn xuất của bộ từ đang học (kho chung hoặc danh sách riêng)
+const NO_CARDS = {};
+const NO_LISTS = [];
+const DUE_REFRESH_MS = 5 * 60 * 1000;
+
+// Dữ liệu dẫn xuất của bộ từ đang học (kho chung hoặc danh sách riêng).
+// Hook chạy mỗi lần App vẽ lại (lật thẻ, hiện toast...) trên ~4.100 từ, nên phần nào duyệt cả bộ từ đều được nhớ lại.
 export function useDeck({ progress, deckId, newLimit, today }) {
-  const cards = progress.cards || {};
-  const lists = progress.lists || [];
+  const cards = progress.cards || NO_CARDS;
+  const lists = progress.lists || NO_LISTS;
+  const { newOrder: savedOrder, fsrsWeights } = progress.settings || {};
+  const newOrder = savedOrder || DEFAULT_NEW_ORDER;
   const deckList =
     deckId === "main" ? null : lists.find((l) => l.id === deckId) || null;
   const isMain = !deckList;
@@ -26,20 +33,28 @@ export function useDeck({ progress, deckId, newLimit, today }) {
     newLearned: 0,
   };
   const isLearned = (w) => (cards[w.id]?.reps || 0) > 0;
-  const learnedCount = words.reduce((n, w) => n + (isLearned(w) ? 1 : 0), 0);
+  const learnedCount = useMemo(
+    () => words.reduce((n, w) => n + ((cards[w.id]?.reps || 0) > 0 ? 1 : 0), 0),
+    [cards]
+  );
 
-  const nowMs = Date.now();
-  // Thẻ đến hạn: từ sắp quên nhất (xác suất nhớ thấp nhất) học trước
-  const dueWords = deck
-    .filter((w) => cards[w.id] && dueAt(cards[w.id]) <= nowMs)
-    .map((w) => ({ w, r: retrievability(cards[w.id], nowMs) }))
-    .sort((a, b) => a.r - b.r)
-    .map((x) => x.w);
-  const unseen = deck.filter((w) => !cards[w.id]);
-  // Kho chung: theo cài đặt "Thứ tự từ mới" (mặc định: phổ biến trước, trộn ổn định trong từng nhóm);
+  // Thẻ đến hạn: từ sắp quên nhất (xác suất nhớ thấp nhất) học trước.
+  // Tính lại khi thẻ đổi, sang ngày mới, đổi tham số FSRS, hoặc sau mỗi 5 phút (thẻ kiểu cũ đến hạn giữa ngày).
+  const timeSlot = Math.floor(Date.now() / DUE_REFRESH_MS);
+  const dueWords = useMemo(() => {
+    const nowMs = Date.now();
+    return deck
+      .filter((w) => cards[w.id] && dueAt(cards[w.id]) <= nowMs)
+      .map((w) => ({ w, r: retrievability(cards[w.id], nowMs) }))
+      .sort((a, b) => a.r - b.r)
+      .map((x) => x.w);
+  }, [deck, cards, today, timeSlot, fsrsWeights]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Kho chung: theo cài đặt "Thứ tự từ mới" (mặc định: ưu tiên TOEIC, trộn ổn định trong từng nhóm);
   // danh sách riêng giữ thứ tự người dùng nhập
-  const newOrder = progress.settings?.newOrder || DEFAULT_NEW_ORDER;
-  const newWords = isMain ? orderNewWords(unseen, newOrder) : unseen;
+  const newWords = useMemo(() => {
+    const unseen = deck.filter((w) => !cards[w.id]);
+    return isMain ? orderNewWords(unseen, newOrder) : unseen;
+  }, [deck, cards, isMain, newOrder]);
   // Giới hạn tải: thẻ ôn lại đã làm hôm nay (không tính từ mới) trừ vào hạn mức ngày.
   // Thẻ đến hạn dư ra không mất, chỉ để sang ngày sau (vẫn ưu tiên thẻ sắp quên nhất).
   const reviewedOld = Math.max(
@@ -47,7 +62,7 @@ export function useDeck({ progress, deckId, newLimit, today }) {
     (todayStats.reviewed || 0) - (todayStats.newLearned || 0)
   );
   const reviewsLeft = Math.max(0, MAX_REVIEWS_PER_DAY - reviewedOld);
-  const reviewQueue = dueWords.slice(0, reviewsLeft);
+  const reviewQueue = useMemo(() => dueWords.slice(0, reviewsLeft), [dueWords, reviewsLeft]);
   const deferredCount = dueWords.length - reviewQueue.length;
   // Nợ nhiều thì tạm dừng từ mới (tính cả thẻ đã ôn hôm nay để không bật lại giữa ngày)
   const backlog = dueWords.length + reviewedOld;
@@ -62,10 +77,18 @@ export function useDeck({ progress, deckId, newLimit, today }) {
 
   const dueQueue = useMemo(
     () => [...reviewQueue, ...newWords.slice(0, remainingNew)],
-    [progress, today, newLimit, deckId] // eslint-disable-line react-hooks/exhaustive-deps
+    [reviewQueue, newWords, remainingNew]
   );
 
   const blankPool = useMemo(() => buildBlankPool(deck), [deck]);
+  const counts = useMemo(
+    () => ({
+      deckLearned: deck.reduce((n, w) => n + ((cards[w.id]?.reps || 0) > 0 ? 1 : 0), 0),
+      practiceCount: deck.reduce((n, w) => n + (cards[w.id] ? 1 : 0), 0),
+      hardIds: deck.filter((w) => isHard(cards[w.id])).map((w) => w.id),
+    }),
+    [deck, cards]
+  );
 
   return {
     cards,
@@ -83,9 +106,7 @@ export function useDeck({ progress, deckId, newLimit, today }) {
     newWords,
     remainingNew,
     dueQueue,
-    deckLearned: deck.filter(isLearned).length,
-    practiceCount: deck.reduce((n, w) => n + (cards[w.id] ? 1 : 0), 0),
-    hardIds: deck.filter((w) => isHard(cards[w.id])).map((w) => w.id),
+    ...counts, // deckLearned, practiceCount, hardIds
     blankPool,
   };
 }

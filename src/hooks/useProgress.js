@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { loadProgress, saveProgress } from "../lib/storage";
 
-// State tiến độ + lưu vào IndexedDB (xem lib/storage.js).
+// State tiến độ + lưu qua lib/storage.js (tài khoản hoặc localStorage).
 // Mỗi lần chấm thẻ chỉ ghi thẻ thay đổi nên có thể lưu gần như ngay (trễ 300 ms để gộp các thay đổi liên tiếp).
 export function useProgress() {
   const [progress, setProgress] = useState(loadProgress);

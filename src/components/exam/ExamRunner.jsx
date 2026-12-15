@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Clock, Headphones, Pause, Play, RotateCcw, X } from "lucide-react";
 import { PARTS, LETTERS, isListening } from "../../lib/examSchema";
 import { fmtTime } from "../../lib/examEngine";
@@ -44,7 +44,21 @@ function AudioPanel({ unit, audio, rate, setRate }) {
   );
 }
 
-function QuestionBlock({ q, number, unit, answer, reveal, mode, onPick, onWord }) {
+// Đồng hồ tách riêng để mỗi giây chỉ vẽ lại chính nó, không vẽ lại cả đề
+function ExamTimer({ secsRef }) {
+  const [secs, setSecs] = useState(secsRef.current);
+  useEffect(() => {
+    const t = setInterval(() => setSecs((secsRef.current += 1)), 1000);
+    return () => clearInterval(t);
+  }, [secsRef]);
+  return (
+    <span className="ex-timer">
+      <Clock size={14} /> {fmtTime(secs)}
+    </span>
+  );
+}
+
+function QuestionBlock({ q, number, unit, answer, reveal, onPick, onWord }) {
   const hideText = (unit.part === 1 || unit.part === 2) && !reveal;
   const label = q.text || (q.blank ? `Chỗ trống (${q.blank})` : "");
   return (
@@ -80,7 +94,7 @@ function QuestionBlock({ q, number, unit, answer, reveal, mode, onPick, onWord }
 export default function ExamRunner({ units, mode, speech, onFinish, onExit, onWord }) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState({});
-  const [secs, setSecs] = useState(0);
+  const secsRef = useRef(0);
   const [rate, setRate] = useState(1);
   const [passageOpen, setPassageOpen] = useState(true); // điện thoại: ẩn bớt đoạn văn để có chỗ cho câu hỏi
   const audio = useUnitAudio(speech);
@@ -99,18 +113,13 @@ export default function ExamRunner({ units, mode, speech, onFinish, onExit, onWo
   const allDone = unit.questions.every((q) => answers[q.id] != null);
   const answeredN = Object.keys(answers).length;
 
-  useEffect(() => {
-    const t = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-
   const pick = (q, k) => {
     if (practice && answers[q.id] != null) return;
     setAnswers((a) => ({ ...a, [q.id]: k }));
   };
   const finish = () => {
     audio.stop();
-    onFinish({ answers, secs });
+    onFinish({ answers, secs: secsRef.current });
   };
   const next = () => {
     if (last) return finish();
@@ -131,14 +140,16 @@ export default function ExamRunner({ units, mode, speech, onFinish, onExit, onWo
     }
   };
 
-  const fills = {};
-  for (const q of unit.questions) {
-    if (!q.blank || answers[q.id] == null) continue;
-    const reveal = practice;
-    fills[q.blank] = reveal
-      ? { text: q.options[q.answer], cls: "ok" }
-      : { text: q.options[answers[q.id]], cls: "pick" };
-  }
+  const fills = useMemo(() => {
+    const f = {};
+    for (const q of unit.questions) {
+      if (!q.blank || answers[q.id] == null) continue;
+      f[q.blank] = practice
+        ? { text: q.options[q.answer], cls: "ok" }
+        : { text: q.options[answers[q.id]], cls: "pick" };
+    }
+    return f;
+  }, [unit, answers, practice]);
   const showTranscript = isListening(unit.part) && unit.part !== 1 && practice && allDone;
   const script = unit.transcript;
 
@@ -156,9 +167,7 @@ export default function ExamRunner({ units, mode, speech, onFinish, onExit, onWo
             {i + 1}/{units.length}
           </span>
         </div>
-        <span className="ex-timer">
-          <Clock size={14} /> {fmtTime(secs)}
-        </span>
+        <ExamTimer secsRef={secsRef} />
         <button className="chip btn" onClick={finishEarly}>
           Kết thúc
         </button>
@@ -202,7 +211,6 @@ export default function ExamRunner({ units, mode, speech, onFinish, onExit, onWo
               unit={unit}
               answer={answers[q.id]}
               reveal={practice && answers[q.id] != null}
-              mode={mode}
               onPick={pick}
               onWord={onWord}
             />

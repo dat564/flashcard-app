@@ -3,10 +3,13 @@ import {
   countDue,
   normalizeReminder,
   reminderDecision,
+  reminderSnapshot,
   weekProgress,
 } from "../lib/reminder";
 import {
+  clearReminderSnapshot,
   getLastNotified,
+  saveReminderSnapshot,
   setBadge,
   setLastNotified,
   showReminder,
@@ -14,6 +17,7 @@ import {
 } from "../lib/reminderRuntime";
 
 const CHECK_MS = 30 * 1000;
+const SNAPSHOT_MS = 500;
 
 // Nhắc học + huy hiệu số thẻ đến hạn + chúc mừng đạt mục tiêu tuần.
 // (Khi app đóng hẳn, việc nhắc do service worker đảm nhiệm — xem public/sw.js.)
@@ -23,7 +27,7 @@ export function useReminder({ progress, setProgress, today, setToast }) {
 
   // Luôn đọc được trạng thái mới nhất trong bộ đếm giờ mà không phải tạo lại nó
   const latest = useRef({});
-  latest.current = { stats: progress.stats, reminder, due };
+  latest.current = { stats: progress.stats, cards: progress.cards, reminder, due };
 
   // 1) Huy hiệu trên biểu tượng app = số thẻ đến hạn
   useEffect(() => {
@@ -63,7 +67,26 @@ export function useReminder({ progress, setProgress, today, setToast }) {
     syncPeriodic(reminder.enabled && typeof Notification !== "undefined" && Notification.permission === "granted");
   }, [reminder.enabled]);
 
-  // 4) Chúc mừng đạt mục tiêu tuần (một lần cho mỗi tuần)
+  // 4) Ghi bản tóm tắt cho service worker: gộp các thay đổi liên tiếp, ghi ngay khi ẩn / đóng app
+  useEffect(() => {
+    if (!reminder.enabled) {
+      clearReminderSnapshot();
+      return undefined;
+    }
+    const save = () => {
+      const { reminder: r, stats, cards } = latest.current;
+      saveReminderSnapshot(reminderSnapshot({ reminder: r, stats, cards }));
+    };
+    const id = setTimeout(save, SNAPSHOT_MS);
+    const onHide = () => document.visibilityState === "hidden" && save();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [reminder.enabled, reminder.time, reminder.badge, progress.stats, progress.cards]);
+
+  // 5) Chúc mừng đạt mục tiêu tuần (một lần cho mỗi tuần)
   const week = useMemo(
     () => weekProgress(progress.stats, today, progress.settings?.weeklyGoal),
     [progress.stats, today, progress.settings?.weeklyGoal]

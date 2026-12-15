@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import "fake-indexeddb/auto";
 import { describe, it, expect } from "vitest";
 import {
   deleteSet,
@@ -13,7 +12,7 @@ import {
 
 const set = (id) => ({ id, title: id, source: "import", units: [] });
 
-describe("examStore (IndexedDB)", () => {
+describe("examStore (localStorage)", () => {
   it("lưu và đọc lại đề, lịch sử, câu sai", async () => {
     await saveSet(set("s1"));
     await saveSet(set("s2"));

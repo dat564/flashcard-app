@@ -1,6 +1,8 @@
 -- TOEIC Recall: schema đồng bộ tiến độ.
 -- Chạy toàn bộ file này trong Supabase → SQL Editor → New query → Run.
 -- Có thể chạy lại nhiều lần (idempotent).
+-- CẢNH BÁO: nếu đã chạy cloud-storage.sql thì sau khi chạy lại file này PHẢI chạy lại cloud-storage.sql,
+-- vì file này tạo lại policy cũ, KHÔNG kiểm tra tài khoản đã được admin duyệt.
 
 -- Mỗi thẻ: toàn bộ trạng thái thẻ ở dạng JSON (không phụ thuộc cấu trúc nội bộ của app).
 create table if not exists public.cards (

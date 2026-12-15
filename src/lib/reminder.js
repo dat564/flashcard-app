@@ -58,6 +58,24 @@ export function reminderDecision({ now, reminder, stats, lastNotified }) {
   return { notify: true, reason: "due", day };
 }
 
+// Bản tóm tắt tối thiểu cho service worker nhắc học khi app đã đóng. KHÔNG chứa từ vựng hay lịch sử học.
+//   lastActive: ngày học gần nhất ("YYYY-MM-DD" hoặc "")
+//   due: [[thời điểm đến hạn, số thẻ], ...]; thẻ đã đến hạn gộp vào mốc 0. Lưu theo mốc thời gian
+//        (không phải một con số) để đóng app nhiều ngày thì số thẻ vẫn đúng.
+const SNAPSHOT_DAYS = 60;
+export function reminderSnapshot({ reminder, stats = {}, cards = {}, now = Date.now() }) {
+  const until = now + SNAPSHOT_DAYS * 86400000;
+  const due = new Map();
+  for (const c of Object.values(cards)) {
+    if (!c || !c.dueAt || c.dueAt > until) continue;
+    const at = c.dueAt <= now ? 0 : c.dueAt;
+    due.set(at, (due.get(at) || 0) + 1);
+  }
+  let lastActive = "";
+  for (const day of Object.keys(stats)) if (day > lastActive && studiedOn(stats, day)) lastActive = day;
+  return { reminder: normalizeReminder(reminder), lastActive, due: [...due] };
+}
+
 export function reminderText(dueCount) {
   return {
     title: "Đến giờ ôn từ vựng TOEIC",

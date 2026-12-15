@@ -3,6 +3,13 @@ import { dayKeyOf, startOfDay } from "./utils";
 
 export const activityOf = (s) => (s ? (s.reviewed || 0) + (s.practiced || 0) : 0);
 
+// Ghi nhận hoạt động luyện tập trong ngày (tính vào chuỗi ngày), không đổi lịch ôn. Trả về tiến độ mới.
+export function addPracticed(progress, day, n = 1) {
+  const stats = progress.stats || {};
+  const cur = stats[day] || { reviewed: 0, correct: 0, newLearned: 0 };
+  return { ...progress, stats: { ...stats, [day]: { ...cur, practiced: (cur.practiced || 0) + n } } };
+}
+
 export function calcStreaks(stats = {}) {
   const keys = Object.keys(stats)
     .filter((k) => activityOf(stats[k]) > 0)

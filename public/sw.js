@@ -1,11 +1,12 @@
 /* Service worker: chạy offline.
  *  - Trang (điều hướng): ưu tiên mạng, mất mạng thì dùng bản đã lưu.
- *  - JS/CSS/icon (file có hash, ít đổi): lưu rồi dùng lại, cập nhật ngầm.
+ *  - JS/CSS trong assets/ (tên có hash, nội dung không bao giờ đổi): lưu rồi dùng lại, không hỏi mạng nữa.
+ *  - Icon, manifest: dùng bản đã lưu, cập nhật ngầm.
  *  - Audio: lưu dần khi nghe (cache-first), có hỗ trợ Range cho Safari.
  *  - Nhắc học khi app đóng (Periodic Background Sync) và mở app khi bấm vào thông báo.
  * Đổi VERSION để buộc người dùng tải lại bản mới.
  */
-const VERSION = "v14";
+const VERSION = "v15";
 const SHELL = `toeic-shell-${VERSION}`;
 const AUDIO = "toeic-audio-v2"; // v2: bỏ cache cũ có thể chứa phản hồi không phải audio
 const SCOPE = self.registration.scope;
@@ -103,6 +104,7 @@ async function pageFetch(req) {
 async function assetFetch(req) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match(req);
+  if (hit && req.url.startsWith(SCOPE + "assets/")) return hit; // gồm cả kho từ ~740 KB
   const net = fetch(req)
     .then((res) => {
       if (res.ok) cache.put(req, res.clone());
@@ -138,56 +140,25 @@ const parseTime = (s) => {
   return +m[1] > 23 || +m[2] > 59 ? null : +m[1] * 60 + +m[2];
 };
 
-// Đọc cài đặt, thống kê và số thẻ đến hạn từ IndexedDB của app.
-// Nếu DB chưa tồn tại thì HỦY việc tạo (tránh tạo DB rỗng làm app không dựng được kho dữ liệu).
-function readAppState(now) {
-  return new Promise((resolve) => {
-    let req;
-    try {
-      req = indexedDB.open("toeic-recall-db");
-    } catch {
-      return resolve(null);
-    }
-    req.onupgradeneeded = () => {
-      try {
-        req.transaction.abort();
-      } catch {
-        /* bỏ qua */
-      }
-    };
-    req.onerror = () => resolve(null);
-    req.onblocked = () => resolve(null);
-    req.onsuccess = () => {
-      const db = req.result;
-      try {
-        const tx = db.transaction(["meta", "cards"], "readonly");
-        const metaReq = tx.objectStore("meta").get("main");
-        const cardsReq = tx.objectStore("cards").getAll();
-        tx.oncomplete = () => {
-          db.close();
-          const meta = metaReq.result || {};
-          let due = 0;
-          for (const c of cardsReq.result || []) if (c && c.dueAt && c.dueAt <= now) due++;
-          resolve({ settings: meta.settings || {}, stats: meta.stats || {}, due });
-        };
-        tx.onerror = tx.onabort = () => {
-          db.close();
-          resolve(null);
-        };
-      } catch {
-        db.close();
-        resolve(null);
-      }
-    };
-  });
+// Bản tóm tắt do app ghi sẵn (reminderSnapshot trong src/lib/reminder.js): { reminder, lastActive, due: [[thời điểm, số thẻ]] }.
+// Không có (chưa mở app, đã tắt nhắc, đã đăng xuất) → null → không nhắc.
+async function readAppState(cache, now) {
+  try {
+    const res = await cache.match(`${location.origin}/__reminder__/state`);
+    if (!res) return null;
+    const s = await res.json();
+    const due = s.due.reduce((n, [at, count]) => n + (at <= now ? count : 0), 0);
+    return { reminder: s.reminder, lastActive: s.lastActive, due };
+  } catch {
+    return null;
+  }
 }
 
-function shouldRemind(now, reminder, stats, last) {
+function shouldRemind(now, reminder, lastActive, last) {
   if (!reminder || reminder.enabled !== true) return null;
   const day = dayKey(now);
   if (last === day) return null;
-  const a = stats && stats[day];
-  if (a && (a.reviewed || 0) + (a.practiced || 0) > 0) return null;
+  if (lastActive === day) return null; // hôm nay đã học
   const start = parseTime(reminder.time);
   const from = start == null ? 20 * 60 : start;
   const mins = now.getHours() * 60 + now.getMinutes();
@@ -197,9 +168,10 @@ function shouldRemind(now, reminder, stats, last) {
 
 async function runReminder() {
   const now = new Date();
-  const st = await readAppState(now.getTime());
+  const cache = await caches.open("toeic-reminder");
+  const st = await readAppState(cache, now.getTime());
   if (!st) return;
-  const reminder = st.settings.reminder;
+  const reminder = st.reminder;
   if (reminder && reminder.enabled === true && reminder.badge !== false && self.navigator && self.navigator.setAppBadge) {
     try {
       await (st.due > 0 ? self.navigator.setAppBadge(st.due) : self.navigator.clearAppBadge());
@@ -208,9 +180,8 @@ async function runReminder() {
     }
   }
   if (typeof Notification !== "undefined" && Notification.permission !== "granted") return;
-  const cache = await caches.open("toeic-reminder");
   const prev = await cache.match(lastKey());
-  const day = shouldRemind(now, reminder, st.stats, prev ? (await prev.text()).trim() : "");
+  const day = shouldRemind(now, reminder, st.lastActive, prev ? (await prev.text()).trim() : "");
   if (!day) return;
   await cache.put(lastKey(), new Response(day)); // ghi trước khi hiện để không nhắc đúp với trang
   await self.registration.showNotification("Đến giờ ôn từ vựng TOEIC", {

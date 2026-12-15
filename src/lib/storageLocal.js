@@ -24,7 +24,7 @@ const write = (k, v) => {
   }
 };
 const reviewRow = (r) => ({
-  c: String(r.c ?? r.wordId),
+  c: String(r.c ?? r.wordId ?? ""),
   t: Number(r.t ?? r.ts),
   g: r.g,
   ...(r.n === 0 || r.n === 1 ? { n: r.n } : {}),
@@ -70,6 +70,7 @@ export async function importReviews(arr) {
   const have = new Set(list().map(key));
   let added = 0;
   for (const raw of Array.isArray(arr) ? arr : []) {
+    if (!raw) continue;
     const r = reviewRow(raw);
     if (!r.c || !Number.isFinite(r.t) || (r.g !== 1 && r.g !== 3)) continue;
     if (have.has(key(r))) continue;

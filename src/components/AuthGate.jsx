@@ -4,6 +4,7 @@ import { supabase, isSyncConfigured, DEVICE_ID } from "../lib/supabaseClient";
 import { claimDevice, sessionCheck, watchDevice } from "../lib/device";
 import { loadFromServer, unloadStorage, onSaveState } from "../lib/storageCloud";
 import { freshProgress } from "../lib/storage";
+import { clearReminderSnapshot, setBadge } from "../lib/reminderRuntime";
 import { translateAuthError } from "../lib/authErrors";
 import "../styles/auth.css";
 
@@ -102,6 +103,13 @@ export default function AuthGate({ children }) {
     });
     return () => sub.subscription.unsubscribe();
   }, [boot]);
+
+  // Đã đăng xuất / bị đá ra: máy này không được nhắc học cho tài khoản cũ nữa
+  useEffect(() => {
+    if (status !== "out") return;
+    clearReminderSnapshot();
+    setBadge(0);
+  }, [status]);
 
   useEffect(() => {
     if (status !== "in" || !userRef.current) return undefined;

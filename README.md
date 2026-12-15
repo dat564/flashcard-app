@@ -1,6 +1,6 @@
 # TOEIC Recall — React Flashcards
 
-Ứng dụng flashcard từ vựng TOEIC bằng React + Vite, dùng lặp lại ngắt quãng bằng thuật toán **FSRS** và active recall. Chạy được offline như một PWA.
+Ứng dụng flashcard từ vựng TOEIC bằng React + Vite, dùng lặp lại ngắt quãng bằng thuật toán **FSRS** và active recall. Cài được như một PWA; đăng nhập để lưu tiến độ theo tài khoản (Supabase).
 
 ## Chạy ứng dụng
 Yêu cầu Node.js 20+.
@@ -9,6 +9,15 @@ Yêu cầu Node.js 20+.
 npm install
 npm run dev
 ```
+Tạo file `.env` (lấy ở Supabase → Project Settings → API; chỉ dùng khóa anon/public, **không** dùng service_role):
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+Lần đầu dựng Supabase: chạy trong SQL Editor theo đúng thứ tự `supabase/schema.sql` → `single-device.sql` → `cloud-storage.sql`.
+Chạy lại hai file đầu thì phải chạy lại `cloud-storage.sql`, nếu không policy kiểm tra "đã được admin duyệt" sẽ bị mất.
+Không cần tài khoản: đặt `VITE_AUTH_ENABLED=false`, tiến độ lưu trong `localStorage`.
+
 Mở URL Vite in ra (thường là http://localhost:5173).
 
 Build production:
@@ -34,7 +43,7 @@ npm run deploy   # kiểm tra dữ liệu → chạy test → build → đẩy d
 - **Kế hoạch thi TOEIC**: nhập ngày thi, app tính cần học bao nhiêu từ mới/ngày (chừa 7 ngày cuối để ôn) và hiện ở màn hình bắt đầu; một chạm để áp dụng.
 - **Chế độ \"Điền câu\"** (cạnh Anh→Việt và Việt→Anh): hiện câu ví dụ với chỗ trống, bạn nhớ từ trong ngữ cảnh như Part 5.
 - **Quiz Part 5**: ưu tiên từ sắp quên / hay sai; đáp án nhiễu cùng họ từ (success/successful/successfully) để luyện đúng dạng từ.
-- **Bản đồ chinh phục** (Thống kê): quả địa cầu xoay tự do bằng canvas (kéo theo mọi hướng, không bị khóa ở cực; tự xoay chậm; chạm vùng để xoay tới). 12 chủ đề TOEIC = 12 vùng đất, **diện tích tỉ lệ với số từ của chủ đề**, ngăn cách bằng biển, có đảo nhỏ và bờ biển tự nhiên. Phần đất đã chinh phục lan từ trung tâm ra bờ theo mức nhớ vững (stability FSRS ≥ 7 ngày = vững, ≥ 21 ngày = thuộc), 3 sao = đã chinh phục. Bản đồ dựng một lần từ số từ từng chủ đề (`src/lib/worldmap.js`), vẽ từng điểm ảnh (`src/lib/globeRender.js`). Chế độ tối có **đèn thành phố** trang trí như ảnh trái đất ban đêm (không phụ thuộc mức chinh phục). Test vẽ canvas thật (tùy chọn): `npm i --no-save @napi-rs/canvas`.
+- **Bản đồ chinh phục** (Thống kê): quả địa cầu xoay tự do bằng canvas (kéo theo mọi hướng, không bị khóa ở cực; tự xoay chậm; chạm vùng để xoay tới). 12 chủ đề TOEIC = 12 vùng đất, **diện tích tỉ lệ với số từ của chủ đề**, ngăn cách bằng biển, có đảo nhỏ và bờ biển tự nhiên. Phần đất đã chinh phục lan từ trung tâm ra bờ theo mức nhớ vững (stability FSRS ≥ 7 ngày = vững, ≥ 21 ngày = thuộc), 3 sao = đã chinh phục. Bản đồ dựng một lần từ số từ từng chủ đề (`src/lib/worldmap.js`), vẽ từng điểm ảnh (`src/lib/globeRender.js`). Test vẽ canvas thật (tùy chọn): `npm i --no-save @napi-rs/canvas`.
 - Kho từ có bộ lọc theo chủ đề TOEIC.
 - Bộ flashcard ~4.150 từ lấy từ `src/data/words/*.json` (có thể thêm nhiều file): ~3.500 từ phổ thông + ~650 **từ và cụm từ TOEIC cốt lõi** (`words-toeic-core.json`: invoice, refund, reimburse, itinerary, warranty, cụm động từ, từ vựng nghe Part 1–4, từ vựng đọc Part 7...).
 - Học từ đến hạn + giới hạn từ mới mỗi ngày; chế độ luyện tập không đổi lịch ôn.
@@ -52,13 +61,13 @@ npm run deploy   # kiểm tra dữ liệu → chạy test → build → đẩy d
 - Âm thanh: file mp3 giọng người dựng sẵn (`public/audio`), dự phòng từ điển online rồi giọng trình duyệt. Mỗi lần đọc dùng phần tử `Audio` mới; file lỗi hoặc không phát được trong ~1,5 giây thì tự chuyển sang giọng trình duyệt. Mỗi lần bấm chỉ nghe **một** nguồn (mp3 hoặc giọng trình duyệt, không bao giờ cả hai); mp3 đến muộn sau khi đã chuyển giọng sẽ bị dừng.
 - Danh sách từ riêng: nhập từ file `.docx`, `.csv`, `.tsv`, `.txt`.
 - Thống kê, chuỗi ngày, heatmap, dự báo ôn tập; xuất/nhập tiến độ JSON (kèm nhật ký ôn) và nhắc sao lưu khi quá 7 ngày.
-- Lưu trữ bằng **IndexedDB** (mỗi lần chấm chỉ ghi thẻ thay đổi); dữ liệu `localStorage` của bản cũ tự chuyển sang, và tự dùng lại `localStorage` nếu IndexedDB không dùng được.
-- PWA: cài lên màn hình chính, học offline (audio được lưu dần khi nghe).
+- Lưu trữ **theo tài khoản** trên Supabase (mỗi lần chấm chỉ ghi thẻ thay đổi); mất mạng giữa chừng thì tự gửi lại. Mỗi tài khoản dùng trên một thiết bị tại một thời điểm, tài khoản mới cần admin duyệt.
+- PWA: cài lên màn hình chính; giao diện, kho từ và audio đã nghe được lưu sẵn. Vẫn cần mạng để đăng nhập và tải tiến độ khi mở app.
 - **Tổng kết sau mỗi phiên**: số thẻ nhớ, tách từ mới / thẻ ôn lại (kèm tỉ lệ nhớ lại), thời gian học thực (khoảng nghỉ trên 60 giây chỉ tính 60 giây), danh sách từ cần chú ý (bấm để nghe), kết quả của lượt hỏi lại, số thẻ đến hạn hôm nay/ngày mai, chuỗi ngày và tuần. Hiện cả khi kết thúc sớm (nếu đã chấm ít nhất một thẻ) và ở chế độ luyện tập (có ghi rõ không đổi lịch ôn).
 - **Tỉ lệ nhớ thực tế** (Thống kê): trong các lượt ôn lại thẻ đã học, bạn nhớ được bao nhiêu % (7 ngày / 30 ngày / tất cả + biểu đồ 8 tuần), so với mức nhớ mục tiêu bằng khoảng tin cậy Wilson 95%; chỉ kết luận "thấp hơn / cao hơn" khi cả khoảng nằm hẳn một phía, và đề xuất mức mục tiêu mới (nút áp dụng) nếu thấp hơn. Nhật ký ôn có trường `n` (1 = học mới, 0 = ôn lại).
 - **Nhắc học & mục tiêu tuần** (Thống kê → "Nhắc học & mục tiêu tuần"):
   - Thông báo nhắc mỗi ngày vào giờ bạn chọn, chỉ khi hôm nay **chưa học**; mỗi ngày nhắc tối đa một lần và chỉ trong 4 giờ sau giờ đã chọn (không qua nửa đêm).
-  - Hoạt động khi app đang mở hoặc ở nền; ở trình duyệt có Periodic Background Sync (Chrome/Edge, app đã cài) service worker còn nhắc được cả khi đóng app (giờ do trình duyệt quyết định nên có thể lệch). Không có máy chủ đẩy tin nên **không thể bảo đảm nhắc đúng giờ tuyệt đối khi app đã đóng**; iPhone/Safari không hỗ trợ cơ chế này.
+  - Hoạt động khi app đang mở hoặc ở nền; ở trình duyệt có Periodic Background Sync (Chrome/Edge, app đã cài) service worker còn nhắc được cả khi đóng app, dựa trên một bản tóm tắt nhỏ lưu trên máy (giờ nhắc, ngày học gần nhất, số thẻ đến hạn theo ngày; tự xóa khi tắt nhắc hoặc đăng xuất) (giờ do trình duyệt quyết định nên có thể lệch). Không có máy chủ đẩy tin nên **không thể bảo đảm nhắc đúng giờ tuyệt đối khi app đã đóng**; iPhone/Safari không hỗ trợ cơ chế này.
   - **Lời nhắc qua lịch (.ics)**: sự kiện lặp mỗi ngày có chuông, chạy đúng giờ trên mọi thiết bị (kể cả iPhone). Đây là cách chắc nhất để nhắc khi đóng app.
   - Huy hiệu số thẻ đến hạn trên biểu tượng app (Badging API, nơi trình duyệt hỗ trợ).
   - **Mục tiêu tuần**: chọn học bao nhiêu ngày/tuần (1–7, mặc định 5; tuần tính từ thứ Hai). Dải 7 ngày hiện ở màn hình học và ở Thống kê, có chúc mừng khi đạt.
@@ -74,7 +83,7 @@ Mỗi từ có dạng:
 
 | Lệnh | Tác dụng |
 | --- | --- |
-| `npm test` | Chạy bộ test (vitest): SRS, tối ưu FSRS (đối chiếu từng bước với ts-fsrs), IndexedDB, service worker (cache âm thanh, nhắc học), phát âm, nhắc học và mục tiêu tuần, tổng kết phiên, tỉ lệ nhớ thực tế, quiz, thống kê, nhập file, phiên học |
+| `npm test` | Chạy bộ test (vitest): SRS, tối ưu FSRS (đối chiếu từng bước với ts-fsrs), lưu trữ (tài khoản và trình duyệt), service worker (cache âm thanh, nhắc học), phát âm, nhắc học và mục tiêu tuần, tổng kết phiên, tỉ lệ nhớ thực tế, quiz, thống kê, nhập file, phiên học |
 | `python scripts/add_frequency.py` | Gắn/cập nhật độ phổ biến `z` cho từng từ (cần `pip install wordfreq`) |
 | `npm run check` | Kiểm tra dữ liệu: thiếu từ/nghĩa/ví dụ, trùng id (lỗi làm `deploy` dừng); thiếu phiên âm/từ loại (cảnh báo) |
 | `npm run check-audio` | Liệt kê từ chưa có file mp3 |
@@ -84,10 +93,9 @@ Mỗi từ có dạng:
 `public_words_original.json` là bản dữ liệu gốc ban đầu, không được app sử dụng.
 
 ## Lưu ý về tiến độ học
-Tiến độ lưu trong **IndexedDB** của trình duyệt (cơ sở dữ liệu `toeic-recall-db`: kho `cards`, `meta`, `reviews`).
-Xóa dữ liệu trang hoặc đổi máy sẽ mất, nên hãy dùng **Thống kê → Sao lưu** để xuất file JSON định kỳ
-(file sao lưu chứa cả nhật ký ôn và tham số FSRS cá nhân). App nhắc khi quá 7 ngày chưa sao lưu.
-Nhật ký ôn chỉ bắt đầu ghi từ phiên bản này nên tối ưu tham số cần học thêm một thời gian.
+Tiến độ lưu theo tài khoản trên Supabase (bảng `cards`, `reviews`, `user_kv`); trình duyệt chỉ giữ bản sao trong bộ nhớ của tab đang mở.
+Nên dùng **Thống kê → Xuất tiến độ** để có file JSON dự phòng (chứa cả nhật ký ôn và tham số FSRS cá nhân). App nhắc khi quá 7 ngày chưa sao lưu.
+Test không bao giờ gọi Supabase thật: `vite.config.js` xóa cấu hình trong `.env` khi chạy `npm test`.
 
 ## Hiệu năng
 - Dữ liệu từ vựng được nạp lazy thành chunk riêng (`assets/words-*.js`), tách khỏi mã giao diện nên mỗi lần cập nhật code không bắt tải lại cả kho từ.
@@ -97,7 +105,6 @@ Nhật ký ôn chỉ bắt đầu ghi từ phiên bản này nên tối ưu tham
 `PHUONG-PHAP-HOC.txt`: giải thích phương pháp học, thuật toán FSRS và cách dùng ứng dụng mỗi ngày.
 
 ## Việc có thể làm tiếp
-- Đồng bộ tiến độ giữa các thiết bị (hiện chỉ có sao lưu/nhập tay).
 - Tạo audio còn thiếu: `npm run check-audio` rồi `python gen_audio.py`.
 
 ## Luyện thi TOEIC (tab "Luyện thi")
@@ -111,7 +118,7 @@ Bộ máy câu hỏi dùng chung cho Part 1–7:
 
 ### Thêm đề
 - Đề dựng sẵn: thêm file `src/data/exam/<tên>.json` (tự được nạp).
-- Đề của người dùng: tab Luyện thi → "Nhập đề của bạn" (.json hoặc .csv). Có nút tải file mẫu JSON/CSV. Đề nhập lưu trong IndexedDB riêng (`toeic-recall-exam`), có nút sao lưu/khôi phục.
+- Đề của người dùng: tab Luyện thi → "Nhập đề của bạn" (.json hoặc .csv). Có nút tải file mẫu JSON/CSV. Đề nhập lưu theo tài khoản (bảng `user_kv`), có nút sao lưu/khôi phục.
 - Định dạng JSON và quy tắc kiểm tra nằm ở đầu `src/lib/examSchema.js`. Mỗi "unit" = một đoạn văn / đoạn nghe / tranh kèm 1 hay nhiều câu; `answer` là `"A"`–`"F"` hoặc số tính từ 1. Part 6 dùng `[1]`, `[2]`… trong đoạn văn và `blank` trong câu hỏi.
 - Lưu ý bản quyền: không đưa đề thi thật của ETS vào repo công khai.
 

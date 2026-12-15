@@ -1,4 +1,6 @@
 -- Chạy file này trong Supabase → SQL Editor SAU khi đã chạy schema.sql. Chạy lại nhiều lần được.
+-- CẢNH BÁO: nếu đã chạy cloud-storage.sql thì sau khi chạy lại file này PHẢI chạy lại cloud-storage.sql,
+-- vì file này tạo lại policy cũ, KHÔNG kiểm tra tài khoản đã được admin duyệt.
 -- Mỗi tài khoản chỉ có MỘT thiết bị "đang hoạt động". Đăng nhập ở máy mới sẽ đá máy cũ ra.
 
 create table if not exists public.active_device (

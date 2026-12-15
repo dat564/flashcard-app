@@ -27,8 +27,9 @@ describe("App — smoke test (nối nhắc học & mục tiêu tuần)", () => {
     expect(await screen.findByText(/Tuần này: 0\/5 ngày/)).toBeTruthy();
     expect(screen.getByRole("group", { name: /Tiến độ học tuần này/ })).toBeTruthy();
 
-    // Tab Thống kê: panel mới + dải tuần thứ hai
-    const statsTab = screen.getAllByRole("button").find((b) => /thống kê/i.test(b.textContent || ""));
+    // Tab Thống kê (trong menu Thêm): panel mới + dải tuần thứ hai
+    fireEvent.click(screen.getByRole("button", { name: /Thêm/ }));
+    const statsTab = screen.getAllByRole("menuitem").find((b) => /thống kê/i.test(b.textContent || ""));
     expect(statsTab).toBeTruthy();
     fireEvent.click(statsTab);
     await waitFor(() => expect(screen.getByText(/Nhắc học & mục tiêu tuần/)).toBeTruthy());
