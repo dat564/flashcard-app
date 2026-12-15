@@ -1,0 +1,1047 @@
+{
+ "sublet": {
+  "col": [
+   "sublet an apartment | cho thuê lại căn hộ",
+   "sublet to | cho thuê lại cho",
+   "sublet agreement | thỏa thuận cho thuê lại"
+  ],
+  "ex": [
+   "She plans to sublet her apartment while she travels.",
+   "Tenants may not sublet without the landlord's consent."
+  ]
+ },
+ "appliance": {
+  "col": [
+   "kitchen appliance | thiết bị nhà bếp",
+   "household appliance | đồ gia dụng",
+   "electrical appliance | thiết bị điện"
+  ],
+  "ex": [
+   "All appliances come with a two-year warranty.",
+   "The store sells kitchen appliances at a discount."
+  ]
+ },
+ "spacious": {
+  "col": [
+   "spacious room | căn phòng rộng",
+   "spacious office | văn phòng rộng rãi",
+   "spacious interior | nội thất rộng"
+  ],
+  "ex": [
+   "The hotel offers spacious rooms with city views.",
+   "The new office is bright and spacious."
+  ]
+ },
+ "accessible": {
+  "col": [
+   "easily accessible | dễ tiếp cận",
+   "wheelchair accessible | xe lăn đi được",
+   "accessible to | dễ tiếp cận với"
+  ],
+  "ex": [
+   "The museum is accessible to visitors with disabilities.",
+   "The office is easily accessible by train."
+  ]
+ },
+ "versatile": {
+  "col": [
+   "versatile tool | công cụ đa năng",
+   "versatile design | thiết kế đa dụng",
+   "highly versatile | rất đa năng"
+  ],
+  "ex": [
+   "The room is versatile and can host many events.",
+   "This versatile printer also scans and copies."
+  ]
+ },
+ "sturdy": {
+  "col": [
+   "sturdy construction | kết cấu chắc chắn",
+   "sturdy shoes | giày chắc chắn",
+   "sturdy table | bàn vững chắc"
+  ],
+  "ex": [
+   "The shelves are made of sturdy wood.",
+   "Pack the goods in sturdy boxes."
+  ]
+ },
+ "compact": {
+  "col": [
+   "compact size | kích thước nhỏ gọn",
+   "compact design | thiết kế nhỏ gọn",
+   "compact car | xe cỡ nhỏ"
+  ],
+  "ex": [
+   "The compact printer fits on any desk.",
+   "Its compact design makes it easy to carry."
+  ]
+ },
+ "lightweight": {
+  "col": [
+   "lightweight material | vật liệu nhẹ",
+   "lightweight laptop | máy tính nhẹ",
+   "lightweight and durable | nhẹ và bền"
+  ],
+  "ex": [
+   "The bag is lightweight and easy to carry.",
+   "A lightweight jacket is enough for the trip."
+  ]
+ },
+ "ergonomic": {
+  "col": [
+   "ergonomic chair | ghế công thái học",
+   "ergonomic design | thiết kế công thái học",
+   "ergonomic keyboard | bàn phím công thái học"
+  ],
+  "ex": [
+   "The company bought ergonomic chairs for all staff.",
+   "An ergonomic desk reduces back pain."
+  ]
+ },
+ "state-of-the-art": {
+  "col": [
+   "state-of-the-art facility | cơ sở hiện đại nhất",
+   "state-of-the-art equipment | thiết bị hiện đại nhất",
+   "state-of-the-art technology | công nghệ tiên tiến nhất"
+  ],
+  "ex": [
+   "The hospital opened a state-of-the-art laboratory.",
+   "The factory uses state-of-the-art machines."
+  ]
+ },
+ "cutting-edge": {
+  "col": [
+   "cutting-edge technology | công nghệ tiên tiến",
+   "cutting-edge research | nghiên cứu tiên phong",
+   "cutting-edge design | thiết kế đột phá"
+  ],
+  "ex": [
+   "The firm is known for its cutting-edge software.",
+   "Cutting-edge tools help us work faster."
+  ]
+ },
+ "groundbreaking": {
+  "col": [
+   "groundbreaking research | nghiên cứu đột phá",
+   "groundbreaking discovery | phát hiện đột phá",
+   "groundbreaking ceremony | lễ động thổ"
+  ],
+  "ex": [
+   "The groundbreaking ceremony will be held on Monday.",
+   "Her groundbreaking study changed the industry."
+  ]
+ },
+ "acclaimed": {
+  "col": [
+   "critically acclaimed | được giới phê bình ca ngợi",
+   "internationally acclaimed | được quốc tế ca ngợi",
+   "widely acclaimed | được ca ngợi rộng rãi"
+  ],
+  "ex": [
+   "The acclaimed chef will open a new restaurant.",
+   "The novel is an acclaimed bestseller."
+  ]
+ },
+ "renowned": {
+  "col": [
+   "world-renowned | nổi tiếng thế giới",
+   "renowned for | nổi tiếng về",
+   "renowned expert | chuyên gia nổi tiếng"
+  ],
+  "ex": [
+   "The city is renowned for its food.",
+   "A renowned architect designed the new library."
+  ]
+ },
+ "prestigious": {
+  "col": [
+   "prestigious award | giải thưởng danh giá",
+   "prestigious university | trường danh tiếng",
+   "prestigious position | vị trí danh giá"
+  ],
+  "ex": [
+   "The firm won a prestigious design award.",
+   "She works at a prestigious law firm."
+  ]
+ },
+ "distinguished": {
+  "col": [
+   "distinguished guest | khách quý",
+   "distinguished career | sự nghiệp xuất sắc",
+   "distinguished professor | giáo sư xuất sắc"
+  ],
+  "ex": [
+   "The company honored its distinguished guests at dinner.",
+   "He had a distinguished career in banking."
+  ]
+ },
+ "exceptional": {
+  "col": [
+   "exceptional service | dịch vụ xuất sắc",
+   "exceptional performance | hiệu suất xuất sắc",
+   "exceptional circumstances | hoàn cảnh đặc biệt"
+  ],
+  "ex": [
+   "She received an award for exceptional service.",
+   "Refunds are given only in exceptional cases."
+  ]
+ },
+ "ample": {
+  "col": [
+   "ample space | không gian rộng rãi",
+   "ample time | nhiều thời gian",
+   "ample opportunity | nhiều cơ hội"
+  ],
+  "ex": [
+   "There is ample parking behind the building.",
+   "Please allow ample time for security checks."
+  ]
+ },
+ "scarce": {
+  "col": [
+   "scarce resources | nguồn lực khan hiếm",
+   "become scarce | trở nên khan hiếm",
+   "scarce supply | nguồn cung khan hiếm"
+  ],
+  "ex": [
+   "Skilled workers are scarce in this region.",
+   "Water is a scarce resource in the area."
+  ]
+ },
+ "shortage": {
+  "col": [
+   "labor shortage | thiếu hụt lao động",
+   "shortage of | thiếu hụt",
+   "a shortage of supplies | thiếu vật tư"
+  ],
+  "ex": [
+   "A shortage of parts delayed production.",
+   "The hospital faces a shortage of nurses."
+  ]
+ },
+ "plummet": {
+  "col": [
+   "prices plummet | giá lao dốc",
+   "plummet sharply | giảm mạnh",
+   "sales plummeted | doanh số giảm mạnh"
+  ],
+  "ex": [
+   "Share prices plummeted after the announcement.",
+   "Demand plummeted during the winter."
+  ]
+ },
+ "soar": {
+  "col": [
+   "soar to | tăng vọt lên",
+   "prices soar | giá tăng vọt",
+   "soaring costs | chi phí tăng vọt"
+  ],
+  "ex": [
+   "Profits soared to a record high.",
+   "Housing prices have soared in recent years."
+  ]
+ },
+ "surge": {
+  "col": [
+   "a surge in demand | nhu cầu tăng vọt",
+   "sudden surge | tăng đột biến",
+   "surge in sales | doanh số tăng vọt"
+  ],
+  "ex": [
+   "There was a surge in online orders in December.",
+   "A surge in visitors caused long lines."
+  ]
+ },
+ "rebound": {
+  "col": [
+   "rebound from | phục hồi sau",
+   "sales rebounded | doanh số phục hồi",
+   "economy rebounds | nền kinh tế phục hồi"
+  ],
+  "ex": [
+   "Tourism is expected to rebound next summer.",
+   "The company's profits rebounded in the third quarter."
+  ]
+ },
+ "stabilize": {
+  "col": [
+   "stabilize prices | ổn định giá",
+   "stabilize the economy | ổn định nền kinh tế",
+   "begin to stabilize | bắt đầu ổn định"
+  ],
+  "ex": [
+   "Fuel prices have begun to stabilize.",
+   "The new policy should stabilize the market."
+  ]
+ },
+ "tentative": {
+  "col": [
+   "tentative schedule | lịch dự kiến",
+   "tentative agreement | thỏa thuận sơ bộ",
+   "tentative plan | kế hoạch dự kiến"
+  ],
+  "ex": [
+   "The tentative date for the launch is June 5.",
+   "A tentative agreement was reached on Friday."
+  ]
+ },
+ "imminent": {
+  "col": [
+   "imminent departure | sắp khởi hành",
+   "imminent threat | mối đe dọa cận kề",
+   "be imminent | sắp xảy ra"
+  ],
+  "ex": [
+   "The announcement of the merger is imminent.",
+   "The storm's arrival is imminent."
+  ]
+ },
+ "impending": {
+  "col": [
+   "impending deadline | hạn chót sắp đến",
+   "impending changes | thay đổi sắp tới",
+   "impending storm | cơn bão sắp tới"
+  ],
+  "ex": [
+   "Staff were told about the impending changes.",
+   "The impending closure worried many workers."
+  ]
+ },
+ "anticipated": {
+  "col": [
+   "highly anticipated | rất được mong đợi",
+   "anticipated growth | tăng trưởng dự kiến",
+   "anticipated delay | chậm trễ dự kiến"
+  ],
+  "ex": [
+   "The highly anticipated product launches next week.",
+   "Anticipated demand is higher than last year."
+  ]
+ },
+ "unprecedented": {
+  "col": [
+   "unprecedented growth | tăng trưởng chưa từng có",
+   "unprecedented demand | nhu cầu chưa từng có",
+   "an unprecedented level | mức chưa từng có"
+  ],
+  "ex": [
+   "The company saw unprecedented growth this year.",
+   "The storm caused unprecedented damage."
+  ]
+ },
+ "accordingly": {
+  "col": [
+   "act accordingly | hành động cho phù hợp",
+   "plan accordingly | lên kế hoạch cho phù hợp",
+   "adjust accordingly | điều chỉnh cho phù hợp"
+  ],
+  "ex": [
+   "Please arrive early and plan accordingly.",
+   "Prices will be adjusted accordingly."
+  ]
+ },
+ "namely": {
+  "col": [
+   "namely, the | cụ thể là",
+   "two factors, namely | hai yếu tố, cụ thể là",
+   "namely X and Y | cụ thể là X và Y"
+  ],
+  "ex": [
+   "We have two main goals, namely growth and quality.",
+   "One department is understaffed, namely accounting."
+  ]
+ },
+ "furthermore": {
+  "col": [
+   "furthermore, | hơn nữa",
+   "in addition and furthermore | thêm vào đó, hơn nữa",
+   "furthermore, we | hơn nữa, chúng tôi"
+  ],
+  "ex": [
+   "The plan is cheap; furthermore, it is fast.",
+   "Furthermore, all staff will receive training."
+  ]
+ },
+ "nonetheless": {
+  "col": [
+   "nonetheless, | tuy vậy",
+   "but nonetheless | nhưng dù vậy",
+   "still, nonetheless | dù sao đi nữa"
+  ],
+  "ex": [
+   "The job is hard; nonetheless, she enjoys it.",
+   "Sales fell. Nonetheless, the firm stayed profitable."
+  ]
+ },
+ "thereby": {
+  "col": [
+   "thereby reducing costs | nhờ đó giảm chi phí",
+   "thereby saving time | nhờ đó tiết kiệm thời gian",
+   "thereby increasing sales | nhờ đó tăng doanh số"
+  ],
+  "ex": [
+   "The firm cut waste, thereby saving money.",
+   "They merged, thereby becoming the largest bank."
+  ]
+ },
+ "notably": {
+  "col": [
+   "notably, | đáng chú ý là",
+   "notably in | đáng chú ý ở",
+   "notably higher | cao hơn đáng kể"
+  ],
+  "ex": [
+   "Costs fell, notably in the shipping department.",
+   "Several managers, notably Ms. Lee, attended."
+  ]
+ },
+ "predominantly": {
+  "col": [
+   "predominantly female | chủ yếu là nữ",
+   "predominantly used | chủ yếu được dùng",
+   "predominantly in | chủ yếu ở"
+  ],
+  "ex": [
+   "The audience was predominantly young adults.",
+   "The staff here are predominantly engineers."
+  ]
+ },
+ "exclusively": {
+  "col": [
+   "exclusively for | dành riêng cho",
+   "available exclusively | chỉ có tại",
+   "exclusively by | chỉ bằng cách"
+  ],
+  "ex": [
+   "The lounge is exclusively for members.",
+   "This offer is available exclusively online."
+  ]
+ },
+ "collectively": {
+  "col": [
+   "work collectively | làm việc cùng nhau",
+   "collectively responsible | cùng chịu trách nhiệm",
+   "collectively own | cùng sở hữu"
+  ],
+  "ex": [
+   "The staff collectively decided to change the schedule.",
+   "The three firms collectively employ 5,000 people."
+  ]
+ },
+ "respectively": {
+  "col": [
+   "A and B, respectively | A và B theo thứ tự",
+   "rose 5% and 3%, respectively | tăng 5% và 3% tương ứng",
+   "at 9 and 10 a.m., respectively | lúc 9 và 10 giờ theo thứ tự"
+  ],
+  "ex": [
+   "Sales and profit rose by 5 and 3 percent, respectively.",
+   "Mr. Kim and Ms. Cho are the CEO and CFO, respectively."
+  ]
+ },
+ "conveniently": {
+  "col": [
+   "conveniently located | nằm ở vị trí thuận tiện",
+   "conveniently placed | đặt thuận tiện",
+   "conveniently close | gần tiện lợi"
+  ],
+  "ex": [
+   "The hotel is conveniently located near the station.",
+   "Menus are conveniently listed on our website."
+  ]
+ },
+ "punctual": {
+  "col": [
+   "be punctual | đúng giờ",
+   "punctual arrival | đến đúng giờ",
+   "punctual delivery | giao hàng đúng giờ"
+  ],
+  "ex": [
+   "Please be punctual for the interview.",
+   "Our drivers are known for punctual service."
+  ]
+ },
+ "diligent": {
+  "col": [
+   "diligent worker | người làm việc chăm chỉ",
+   "diligent effort | nỗ lực chăm chỉ",
+   "diligent employee | nhân viên siêng năng"
+  ],
+  "ex": [
+   "She is a diligent employee who finishes tasks early.",
+   "Diligent work led to the project's success."
+  ]
+ },
+ "competent": {
+  "col": [
+   "competent staff | nhân viên có năng lực",
+   "highly competent | rất có năng lực",
+   "competent in | thạo về"
+  ],
+  "ex": [
+   "We need a competent person to manage the team.",
+   "The new accountant is highly competent."
+  ]
+ },
+ "proficient": {
+  "col": [
+   "proficient in | thành thạo",
+   "proficient user | người dùng thành thạo",
+   "highly proficient | rất thành thạo"
+  ],
+  "ex": [
+   "Applicants must be proficient in English.",
+   "He is proficient in three programming languages."
+  ]
+ },
+ "meticulous": {
+  "col": [
+   "meticulous attention | sự chú ý tỉ mỉ",
+   "meticulous planning | lập kế hoạch tỉ mỉ",
+   "meticulous record | hồ sơ tỉ mỉ"
+  ],
+  "ex": [
+   "The team did meticulous work on the design.",
+   "She keeps meticulous records of every sale."
+  ]
+ },
+ "cooperative": {
+  "col": [
+   "cooperative attitude | thái độ hợp tác",
+   "cooperative staff | nhân viên hợp tác",
+   "be cooperative | biết hợp tác"
+  ],
+  "ex": [
+   "The staff were friendly and cooperative.",
+   "We thank you for being so cooperative."
+  ]
+ },
+ "accelerate": {
+  "col": [
+   "accelerate growth | đẩy nhanh tăng trưởng",
+   "accelerate production | đẩy nhanh sản xuất",
+   "accelerate the process | đẩy nhanh quy trình"
+  ],
+  "ex": [
+   "New machines will accelerate production.",
+   "The firm hopes to accelerate its expansion."
+  ]
+ },
+ "allocate": {
+  "col": [
+   "allocate funds | phân bổ vốn",
+   "allocate resources | phân bổ nguồn lực",
+   "allocate time | phân bổ thời gian"
+  ],
+  "ex": [
+   "The company allocated $50,000 for training.",
+   "Funds will be allocated to each department."
+  ]
+ },
+ "assess": {
+  "col": [
+   "assess performance | đánh giá hiệu suất",
+   "assess the damage | đánh giá thiệt hại",
+   "assess needs | đánh giá nhu cầu"
+  ],
+  "ex": [
+   "An inspector will assess the damage on Monday.",
+   "We assess every applicant carefully."
+  ]
+ },
+ "assign": {
+  "col": [
+   "assign a task | giao nhiệm vụ",
+   "be assigned to | được giao vào",
+   "assign responsibility | giao trách nhiệm"
+  ],
+  "ex": [
+   "Mr. Cho was assigned to the new project.",
+   "The manager assigned the report to Ms. Park."
+  ]
+ },
+ "boost": {
+  "col": [
+   "boost sales | thúc đẩy doanh số",
+   "boost morale | nâng tinh thần",
+   "boost productivity | tăng năng suất"
+  ],
+  "ex": [
+   "The campaign boosted sales by 15 percent.",
+   "A bonus can boost staff morale."
+  ]
+ },
+ "broaden": {
+  "col": [
+   "broaden horizons | mở rộng tầm nhìn",
+   "broaden the range | mở rộng phạm vi",
+   "broaden appeal | mở rộng sức hút"
+  ],
+  "ex": [
+   "The firm wants to broaden its customer base.",
+   "Travel can broaden your outlook."
+  ]
+ },
+ "clarify": {
+  "col": [
+   "clarify a point | làm rõ một điểm",
+   "clarify the policy | làm rõ chính sách",
+   "clarify instructions | làm rõ hướng dẫn"
+  ],
+  "ex": [
+   "Could you clarify what you mean by this?",
+   "The email clarifies the new refund policy."
+  ]
+ },
+ "compile": {
+  "col": [
+   "compile a report | biên soạn báo cáo",
+   "compile data | tổng hợp dữ liệu",
+   "compile a list | lập danh sách"
+  ],
+  "ex": [
+   "She compiled a list of all active clients.",
+   "Data were compiled from several surveys."
+  ]
+ },
+ "consolidate": {
+  "col": [
+   "consolidate operations | hợp nhất hoạt động",
+   "consolidate debt | gộp nợ",
+   "consolidate offices | hợp nhất văn phòng"
+  ],
+  "ex": [
+   "The firm will consolidate its two warehouses.",
+   "Banks have consolidated to cut costs."
+  ]
+ },
+ "convene": {
+  "col": [
+   "convene a meeting | triệu tập cuộc họp",
+   "convene a committee | triệu tập ủy ban",
+   "convene on | họp vào"
+  ],
+  "ex": [
+   "The board will convene on Friday morning.",
+   "The director convened a team to review the plan."
+  ]
+ },
+ "cultivate": {
+  "col": [
+   "cultivate relationships | vun đắp mối quan hệ",
+   "cultivate skills | rèn luyện kỹ năng",
+   "cultivate customers | gây dựng khách hàng"
+  ],
+  "ex": [
+   "Managers should cultivate good client relationships.",
+   "The program helps cultivate leadership skills."
+  ]
+ },
+ "curtail": {
+  "col": [
+   "curtail spending | cắt giảm chi tiêu",
+   "curtail activities | hạn chế hoạt động",
+   "curtail production | cắt giảm sản xuất"
+  ],
+  "ex": [
+   "The firm curtailed spending after poor sales.",
+   "Rain forced us to curtail the outdoor event."
+  ]
+ },
+ "deduct": {
+  "col": [
+   "deduct from | khấu trừ khỏi",
+   "deduct tax | khấu trừ thuế",
+   "deduct a fee | trừ phí"
+  ],
+  "ex": [
+   "Taxes are deducted from your monthly pay.",
+   "A small fee will be deducted from the deposit."
+  ]
+ },
+ "designate": {
+  "col": [
+   "designated area | khu vực quy định",
+   "designate a representative | chỉ định đại diện",
+   "designated driver | người lái xe được chỉ định"
+  ],
+  "ex": [
+   "Smoking is allowed only in designated areas.",
+   "Ms. Lee was designated team leader."
+  ]
+ },
+ "devise": {
+  "col": [
+   "devise a plan | nghĩ ra kế hoạch",
+   "devise a strategy | vạch chiến lược",
+   "devise a method | nghĩ ra phương pháp"
+  ],
+  "ex": [
+   "The team devised a plan to cut delivery times.",
+   "Engineers devised a new way to save energy."
+  ]
+ },
+ "dispatch": {
+  "col": [
+   "dispatch a shipment | gửi hàng đi",
+   "dispatch a team | điều một đội",
+   "dispatch within 24 hours | gửi trong 24 giờ"
+  ],
+  "ex": [
+   "Orders are dispatched within two business days.",
+   "The company dispatched a repair crew immediately."
+  ]
+ },
+ "enroll": {
+  "col": [
+   "enroll in a course | đăng ký khóa học",
+   "enroll students | ghi danh học viên",
+   "enroll online | đăng ký trực tuyến"
+  ],
+  "ex": [
+   "Employees can enroll in the training program online.",
+   "Over 100 students enrolled this semester."
+  ]
+ },
+ "exempt": {
+  "col": [
+   "exempt from | được miễn",
+   "tax-exempt | miễn thuế",
+   "be exempt | được miễn"
+  ],
+  "ex": [
+   "Charities are exempt from the fee.",
+   "Children under five are exempt from the charge."
+  ]
+ },
+ "expedite": {
+  "col": [
+   "expedite delivery | đẩy nhanh giao hàng",
+   "expedite an order | xúc tiến đơn hàng",
+   "expedite the process | đẩy nhanh quy trình"
+  ],
+  "ex": [
+   "For a small fee, we can expedite your order.",
+   "The manager asked us to expedite the approval."
+  ]
+ },
+ "fulfill": {
+  "col": [
+   "fulfill an order | thực hiện đơn hàng",
+   "fulfill requirements | đáp ứng yêu cầu",
+   "fulfill a promise | giữ lời hứa"
+  ],
+  "ex": [
+   "We aim to fulfill all orders within two days.",
+   "Applicants must fulfill the following requirements."
+  ]
+ },
+ "hinder": {
+  "col": [
+   "hinder progress | cản trở tiến độ",
+   "hinder growth | cản trở tăng trưởng",
+   "hinder efforts | cản trở nỗ lực"
+  ],
+  "ex": [
+   "Heavy rain hindered the construction work.",
+   "Lack of funds hindered the project."
+  ]
+ },
+ "incur": {
+  "col": [
+   "incur costs | phát sinh chi phí",
+   "incur a penalty | chịu phạt",
+   "incur a loss | chịu lỗ"
+  ],
+  "ex": [
+   "Late payment may incur extra charges.",
+   "The company incurred heavy losses last year."
+  ]
+ },
+ "inquire": {
+  "col": [
+   "inquire about | hỏi về",
+   "inquire further | hỏi thêm",
+   "inquire at the desk | hỏi tại quầy"
+  ],
+  "ex": [
+   "Please inquire at the front desk for details.",
+   "I am writing to inquire about the job opening."
+  ]
+ },
+ "integrate": {
+  "col": [
+   "integrate systems | tích hợp hệ thống",
+   "integrate into | hòa nhập vào",
+   "fully integrated | tích hợp hoàn toàn"
+  ],
+  "ex": [
+   "The software integrates with our accounting tools.",
+   "New staff are quickly integrated into the team."
+  ]
+ },
+ "itemize": {
+  "col": [
+   "itemized bill | hóa đơn chi tiết",
+   "itemize expenses | liệt kê chi phí",
+   "itemized list | danh sách chi tiết"
+  ],
+  "ex": [
+   "Please submit an itemized receipt for each expense.",
+   "The invoice itemizes all charges."
+  ]
+ },
+ "maximize": {
+  "col": [
+   "maximize profit | tối đa hóa lợi nhuận",
+   "maximize efficiency | tối đa hóa hiệu quả",
+   "maximize space | tận dụng tối đa chỗ"
+  ],
+  "ex": [
+   "The plan is designed to maximize profits.",
+   "Shelves help maximize storage space."
+  ]
+ },
+ "minimize": {
+  "col": [
+   "minimize risk | giảm thiểu rủi ro",
+   "minimize costs | giảm thiểu chi phí",
+   "minimize delays | giảm thiểu chậm trễ"
+  ],
+  "ex": [
+   "We took steps to minimize the risk of errors.",
+   "Online forms minimize waiting time."
+  ]
+ },
+ "modify": {
+  "col": [
+   "modify a plan | điều chỉnh kế hoạch",
+   "modify the design | sửa thiết kế",
+   "be modified | được sửa đổi"
+  ],
+  "ex": [
+   "The schedule was modified to suit everyone.",
+   "You may modify your booking online."
+  ]
+ },
+ "motivate": {
+  "col": [
+   "motivate employees | thúc đẩy nhân viên",
+   "motivate staff | tạo động lực cho nhân viên",
+   "highly motivated | rất có động lực"
+  ],
+  "ex": [
+   "Bonuses help motivate the sales team.",
+   "She is a motivated and reliable worker."
+  ]
+ },
+ "offset": {
+  "col": [
+   "offset costs | bù đắp chi phí",
+   "offset losses | bù đắp lỗ",
+   "partly offset | bù đắp một phần"
+  ],
+  "ex": [
+   "Higher sales offset the rise in costs.",
+   "The discount offsets the shipping fee."
+  ]
+ },
+ "pinpoint": {
+  "col": [
+   "pinpoint the cause | xác định nguyên nhân",
+   "pinpoint a problem | xác định vấn đề",
+   "pinpoint errors | xác định lỗi"
+  ],
+  "ex": [
+   "Engineers pinpointed the cause of the failure.",
+   "The survey helps pinpoint customer needs."
+  ]
+ },
+ "reinforce": {
+  "col": [
+   "reinforce a message | củng cố thông điệp",
+   "reinforce the structure | gia cố kết cấu",
+   "reinforce training | củng cố đào tạo"
+  ],
+  "ex": [
+   "Regular reviews reinforce what you have learned.",
+   "The bridge was reinforced with steel."
+  ]
+ },
+ "reside": {
+  "col": [
+   "reside in | cư trú tại",
+   "permanent residence | nơi cư trú thường xuyên",
+   "resident of | cư dân của"
+  ],
+  "ex": [
+   "Applicants must reside in the city.",
+   "She currently resides in Singapore."
+  ]
+ },
+ "resume": {
+  "col": [
+   "resume work | tiếp tục làm việc",
+   "resume operations | tiếp tục hoạt động",
+   "service will resume | dịch vụ sẽ tiếp tục"
+  ],
+  "ex": [
+   "Normal service will resume on Monday.",
+   "The meeting resumed after lunch."
+  ]
+ },
+ "retrieve": {
+  "col": [
+   "retrieve data | lấy lại dữ liệu",
+   "retrieve a file | truy xuất tệp",
+   "retrieve luggage | lấy hành lý"
+  ],
+  "ex": [
+   "You can retrieve your files from the cloud.",
+   "Passengers should retrieve their bags at carousel 3."
+  ]
+ },
+ "sustain": {
+  "col": [
+   "sustain growth | duy trì tăng trưởng",
+   "sustain damage | chịu thiệt hại",
+   "sustainable development | phát triển bền vững"
+  ],
+  "ex": [
+   "The firm sustained growth for ten years.",
+   "The building sustained minor damage in the storm."
+  ]
+ },
+ "transmit": {
+  "col": [
+   "transmit data | truyền dữ liệu",
+   "transmit a signal | truyền tín hiệu",
+   "transmit information | truyền thông tin"
+  ],
+  "ex": [
+   "The system transmits sales data every hour.",
+   "Files are transmitted securely over the network."
+  ]
+ },
+ "undertake": {
+  "col": [
+   "undertake a project | đảm nhận dự án",
+   "undertake a study | thực hiện nghiên cứu",
+   "undertake responsibility | nhận trách nhiệm"
+  ],
+  "ex": [
+   "The firm will undertake the renovation of the hall.",
+   "She undertook the task of training new staff."
+  ]
+ },
+ "utilize": {
+  "col": [
+   "utilize resources | sử dụng nguồn lực",
+   "utilize space | tận dụng không gian",
+   "fully utilize | tận dụng đầy đủ"
+  ],
+  "ex": [
+   "We must utilize our time wisely.",
+   "The company utilizes recycled materials."
+  ]
+ },
+ "withhold": {
+  "col": [
+   "withhold payment | giữ lại khoản thanh toán",
+   "withhold information | giữ lại thông tin",
+   "withhold tax | khấu giữ thuế"
+  ],
+  "ex": [
+   "The client may withhold payment until the work is finished.",
+   "Taxes are withheld from your pay each month."
+  ]
+ },
+ "comply with": {
+  "col": [
+   "comply with regulations | tuân thủ quy định",
+   "comply with a request | làm theo yêu cầu",
+   "fail to comply with | không tuân thủ"
+  ],
+  "ex": [
+   "All products must comply with safety standards.",
+   "Staff are asked to comply with the new dress code."
+  ]
+ },
+ "be subject to": {
+  "col": [
+   "be subject to change | có thể thay đổi",
+   "be subject to approval | tùy thuộc phê duyệt",
+   "be subject to a fee | chịu phí"
+  ],
+  "ex": [
+   "The schedule is subject to change without notice.",
+   "All orders are subject to availability."
+  ]
+ },
+ "be responsible for": {
+  "col": [
+   "responsible for | chịu trách nhiệm về",
+   "be held responsible | bị quy trách nhiệm",
+   "take responsibility for | nhận trách nhiệm về"
+  ],
+  "ex": [
+   "Ms. Han is responsible for the budget.",
+   "The tenant is responsible for minor repairs."
+  ]
+ },
+ "be eligible for": {
+  "col": [
+   "eligible for a refund | đủ điều kiện hoàn tiền",
+   "eligible for benefits | đủ điều kiện hưởng phúc lợi",
+   "eligible for promotion | đủ điều kiện thăng chức"
+  ],
+  "ex": [
+   "Staff are eligible for health insurance after three months.",
+   "You are eligible for a discount if you order online."
+  ]
+ },
+ "be entitled to": {
+  "col": [
+   "entitled to a refund | có quyền được hoàn tiền",
+   "be entitled to benefits | được hưởng phúc lợi",
+   "entitled to leave | có quyền nghỉ phép"
+  ],
+  "ex": [
+   "Employees are entitled to 12 days of paid leave.",
+   "Customers are entitled to a full refund."
+  ]
+ },
+ "in accordance with": {
+  "col": [
+   "in accordance with the rules | theo đúng quy định",
+   "in accordance with the contract | theo đúng hợp đồng",
+   "in accordance with policy | theo đúng chính sách"
+  ],
+  "ex": [
+   "The work was done in accordance with the plan.",
+   "All staff must act in accordance with company policy."
+  ]
+ },
+ "in response to": {
+  "col": [
+   "in response to a request | đáp lại yêu cầu",
+   "in response to your inquiry | đáp lại thắc mắc của bạn",
+   "in response to demand | đáp ứng nhu cầu"
+  ],
+  "ex": [
+   "In response to your email, we have sent a replacement.",
+   "The firm added shifts in response to demand."
+  ]
+ },
+ "with regard to": {
+  "col": [
+   "with regard to your order | về đơn hàng của bạn",
+   "with regard to the schedule | về lịch trình",
+   "with regard to safety | về an toàn"
+  ],
+  "ex": [
+   "I am writing with regard to your recent application.",
+   "With regard to payment, please contact accounting."
+  ]
+ }
+}
