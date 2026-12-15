@@ -10,12 +10,14 @@ import {
 } from "../../lib/examSchema";
 import {
   buildMiniTest,
+  lookupWord,
   makeAttempt,
   pct,
   pickUnits,
   summarizeAttempts,
 } from "../../lib/examEngine";
 import { addPracticed } from "../../lib/stats";
+import { boostFromExam, mistakeWords } from "../../lib/examWords";
 import { todayKey } from "../../lib/utils";
 import ExamRunner from "./ExamRunner";
 import ExamResult from "./ExamResult";
@@ -100,7 +102,14 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
     data.record(attempt, units, answers);
     // ghi nhận hoạt động trong ngày (tính vào chuỗi ngày), không đổi lịch ôn flashcard
     const today = todayKey();
-    setProgress((p) => addPracticed(p, today, attempt.answered));
+    // từ trong đáp án của câu sai → kéo vào lịch ôn (từ đã học: ôn từ hôm nay; từ chưa học: lên đầu hàng từ mới)
+    const cand = mistakeWords(units, answers);
+    const { boosted } = boostFromExam(progress, cand, lookupWord);
+    setProgress((p) => addPracticed(boostFromExam(p, cand, lookupWord).progress, today, attempt.answered));
+    if (boosted.length)
+      setToast(
+        `Đã đưa ${boosted.length} từ vào ôn tập: ${boosted.slice(0, 4).join(", ")}${boosted.length > 4 ? "…" : ""}.`
+      );
     setView({ name: "result", units, answers, attempt });
   };
 

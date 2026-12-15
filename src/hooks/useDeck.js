@@ -7,6 +7,7 @@ import { MAX_REVIEWS_PER_DAY, BACKLOG_NEW_STOP } from "../lib/constants";
 
 const NO_CARDS = {};
 const NO_LISTS = [];
+const NO_IDS = [];
 const DUE_REFRESH_MS = 5 * 60 * 1000;
 
 // Dữ liệu dẫn xuất của bộ từ đang học (kho chung hoặc danh sách riêng).
@@ -14,7 +15,8 @@ const DUE_REFRESH_MS = 5 * 60 * 1000;
 export function useDeck({ progress, deckId, newLimit, today }) {
   const cards = progress.cards || NO_CARDS;
   const lists = progress.lists || NO_LISTS;
-  const { newOrder: savedOrder, fsrsWeights } = progress.settings || {};
+  const { newOrder: savedOrder, fsrsWeights, boostIds: savedBoost } = progress.settings || {};
+  const boostIds = savedBoost || NO_IDS;
   const newOrder = savedOrder || DEFAULT_NEW_ORDER;
   const deckList =
     deckId === "main" ? null : lists.find((l) => l.id === deckId) || null;
@@ -53,8 +55,14 @@ export function useDeck({ progress, deckId, newLimit, today }) {
   // danh sách riêng giữ thứ tự người dùng nhập
   const newWords = useMemo(() => {
     const unseen = deck.filter((w) => !cards[w.id]);
-    return isMain ? orderNewWords(unseen, newOrder) : unseen;
-  }, [deck, cards, isMain, newOrder]);
+    if (!isMain) return unseen;
+    const ordered = orderNewWords(unseen, newOrder);
+    // từ đã bị sai trong luyện thi (settings.boostIds) học trước, theo thứ tự bị sai gần nhất lên đầu
+    if (!boostIds.length) return ordered;
+    const rank = new Map(boostIds.map((id, i) => [id, i]));
+    const front = ordered.filter((w) => rank.has(w.id)).sort((a, b) => rank.get(b.id) - rank.get(a.id));
+    return [...front, ...ordered.filter((w) => !rank.has(w.id))];
+  }, [deck, cards, isMain, newOrder, boostIds]);
   // Giới hạn tải: thẻ ôn lại đã làm hôm nay (không tính từ mới) trừ vào hạn mức ngày.
   // Thẻ đến hạn dư ra không mất, chỉ để sang ngày sau (vẫn ưu tiên thẻ sắp quên nhất).
   const reviewedOld = Math.max(

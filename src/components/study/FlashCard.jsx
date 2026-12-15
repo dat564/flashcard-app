@@ -1,6 +1,7 @@
 import { metaOf } from "../../lib/utils";
 import { TOPIC_LABEL } from "../../lib/levels";
 import SoundButton from "../SoundButton";
+import WordExtras from "./WordExtras";
 
 // Một thẻ lật (mặt trước + mặt sau)
 export default function FlashCard({
@@ -12,7 +13,10 @@ export default function FlashCard({
   badge,
   label,
   speak,
+  example, // câu ví dụ đang dùng (xoay vòng); mặc định w.example
+  hard, // từ khó: hiện thêm khung trợ giúp ở mặt sau
 }) {
+  const ex = example || w.example;
   const sound = <SoundButton onPlay={() => speak(w.word)} />;
   return (
     <div className={`flip ${flipped ? "flipped" : ""}`}>
@@ -46,26 +50,28 @@ export default function FlashCard({
               <div className="word intro-word">{w.word}</div>
               <div className="meta">{metaOf(w)}</div>
               <div className="meaning intro-meaning">{w.meaning}</div>
-              {w.example && <div className="example">{w.example}</div>}
+              {ex && <div className="example">{ex}</div>}
               {TOPIC_LABEL[w.t] && <div className="meta small">{TOPIC_LABEL[w.t]}</div>}
               {sound}
             </>
           ) : enVi ? (
             <>
               <div className="meaning">{w.meaning}</div>
-              {w.example && <div className="example">{w.example}</div>}
+              {ex && <div className="example">{ex}</div>}
               <div className="meta small">
                 {w.word}
                 {w.pos ? `  ·  ${w.pos}` : ""}
                 {TOPIC_LABEL[w.t] ? `  ·  ${TOPIC_LABEL[w.t]}` : ""}
               </div>
+              <WordExtras w={w} example={ex} hard={hard} />
             </>
           ) : (
             <>
               <div className="word">{w.word}</div>
               <div className="meta">{metaOf(w)}</div>
-              {w.example && <div className="example">{w.example}</div>}
+              {ex && <div className="example">{ex}</div>}
               {TOPIC_LABEL[w.t] && <div className="meta small">{TOPIC_LABEL[w.t]}</div>}
+              <WordExtras w={w} example={ex} hard={hard} />
               {sound}
             </>
           )}

@@ -1,6 +1,7 @@
 import { ArrowLeftRight, Check, Undo2, X } from "lucide-react";
 import { isHard } from "../../lib/srs";
 import { makeBlank } from "../../lib/quiz";
+import { pickExample } from "../../lib/wordInfo";
 import FlashCard from "./FlashCard";
 import RatingBar from "./RatingBar";
 
@@ -69,6 +70,15 @@ export default function SessionView({ study, data, speech }) {
             const top = i === index;
             const intro = top && isIntro;
             const [badge, label] = badgeOf(cards[w.id], practice, intro);
+            let example = intro ? w.example : pickExample(w, cards[w.id]) || w.example;
+            let blank = null;
+            if (cloze && !intro) {
+              blank = makeBlank({ ...w, example });
+              if (!blank) {
+                example = w.example; // câu xoay vòng không khoét được → dùng câu gốc
+                blank = makeBlank(w);
+              }
+            }
             return (
               <div
                 key={`${session[i]}-${i}`}
@@ -81,7 +91,9 @@ export default function SessionView({ study, data, speech }) {
                   flipped={top && showAnswer}
                   enVi={enVi || intro}
                   intro={intro}
-                  blank={cloze && !intro ? makeBlank(w) : null}
+                  example={example}
+                  hard={badge === "hard"}
+                  blank={blank}
                   badge={badge}
                   label={label}
                   speak={speech.speak}

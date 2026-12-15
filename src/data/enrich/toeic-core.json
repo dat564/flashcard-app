@@ -1,0 +1,959 @@
+{
+ "agenda": {
+  "col": [
+   "set the agenda | lập chương trình họp",
+   "on the agenda | có trong chương trình",
+   "a full agenda | lịch trình dày đặc"
+  ],
+  "ex": [
+   "Item three on the agenda is the new budget.",
+   "The manager sent out the agenda a day before the meeting."
+  ]
+ },
+ "deadline": {
+  "col": [
+   "meet a deadline | kịp hạn chót",
+   "miss a deadline | trễ hạn chót",
+   "extend the deadline | gia hạn chót"
+  ],
+  "ex": [
+   "We must meet the deadline for the grant application.",
+   "The client asked us to extend the deadline by two days."
+  ]
+ },
+ "minutes": {
+  "col": [
+   "take the minutes | ghi biên bản",
+   "approve the minutes | thông qua biên bản",
+   "minutes of the meeting | biên bản cuộc họp"
+  ],
+  "ex": [
+   "The minutes were distributed to all board members.",
+   "Could you take the minutes while I present?"
+  ]
+ },
+ "supervisor": {
+  "col": [
+   "report to a supervisor | báo cáo cho người giám sát",
+   "a direct supervisor | người giám sát trực tiếp",
+   "supervisor approval | sự chấp thuận của người giám sát"
+  ],
+  "ex": [
+   "Please report any safety problem to your supervisor.",
+   "My supervisor approved the leave request this morning."
+  ]
+ },
+ "postpone": {
+  "col": [
+   "postpone a meeting | hoãn cuộc họp",
+   "postpone until | hoãn đến",
+   "be postponed due to | bị hoãn do"
+  ],
+  "ex": [
+   "The launch was postponed until next month.",
+   "We had to postpone the picnic because of heavy rain."
+  ]
+ },
+ "reschedule": {
+  "col": [
+   "reschedule an appointment | dời lịch hẹn",
+   "reschedule for | dời sang",
+   "be rescheduled | bị dời lịch"
+  ],
+  "ex": [
+   "Can we reschedule the interview for Thursday?",
+   "The training session has been rescheduled to 2 p.m."
+  ]
+ },
+ "attendee": {
+  "col": [
+   "conference attendees | người dự hội nghị",
+   "registered attendees | người tham dự đã đăng ký",
+   "attendee list | danh sách người tham dự"
+  ],
+  "ex": [
+   "All attendees must register at the front desk.",
+   "More than 300 attendees joined the workshop."
+  ]
+ },
+ "memo": {
+  "col": [
+   "send a memo | gửi bản ghi nhớ",
+   "an internal memo | bản ghi nhớ nội bộ",
+   "according to the memo | theo bản ghi nhớ"
+  ],
+  "ex": [
+   "According to the memo, the office will close early on Friday.",
+   "The director circulated a memo about the new dress code."
+  ]
+ },
+ "correspondence": {
+  "col": [
+   "business correspondence | thư từ kinh doanh",
+   "handle correspondence | xử lý thư từ",
+   "correspondence with | thư từ trao đổi với"
+  ],
+  "ex": [
+   "She is in charge of all customer correspondence.",
+   "Keep a copy of your correspondence with the supplier."
+  ]
+ },
+ "proofread": {
+  "col": [
+   "proofread a document | soát lỗi văn bản",
+   "proofread carefully | soát lỗi cẩn thận",
+   "proofread before sending | soát lỗi trước khi gửi"
+  ],
+  "ex": [
+   "Please proofread the brochure before it goes to print.",
+   "He proofreads every report for spelling errors."
+  ]
+ },
+ "submit": {
+  "col": [
+   "submit a report | nộp báo cáo",
+   "submit an application | nộp đơn",
+   "submit by | nộp trước"
+  ],
+  "ex": [
+   "Applications must be submitted by May 30.",
+   "Submit your expense form to the accounting department."
+  ]
+ },
+ "circulate": {
+  "col": [
+   "circulate a memo | chuyển nhau xem bản ghi nhớ",
+   "circulate among staff | lưu hành trong nhân viên",
+   "be circulated | được lưu hành"
+  ],
+  "ex": [
+   "The revised schedule will be circulated this afternoon.",
+   "A draft of the policy was circulated among the managers."
+  ]
+ },
+ "delegate": {
+  "col": [
+   "delegate tasks | giao việc",
+   "delegate to | giao cho",
+   "delegate responsibility | giao trách nhiệm"
+  ],
+  "ex": [
+   "A good manager knows how to delegate tasks.",
+   "She delegated the research to her assistant."
+  ]
+ },
+ "relocate": {
+  "col": [
+   "relocate to | chuyển đến",
+   "relocate the office | dời văn phòng",
+   "relocation assistance | hỗ trợ chuyển chỗ ở"
+  ],
+  "ex": [
+   "The company will relocate its headquarters to Seoul.",
+   "Mr. Tran agreed to relocate for the new position."
+  ]
+ },
+ "headquarters": {
+  "col": [
+   "corporate headquarters | trụ sở chính của công ty",
+   "headquarters in | trụ sở tại",
+   "move headquarters | dời trụ sở"
+  ],
+  "ex": [
+   "The firm's headquarters are located in Chicago.",
+   "Send the signed contract to our headquarters."
+  ]
+ },
+ "subsidiary": {
+  "col": [
+   "a wholly owned subsidiary | công ty con sở hữu toàn phần",
+   "overseas subsidiary | công ty con ở nước ngoài",
+   "subsidiary of | công ty con của"
+  ],
+  "ex": [
+   "The bank opened a subsidiary in Singapore.",
+   "Our subsidiary in Brazil employs over 200 people."
+  ]
+ },
+ "coordinate": {
+  "col": [
+   "coordinate with | phối hợp với",
+   "coordinate efforts | phối hợp nỗ lực",
+   "coordinate a project | điều phối dự án"
+  ],
+  "ex": [
+   "Please coordinate with the sales team before the launch.",
+   "Ms. Lee coordinates all the volunteers at the event."
+  ]
+ },
+ "finalize": {
+  "col": [
+   "finalize a plan | chốt kế hoạch",
+   "finalize the details | chốt chi tiết",
+   "finalize a contract | chốt hợp đồng"
+  ],
+  "ex": [
+   "We hope to finalize the agreement by Friday.",
+   "The committee will finalize the budget next week."
+  ]
+ },
+ "oversee": {
+  "col": [
+   "oversee operations | giám sát hoạt động",
+   "oversee a project | giám sát dự án",
+   "oversee production | giám sát sản xuất"
+  ],
+  "ex": [
+   "Ms. Kim oversees the entire production process.",
+   "A new manager will oversee the renovation."
+  ]
+ },
+ "commute": {
+  "col": [
+   "commute to work | đi làm bằng phương tiện",
+   "a long commute | quãng đường đi làm xa",
+   "daily commute | việc đi làm hằng ngày"
+  ],
+  "ex": [
+   "Many employees commute by train.",
+   "A shorter commute improved her work-life balance."
+  ]
+ },
+ "recruit": {
+  "col": [
+   "recruit new staff | tuyển nhân viên mới",
+   "recruit candidates | tuyển ứng viên",
+   "recruit from | tuyển từ"
+  ],
+  "ex": [
+   "The firm plans to recruit ten engineers this year.",
+   "We recruit graduates from local universities."
+  ]
+ },
+ "recruitment": {
+  "col": [
+   "recruitment process | quy trình tuyển dụng",
+   "recruitment agency | công ty tuyển dụng",
+   "recruitment drive | đợt tuyển dụng"
+  ],
+  "ex": [
+   "The recruitment process takes about three weeks.",
+   "A recruitment agency helped us find a new designer."
+  ]
+ },
+ "resign": {
+  "col": [
+   "resign from a position | từ chức khỏi vị trí",
+   "resign as | từ chức với tư cách",
+   "tender a resignation | nộp đơn từ chức"
+  ],
+  "ex": [
+   "The director resigned from his post last week.",
+   "She resigned to start her own business."
+  ]
+ },
+ "resignation": {
+  "col": [
+   "submit a resignation | nộp đơn từ chức",
+   "accept a resignation | chấp nhận đơn từ chức",
+   "letter of resignation | thư từ chức"
+  ],
+  "ex": [
+   "He handed in his resignation on Monday.",
+   "The board accepted her resignation with regret."
+  ]
+ },
+ "vacancy": {
+  "col": [
+   "fill a vacancy | lấp chỗ trống",
+   "job vacancy | vị trí tuyển dụng",
+   "vacancy for | vị trí trống cho"
+  ],
+  "ex": [
+   "There is a vacancy for a sales assistant.",
+   "We hope to fill the vacancy by the end of the month."
+  ]
+ },
+ "applicant": {
+  "col": [
+   "job applicant | người nộp đơn xin việc",
+   "qualified applicant | ứng viên đủ điều kiện",
+   "applicant for | ứng viên cho vị trí"
+  ],
+  "ex": [
+   "Over fifty applicants applied for the position.",
+   "Each applicant must submit a résumé."
+  ]
+ },
+ "orientation": {
+  "col": [
+   "orientation session | buổi định hướng",
+   "new employee orientation | định hướng nhân viên mới",
+   "attend orientation | dự buổi định hướng"
+  ],
+  "ex": [
+   "New hires attend orientation on their first day.",
+   "The orientation covers safety rules and company policies."
+  ]
+ },
+ "trainee": {
+  "col": [
+   "management trainee | thực tập sinh quản lý",
+   "trainee program | chương trình thực tập",
+   "trainee position | vị trí thực tập sinh"
+  ],
+  "ex": [
+   "Each trainee is paired with an experienced mentor.",
+   "The bank hired six trainees this summer."
+  ]
+ },
+ "compensation": {
+  "col": [
+   "compensation package | gói đãi ngộ",
+   "receive compensation | nhận khoản bồi thường",
+   "compensation for | bồi thường cho"
+  ],
+  "ex": [
+   "The compensation package includes health insurance.",
+   "Employees receive compensation for extra hours."
+  ]
+ },
+ "personnel": {
+  "col": [
+   "personnel department | phòng nhân sự",
+   "sales personnel | nhân viên bán hàng",
+   "authorized personnel only | chỉ nhân viên được phép"
+  ],
+  "ex": [
+   "Only authorized personnel may enter the lab.",
+   "Contact the personnel office about your benefits."
+  ]
+ },
+ "workforce": {
+  "col": [
+   "a skilled workforce | lực lượng lao động có tay nghề",
+   "reduce the workforce | cắt giảm nhân sự",
+   "workforce of | lực lượng lao động gồm"
+  ],
+  "ex": [
+   "The company has a workforce of about 2,000.",
+   "Training helps build a more skilled workforce."
+  ]
+ },
+ "overtime": {
+  "col": [
+   "work overtime | làm thêm giờ",
+   "overtime pay | tiền làm thêm giờ",
+   "overtime hours | giờ làm thêm"
+  ],
+  "ex": [
+   "Staff were asked to work overtime this week.",
+   "Overtime pay is calculated at 1.5 times the normal rate."
+  ]
+ },
+ "internship": {
+  "col": [
+   "summer internship | kỳ thực tập hè",
+   "complete an internship | hoàn thành kỳ thực tập",
+   "internship at | thực tập tại"
+  ],
+  "ex": [
+   "She did an internship at a design firm.",
+   "The internship lasts for three months."
+  ]
+ },
+ "mentor": {
+  "col": [
+   "serve as a mentor | làm người hướng dẫn",
+   "mentor a new employee | hướng dẫn nhân viên mới",
+   "mentoring program | chương trình cố vấn"
+  ],
+  "ex": [
+   "Senior staff mentor the new graduates.",
+   "He credits his mentor for his rapid promotion."
+  ]
+ },
+ "payroll": {
+  "col": [
+   "payroll department | phòng tiền lương",
+   "on the payroll | trong danh sách trả lương",
+   "process payroll | xử lý bảng lương"
+  ],
+  "ex": [
+   "The payroll department issues checks every two weeks.",
+   "The firm has 120 people on the payroll."
+  ]
+ },
+ "commend": {
+  "col": [
+   "commend someone for | khen ai về",
+   "be commended for | được khen ngợi về",
+   "highly commended | được khen ngợi hết lời"
+  ],
+  "ex": [
+   "The manager commended the team for its hard work.",
+   "She was commended for her excellent service."
+  ]
+ },
+ "evaluate": {
+  "col": [
+   "evaluate performance | đánh giá hiệu suất",
+   "evaluate a proposal | đánh giá đề xuất",
+   "be evaluated on | được đánh giá dựa trên"
+  ],
+  "ex": [
+   "Employees are evaluated twice a year.",
+   "We need time to evaluate the three proposals."
+  ]
+ },
+ "invoice": {
+  "col": [
+   "send an invoice | gửi hóa đơn",
+   "an outstanding invoice | hóa đơn chưa thanh toán",
+   "invoice number | số hóa đơn"
+  ],
+  "ex": [
+   "Please include the invoice number in your payment.",
+   "The invoice is due within thirty days."
+  ]
+ },
+ "refund": {
+  "col": [
+   "request a refund | yêu cầu hoàn tiền",
+   "full refund | hoàn tiền toàn bộ",
+   "refund policy | chính sách hoàn tiền"
+  ],
+  "ex": [
+   "Customers can get a full refund within 14 days.",
+   "The refund will be credited to your account."
+  ]
+ },
+ "reimburse": {
+  "col": [
+   "reimburse expenses | hoàn lại chi phí",
+   "reimburse someone for | hoàn tiền cho ai về",
+   "be reimbursed | được hoàn tiền"
+  ],
+  "ex": [
+   "The company will reimburse you for travel costs.",
+   "Employees are reimbursed within two weeks."
+  ]
+ },
+ "reimbursement": {
+  "col": [
+   "expense reimbursement | hoàn chi phí",
+   "request reimbursement | yêu cầu hoàn tiền",
+   "reimbursement form | mẫu đơn hoàn tiền"
+  ],
+  "ex": [
+   "Attach all receipts to the reimbursement form.",
+   "Reimbursement is made once the form is approved."
+  ]
+ },
+ "revenue": {
+  "col": [
+   "annual revenue | doanh thu hằng năm",
+   "generate revenue | tạo ra doanh thu",
+   "revenue increased | doanh thu tăng"
+  ],
+  "ex": [
+   "Revenue rose by 8 percent last quarter.",
+   "The new product line generated much of the revenue."
+  ]
+ },
+ "expenditure": {
+  "col": [
+   "reduce expenditure | giảm chi tiêu",
+   "government expenditure | chi tiêu của chính phủ",
+   "expenditure on | chi tiêu cho"
+  ],
+  "ex": [
+   "Expenditure on advertising increased this year.",
+   "The firm plans to cut unnecessary expenditure."
+  ]
+ },
+ "fiscal": {
+  "col": [
+   "fiscal year | năm tài chính",
+   "fiscal policy | chính sách tài khóa",
+   "fiscal quarter | quý tài chính"
+  ],
+  "ex": [
+   "The fiscal year ends on March 31.",
+   "Fiscal results will be announced next week."
+  ]
+ },
+ "quarterly": {
+  "col": [
+   "quarterly report | báo cáo quý",
+   "quarterly earnings | lợi nhuận hằng quý",
+   "quarterly meeting | họp hằng quý"
+  ],
+  "ex": [
+   "The quarterly report shows steady growth.",
+   "Managers attend a quarterly review of sales."
+  ]
+ },
+ "audit": {
+  "col": [
+   "conduct an audit | tiến hành kiểm toán",
+   "annual audit | kiểm toán hằng năm",
+   "pass an audit | đạt kiểm toán"
+  ],
+  "ex": [
+   "An outside firm will audit our accounts.",
+   "The annual audit found no major errors."
+  ]
+ },
+ "accountant": {
+  "col": [
+   "certified accountant | kế toán viên được cấp phép",
+   "hire an accountant | thuê kế toán",
+   "chief accountant | kế toán trưởng"
+  ],
+  "ex": [
+   "Our accountant prepares the tax returns.",
+   "She works as an accountant at a large firm."
+  ]
+ },
+ "overdue": {
+  "col": [
+   "overdue payment | khoản thanh toán quá hạn",
+   "overdue notice | thông báo quá hạn",
+   "long overdue | đã quá hạn từ lâu"
+  ],
+  "ex": [
+   "Your account is thirty days overdue.",
+   "An overdue notice was sent to the customer."
+  ]
+ },
+ "installment": {
+  "col": [
+   "pay in installments | trả góp",
+   "monthly installment | khoản trả góp hằng tháng",
+   "final installment | kỳ trả góp cuối"
+  ],
+  "ex": [
+   "You may pay the fee in three installments.",
+   "The last installment is due on June 1."
+  ]
+ },
+ "subsidy": {
+  "col": [
+   "government subsidy | trợ cấp của chính phủ",
+   "receive a subsidy | nhận trợ cấp",
+   "subsidy for | trợ cấp cho"
+  ],
+  "ex": [
+   "Farmers receive a subsidy for new equipment.",
+   "The subsidy helps lower ticket prices."
+  ]
+ },
+ "surplus": {
+  "col": [
+   "budget surplus | thặng dư ngân sách",
+   "a surplus of | một lượng thặng dư",
+   "surplus stock | hàng tồn dư"
+  ],
+  "ex": [
+   "The city reported a surplus this year.",
+   "Surplus stock is sold at a discount."
+  ]
+ },
+ "deficit": {
+  "col": [
+   "budget deficit | thâm hụt ngân sách",
+   "run a deficit | bị thâm hụt",
+   "reduce the deficit | giảm thâm hụt"
+  ],
+  "ex": [
+   "The company ran a deficit for two years.",
+   "Cost cuts helped reduce the deficit."
+  ]
+ },
+ "dividend": {
+  "col": [
+   "pay a dividend | trả cổ tức",
+   "quarterly dividend | cổ tức hằng quý",
+   "dividend per share | cổ tức trên mỗi cổ phiếu"
+  ],
+  "ex": [
+   "Shareholders will receive a dividend in June.",
+   "The board increased the annual dividend."
+  ]
+ },
+ "shareholder": {
+  "col": [
+   "shareholder meeting | họp cổ đông",
+   "major shareholder | cổ đông lớn",
+   "shareholder value | giá trị cho cổ đông"
+  ],
+  "ex": [
+   "The annual shareholder meeting is held in April.",
+   "Shareholders approved the merger."
+  ]
+ },
+ "merger": {
+  "col": [
+   "announce a merger | thông báo sáp nhập",
+   "merger with | sáp nhập với",
+   "merger agreement | thỏa thuận sáp nhập"
+  ],
+  "ex": [
+   "The merger created the region's largest bank.",
+   "Staff were told about the merger on Monday."
+  ]
+ },
+ "acquisition": {
+  "col": [
+   "complete an acquisition | hoàn tất thương vụ mua lại",
+   "acquisition of | việc mua lại",
+   "acquisition cost | chi phí mua lại"
+  ],
+  "ex": [
+   "The acquisition of the rival firm was completed in May.",
+   "The deal is the company's largest acquisition."
+  ]
+ },
+ "asset": {
+  "col": [
+   "company assets | tài sản công ty",
+   "valuable asset | tài sản quý giá",
+   "assets and liabilities | tài sản và nợ phải trả"
+  ],
+  "ex": [
+   "Her experience is a great asset to our team.",
+   "The firm sold several assets to repay its debts."
+  ]
+ },
+ "transaction": {
+  "col": [
+   "complete a transaction | hoàn tất giao dịch",
+   "online transaction | giao dịch trực tuyến",
+   "transaction fee | phí giao dịch"
+  ],
+  "ex": [
+   "Each transaction is recorded automatically.",
+   "A small fee applies to every transaction."
+  ]
+ },
+ "brochure": {
+  "col": [
+   "travel brochure | tờ rơi du lịch",
+   "distribute brochures | phát tờ rơi",
+   "brochure about | tờ rơi về"
+  ],
+  "ex": [
+   "The brochure describes all of our services.",
+   "Please pick up a brochure at the front desk."
+  ]
+ },
+ "retail": {
+  "col": [
+   "retail price | giá bán lẻ",
+   "retail store | cửa hàng bán lẻ",
+   "retail sales | doanh số bán lẻ"
+  ],
+  "ex": [
+   "Retail sales grew during the holiday season.",
+   "The suggested retail price is $49."
+  ]
+ },
+ "wholesale": {
+  "col": [
+   "wholesale price | giá bán buôn",
+   "buy wholesale | mua sỉ",
+   "wholesale supplier | nhà cung cấp bán buôn"
+  ],
+  "ex": [
+   "We buy our goods at wholesale prices.",
+   "The shop gets its fruit from a wholesale supplier."
+  ]
+ },
+ "merchandise": {
+  "col": [
+   "return merchandise | trả lại hàng hóa",
+   "sell merchandise | bán hàng hóa",
+   "merchandise display | trưng bày hàng hóa"
+  ],
+  "ex": [
+   "Damaged merchandise may be returned within a week.",
+   "The store displays new merchandise every Monday."
+  ]
+ },
+ "coupon": {
+  "col": [
+   "redeem a coupon | dùng phiếu giảm giá",
+   "discount coupon | phiếu giảm giá",
+   "coupon expires | phiếu hết hạn"
+  ],
+  "ex": [
+   "Present this coupon at the cash register.",
+   "The coupon is valid until the end of the month."
+  ]
+ },
+ "endorse": {
+  "col": [
+   "endorse a product | quảng cáo sản phẩm",
+   "endorse a check | ký hậu séc",
+   "publicly endorse | công khai ủng hộ"
+  ],
+  "ex": [
+   "A famous athlete endorses our shoes.",
+   "The union endorsed the new contract."
+  ]
+ },
+ "testimonial": {
+  "col": [
+   "customer testimonial | lời chứng thực của khách",
+   "a glowing testimonial | lời chứng thực rất tốt",
+   "testimonial from | lời chứng thực từ"
+  ],
+  "ex": [
+   "The website features testimonials from clients.",
+   "Her testimonial convinced many people to join."
+  ]
+ },
+ "demographic": {
+  "col": [
+   "target demographic | nhóm khách hàng mục tiêu",
+   "demographic data | dữ liệu nhân khẩu học",
+   "demographic group | nhóm nhân khẩu học"
+  ],
+  "ex": [
+   "Our target demographic is young professionals.",
+   "The survey collected demographic information."
+  ]
+ },
+ "slogan": {
+  "col": [
+   "advertising slogan | khẩu hiệu quảng cáo",
+   "catchy slogan | khẩu hiệu dễ nhớ",
+   "company slogan | khẩu hiệu công ty"
+  ],
+  "ex": [
+   "The new slogan will appear on all posters.",
+   "A catchy slogan helps customers remember a brand."
+  ]
+ },
+ "trademark": {
+  "col": [
+   "registered trademark | nhãn hiệu đã đăng ký",
+   "trademark protection | bảo hộ nhãn hiệu",
+   "trademark of | nhãn hiệu của"
+  ],
+  "ex": [
+   "The logo is a registered trademark.",
+   "Using their trademark without permission is illegal."
+  ]
+ },
+ "promotional": {
+  "col": [
+   "promotional campaign | chiến dịch khuyến mãi",
+   "promotional offer | ưu đãi khuyến mãi",
+   "promotional materials | tài liệu quảng bá"
+  ],
+  "ex": [
+   "A promotional offer ends on Sunday.",
+   "We printed promotional materials for the fair."
+  ]
+ },
+ "outlet": {
+  "col": [
+   "retail outlet | cửa hàng bán lẻ",
+   "outlet store | cửa hàng giảm giá",
+   "an outlet for | nơi tiêu thụ cho"
+  ],
+  "ex": [
+   "The company opened a new outlet downtown.",
+   "The outlet store sells last season's items at a discount."
+  ]
+ },
+ "showroom": {
+  "col": [
+   "visit the showroom | đến xem phòng trưng bày",
+   "car showroom | showroom ô tô",
+   "showroom display | khu trưng bày"
+  ],
+  "ex": [
+   "Visit our showroom to see the new models.",
+   "The furniture showroom is open daily."
+  ]
+ },
+ "bulk": {
+  "col": [
+   "in bulk | với số lượng lớn",
+   "bulk order | đơn hàng số lượng lớn",
+   "bulk discount | giảm giá khi mua nhiều"
+  ],
+  "ex": [
+   "Buying in bulk lowers the cost per unit.",
+   "A bulk discount applies to orders over 100 units."
+  ]
+ },
+ "competitor": {
+  "col": [
+   "main competitor | đối thủ chính",
+   "outperform competitors | vượt qua đối thủ",
+   "competitor's price | giá của đối thủ"
+  ],
+  "ex": [
+   "Our prices are lower than those of our competitors.",
+   "A new competitor entered the market this spring."
+  ]
+ },
+ "shipment": {
+  "col": [
+   "track a shipment | theo dõi lô hàng",
+   "shipment arrives | lô hàng đến nơi",
+   "delay in shipment | chậm giao lô hàng"
+  ],
+  "ex": [
+   "The shipment is expected to arrive on Tuesday.",
+   "There was a delay in the shipment of parts."
+  ]
+ },
+ "warehouse": {
+  "col": [
+   "warehouse space | diện tích kho",
+   "warehouse manager | quản lý kho",
+   "store in a warehouse | lưu trong kho"
+  ],
+  "ex": [
+   "Goods are kept in a warehouse near the port.",
+   "The warehouse ships orders within 24 hours."
+  ]
+ },
+ "inventory": {
+  "col": [
+   "check inventory | kiểm tra hàng tồn",
+   "take inventory | kiểm kê",
+   "inventory control | kiểm soát hàng tồn"
+  ],
+  "ex": [
+   "The store closes early to take inventory.",
+   "Current inventory is running low."
+  ]
+ },
+ "supplier": {
+  "col": [
+   "reliable supplier | nhà cung cấp đáng tin cậy",
+   "supplier of | nhà cung cấp của",
+   "change suppliers | đổi nhà cung cấp"
+  ],
+  "ex": [
+   "The supplier delivers fresh produce twice a week.",
+   "We switched to a cheaper supplier."
+  ]
+ },
+ "vendor": {
+  "col": [
+   "street vendor | người bán hàng rong",
+   "approved vendor | nhà cung cấp được duyệt",
+   "vendor contract | hợp đồng nhà cung cấp"
+  ],
+  "ex": [
+   "Vendors set up their stalls at dawn.",
+   "Choose a vendor that offers on-time delivery."
+  ]
+ },
+ "defect": {
+  "col": [
+   "a manufacturing defect | lỗi sản xuất",
+   "free of defects | không có lỗi",
+   "report a defect | báo cáo lỗi"
+  ],
+  "ex": [
+   "The product was returned because of a defect.",
+   "Inspectors check each unit for defects."
+  ]
+ },
+ "defective": {
+  "col": [
+   "defective product | sản phẩm lỗi",
+   "replace a defective item | đổi món hàng lỗi",
+   "found to be defective | bị phát hiện là lỗi"
+  ],
+  "ex": [
+   "Defective items will be replaced free of charge.",
+   "The batch was found to be defective."
+  ]
+ },
+ "durable": {
+  "col": [
+   "durable material | chất liệu bền",
+   "highly durable | rất bền",
+   "durable goods | hàng tiêu dùng bền"
+  ],
+  "ex": [
+   "The bag is made of durable fabric.",
+   "Durable goods like refrigerators last for years."
+  ]
+ },
+ "prototype": {
+  "col": [
+   "build a prototype | chế tạo bản mẫu",
+   "test a prototype | thử nghiệm bản mẫu",
+   "working prototype | bản mẫu hoạt động được"
+  ],
+  "ex": [
+   "Engineers tested the prototype for six months.",
+   "A working prototype will be ready by June."
+  ]
+ },
+ "inspect": {
+  "col": [
+   "inspect a product | kiểm tra sản phẩm",
+   "inspect the premises | kiểm tra cơ sở",
+   "carefully inspect | kiểm tra kỹ"
+  ],
+  "ex": [
+   "Officials will inspect the factory on Monday.",
+   "Please inspect the package for damage."
+  ]
+ },
+ "inspection": {
+  "col": [
+   "safety inspection | kiểm tra an toàn",
+   "pass an inspection | vượt qua kiểm tra",
+   "inspection report | báo cáo kiểm tra"
+  ],
+  "ex": [
+   "The building passed its annual inspection.",
+   "A safety inspection is required every year."
+  ]
+ },
+ "freight": {
+  "col": [
+   "freight charges | cước vận chuyển",
+   "air freight | vận chuyển hàng không",
+   "freight company | công ty vận tải hàng hóa"
+  ],
+  "ex": [
+   "Freight charges are included in the price.",
+   "The goods were sent by air freight."
+  ]
+ },
+ "logistics": {
+  "col": [
+   "logistics manager | quản lý hậu cần",
+   "logistics company | công ty hậu cần",
+   "logistics costs | chi phí hậu cần"
+  ],
+  "ex": [
+   "She manages logistics for a shipping firm.",
+   "Better logistics reduced our delivery times."
+  ]
+ },
+ "specification": {
+  "col": [
+   "meet the specifications | đáp ứng thông số kỹ thuật",
+   "technical specifications | thông số kỹ thuật",
+   "according to specifications | theo thông số kỹ thuật"
+  ],
+  "ex": [
+   "The product meets all of the client's specifications.",
+   "Read the technical specifications before ordering."
+  ]
+ }
+}
