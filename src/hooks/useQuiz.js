@@ -3,6 +3,7 @@ import { words } from "../lib/words";
 import { buildQuizItems } from "../lib/quiz";
 import { unlockAudio } from "../lib/audio";
 import { addPracticed } from "../lib/stats";
+import { boostFromExam } from "../lib/examWords";
 
 // Lượt "điền từ vào câu" (kiểu Part 5)
 //   beforeStart(): dọn phiên học đang mở và chuyển sang tab Học
@@ -42,9 +43,13 @@ export function useQuiz({
       picked: k,
       score: q.score + (ok ? 1 : 0),
       wrong: ok ? q.wrong : [...q.wrong, it],
+      boosted: boost ? (cards[it.id] ? "review" : "new") : null,
     }));
-    // ghi nhận hoạt động trong ngày (tính vào chuỗi ngày), không đổi lịch ôn
-    setProgress((p) => addPracticed(p, today));
+    // Sai → kéo từ vào lịch ôn như câu sai ở Luyện thi: từ đã học thì ôn từ hôm nay, từ chưa học lên đầu hàng từ mới.
+    // Từ chưa học của danh sách riêng (id dạng chuỗi) bỏ qua: danh sách riêng không dùng hàng ưu tiên này.
+    const boost = !ok && (cards[it.id] || typeof it.id === "number");
+    // luôn ghi nhận hoạt động trong ngày (tính vào chuỗi ngày)
+    setProgress((p) => addPracticed(boost ? boostFromExam(p, [it.w], (w) => w).progress : p, today));
     if (speech.autoSpeak) speech.speak(it.w.word);
   };
 

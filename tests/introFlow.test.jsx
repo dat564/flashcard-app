@@ -112,11 +112,13 @@ describe("từ mới: bước 1 xem & nghe, bước 2 tự kiểm tra", () => {
     expect(r.current.study.isIntro).toBe(false);
   });
 
-  it("chế độ hiển thị xoay vòng Anh→Việt → Việt→Anh → Điền câu", () => {
+  it("chế độ hiển thị xoay vòng Anh→Việt → Nghe → Việt→Anh → Điền câu", () => {
     const r = setup({ introNew: false });
-    expect(r.current.study.cloze).toBe(false);
+    expect(r.current.study.enVi).toBe(true);
     act(() => r.current.study.toggleDirection());
-    expect(r.current.study.enVi).toBe(false);
+    expect(r.current.study.listen).toBe(true);
+    act(() => r.current.study.toggleDirection());
+    expect(r.current.study.direction).toBe("vi-en");
     act(() => r.current.study.toggleDirection());
     expect(r.current.study.cloze).toBe(true);
     act(() => r.current.study.toggleDirection());

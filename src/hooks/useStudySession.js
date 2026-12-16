@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PRACTICE_MAX, INTRO_GAP, TOPIC_NEW_MAX, TOPIC_REVIEW_MAX } from "../lib/constants";
+import { PRACTICE_MAX, INTRO_GAP, TYPING_KEY, TOPIC_NEW_MAX, TOPIC_REVIEW_MAX } from "../lib/constants";
 import { nextSchedule, insertRelearn, dueAt } from "../lib/srs";
 import { shouldBreak } from "../lib/chunks";
 import { logReview, removeReview } from "../lib/storage";
@@ -7,6 +7,10 @@ import { shuffle } from "../lib/utils";
 import { summarizeSession } from "../lib/sessionSummary";
 import { preloadAudio, unlockAudio } from "../lib/audio";
 import { useSwipe } from "./useSwipe";
+
+// Các kiểu thẻ, theo thứ tự xoay vòng của nút đổi chế độ:
+// Anh → Việt · Nghe → nghĩa (chỉ phát tiếng) · Việt → Anh · Điền từ vào câu
+const DIRECTIONS = ["en-vi", "listen", "vi-en", "cloze"];
 
 // Toàn bộ phiên học thẻ: hàng đợi, chấm điểm, hoàn tác, vuốt, tự đọc, phím tắt.
 export function useStudySession({
@@ -24,7 +28,8 @@ export function useStudySession({
   const { cards, deck, wordById, newWords, dueQueue, hardIds } = data;
   const { speak, autoSpeak, voiceMode } = speech;
 
-  const [direction, setDirection] = useState("en-vi"); // "en-vi" | "vi-en" | "cloze" (điền từ vào câu)
+  const [direction, setDirection] = useState("en-vi"); // một trong DIRECTIONS
+  const [typing, setTyping] = useState(() => localStorage.getItem(TYPING_KEY) !== "0");
   const [showAnswer, setShowAnswer] = useState(false);
   const [session, setSession] = useState([]);
   const [index, setIndex] = useState(0);
@@ -41,6 +46,7 @@ export function useStudySession({
 
   const enVi = direction === "en-vi";
   const cloze = direction === "cloze";
+  const listen = direction === "listen"; // luôn phát tiếng, kể cả khi tắt "tự đọc" (không nghe thì không có đề bài)
   const introOn = progress.settings?.introNew !== false; // học từ mới 2 bước: xem → tự kiểm tra
   const startsIntro = (id, seen, prac = practice) =>
     introOn && !prac && id != null && !cards[id] && !seen.includes(id);
@@ -198,7 +204,7 @@ export function useStudySession({
       session.length + (!practice && rating === "again" && !relPass ? 1 : 0) - (index + 1)
     );
     // Thẻ kế tiếp đã hiện sẵn phía sau: đọc luôn lúc vuốt
-    if (autoSpeak && enVi && !willBreak) {
+    if (((autoSpeak && enVi) || listen) && !willBreak) {
       const nid = session[index + 1];
       const nw = nid != null ? wordById.get(nid) : null;
       if (nw) {
@@ -299,7 +305,7 @@ export function useStudySession({
     spokenRef.current = "";
     // Đọc luôn từ đầu tiên ngay trong cú chạm (iOS chỉ cho phát tiếng ở đây)
     const first = wordById.get(ids[0]);
-    if (autoSpeak && (direction === "en-vi" || startsIntro(ids[0], [], isPractice)) && first) {
+    if ((listen || (autoSpeak && (enVi || startsIntro(ids[0], [], isPractice)))) && first) {
       spokenRef.current = `${ids[0]}-0`;
       speak(first.word);
     }
@@ -343,8 +349,14 @@ export function useStudySession({
   const dismissSummary = () => setSummary(null);
 
   const toggleDirection = () => {
-    setDirection((v) => (v === "en-vi" ? "vi-en" : v === "vi-en" ? "cloze" : "en-vi"));
+    const next = DIRECTIONS[(DIRECTIONS.indexOf(direction) + 1) % DIRECTIONS.length];
+    if (next === "listen") spokenRef.current = ""; // thẻ đang mở phải được đọc lại
+    setDirection(next);
     setShowAnswer(false);
+  };
+  const toggleTyping = () => {
+    localStorage.setItem(TYPING_KEY, typing ? "0" : "1");
+    setTyping(!typing);
   };
 
   /* ---------- phím tắt (đăng ký một lần, luôn gọi bản handler mới nhất) ---------- */
@@ -385,16 +397,17 @@ export function useStudySession({
     else dueQueue.slice(0, 3).forEach((w) => preloadAudio(w.word));
   }, [current?.id, index, voiceMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tự đọc: Anh → Việt đọc ngay khi thẻ hiện; Việt → Anh đọc khi lật ra đáp án
+  // Tự đọc: Anh → Việt và Nghe → nghĩa đọc ngay khi thẻ hiện; Việt → Anh đọc khi lật ra đáp án
   useEffect(() => {
-    if (!autoSpeak || tab !== "study" || !current || !showEn || pause) return;
+    if (tab !== "study" || !current || pause) return;
+    if (!listen && !(autoSpeak && showEn)) return;
     const key = `${current.id}-${index}`;
     if (spokenRef.current === key) return; // đã đọc lúc vuốt / lúc bấm bắt đầu
     spokenRef.current = key;
     speak(current.word);
-  }, [current?.id, index, autoSpeak, showEn, tab, pause]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current?.id, index, autoSpeak, showEn, listen, tab, pause]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!autoSpeak || tab !== "study" || !current || showEn || !showAnswer)
+    if (!autoSpeak || tab !== "study" || !current || showEn || listen || !showAnswer)
       return;
     speak(current.word);
   }, [showAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -406,6 +419,9 @@ export function useStudySession({
     showAnswer,
     enVi,
     cloze,
+    listen,
+    direction,
+    typing,
     isIntro,
     practice,
     relearning,
@@ -424,5 +440,7 @@ export function useStudySession({
     finishEarly,
     dismissSummary,
     toggleDirection,
+    toggleTyping,
+    reveal: () => setShowAnswer(true),
   };
 }

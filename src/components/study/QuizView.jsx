@@ -105,6 +105,13 @@ export default function QuizView({ api, speech }) {
               <strong>{qi.w.word}</strong>
               {metaOf(qi.w) ? `  ·  ${metaOf(qi.w)}` : ""} — {qi.w.meaning}
             </div>
+            {!right && quiz.boosted && (
+              <small>
+                {quiz.boosted === "review"
+                  ? "Đã đưa từ này vào lịch ôn hôm nay."
+                  : "Từ này sẽ được học trước trong lượt từ mới."}
+              </small>
+            )}
             <div className="q-fb-actions">
               <SoundButton
                 size={16}

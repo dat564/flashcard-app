@@ -1,10 +1,16 @@
+import { useEffect, useRef } from "react";
 import { Check, Sparkles, X } from "lucide-react";
 import { RATINGS } from "../../lib/constants";
 import { fmtInterval, nextSchedule } from "../../lib/srs";
 
 const ICONS = { again: X, good: Check };
 
-export default function RatingBar({ card, practice, relearning, intro, onRate }) {
+// suggest: mức app chấm sau khi người học gõ từ; nút đó được làm nổi và nhận Enter
+export default function RatingBar({ card, practice, relearning, intro, onRate, suggest }) {
+  const suggestRef = useRef(null);
+  useEffect(() => {
+    if (suggest) suggestRef.current?.focus({ preventScroll: true });
+  }, [suggest]);
   // Lần đầu gặp từ mới: chỉ đọc + nghe rồi tiếp tục (lát nữa sẽ tự kiểm tra, lúc đó mới chấm)
   if (intro)
     return (
@@ -31,7 +37,9 @@ export default function RatingBar({ card, practice, relearning, intro, onRate })
           return (
             <button
               key={r.key}
-              className={`rate ${r.key}`}
+              ref={r.key === suggest ? suggestRef : null}
+              className={`rate ${r.key}${r.key === suggest ? " suggest" : ""}`}
+              onKeyDown={(e) => e.repeat && e.key === "Enter" && e.preventDefault()} // giữ Enter không tự chấm luôn
               onClick={() => onRate(r.key)}
             >
               <b>

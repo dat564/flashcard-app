@@ -223,14 +223,22 @@ Chế độ chỉ để LUYỆN TẬP (không đổi lịch ôn, không tăng s�
   * "Ôn ngẫu nhiên" tối đa 50 từ đã học.
   * "Ôn lại cả danh sách" (với danh sách riêng).
   * Quiz điền từ vào câu (kiểu TOEIC Part 5): chọn đáp án đúng cho
-    chỗ trống; luyện cách dùng từ trong câu. Quiz chỉ được tính là
-    hoạt động trong ngày (giữ chuỗi ngày), không đổi lịch ôn.
+    chỗ trống; luyện cách dùng từ trong câu. Quiz được tính là hoạt
+    động trong ngày (giữ chuỗi ngày). Câu đúng không đổi lịch ôn; câu
+    sai thì từ đã học được hẹn ôn lại từ hôm nay, từ chưa học được
+    đưa lên đầu hàng từ mới.
 
-Hai chiều của thẻ (đổi trong màn hình học):
+Các kiểu thẻ (bấm nút ở góc trên màn hình học để đổi):
   * Anh → Việt: thấy từ tiếng Anh (có phiên âm, loa), nhớ nghĩa.
-    Dễ hơn, tốt để nhận ra từ khi đọc/nghe.
+    Dễ hơn, tốt để nhận ra từ khi đọc.
+  * Nghe → nghĩa: chỉ nghe từ, không thấy chữ, nhớ nghĩa. Luyện cho
+    phần Listening: nhiều từ đọc thì biết nhưng nghe không ra.
   * Việt → Anh: thấy nghĩa, phải nhớ từ tiếng Anh. Khó hơn, tốt để
     dùng từ khi viết/nói. Nên xen kẽ cho các từ đã khá chắc.
+  * Điền câu: nhớ từ còn thiếu trong câu ví dụ.
+  Ở Việt → Anh và Điền câu bạn gõ từ ra, app chấm giúp để không tự
+  chấm dễ dãi. Nếu bạn gõ một từ đồng nghĩa cũng đúng thì tự chọn
+  lại "Đã nhớ".
 
 Danh sách riêng ("Từ của tôi"): bạn tự nhập từ từ file Word (.docx),
 CSV, TSV hoặc TXT. Các từ này học và ôn bằng cùng thuật toán, và

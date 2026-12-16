@@ -110,6 +110,30 @@
 .face .cloze { font-size: 1.25rem; line-height: 1.55; text-align: center; padding: 0 .5rem; font-weight: 500; }
 .face .cloze-gap { display: inline-block; min-width: 4.5em; border-bottom: 2px solid var(--accent, #6366f1); margin: 0 .15em; letter-spacing: .1em; color: var(--accent, #6366f1); }
 
+/* Chế độ nghe + gõ từ */
+.listen-icon { color: var(--accent); }
+.type-form { gap: 10px; }
+.type-form input {
+  width: 100%; padding: 14px 18px; border-radius: 16px; text-align: center;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 18px; font-weight: 600;
+}
+.type-form input:focus { outline: none; border-color: var(--accent); }
+.type-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.type-btn {
+  padding: 12px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font-weight: 700; font-size: 15px;
+}
+.type-btn.check { background: var(--accent); border-color: var(--accent); color: #fff; }
+.type-btn:disabled { opacity: 0.45; cursor: default; }
+.typed-fb { text-align: center; font-size: 15px; overflow-wrap: anywhere; }
+.typed-fb.ok b { color: var(--easy); }
+.typed-fb.no b { color: var(--again); }
+.rate.suggest { outline: none; }
+.rate.suggest.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good); }
+.rate.suggest.again { border-color: var(--again); box-shadow: 0 0 0 2px var(--again); }
+.type-toggle { align-self: center; flex: none; border: 0; padding: 4px 8px; margin: -8px 0; font-size: 13px; background: transparent; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
 /* Thẻ "Từ mới": từ tiếng Anh nổi bật, nghĩa nhỏ hơn; nút "Tiếp tục" chiếm cả hàng */
 .rating.single { grid-template-columns: 1fr; }
 .face .intro-word { font-size: clamp(34px, 7vw, 64px); }

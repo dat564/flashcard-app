@@ -3,6 +3,7 @@ export const VOICE_KEY = "toeic-recall-voice";
 export const RATE_KEY = "toeic-recall-rate";
 export const MODE_KEY = "toeic-recall-voice-mode";
 export const AUTO_KEY = "toeic-recall-auto-speak-v2"; // v2: mặc định BẬT
+export const TYPING_KEY = "toeic-recall-typing"; // gõ từ ở Việt → Anh / Điền câu: mặc định BẬT
 export const THEME_KEY = "toeic-recall-theme";
 export const AUDIO_STORE = "toeic-recall-audio-v1";
 
