@@ -155,3 +155,28 @@
 @media (max-width: 520px) { .extras { font-size: 12px; } }
 /* mặt sau có thêm khung mở rộng: cho cuộn thay vì tràn khỏi thẻ */
 .face.back { overflow-y: auto; justify-content: safe center; }
+
+/* Thẻ thấp (laptop màn nhỏ, cửa sổ thấp): thu gọn khoảng cách và cỡ chữ theo chiều cao thật của thẻ,
+   để nội dung vừa thẻ thay vì phải cuộn bên trong. .flip luôn có chiều cao cố định nên đo được. */
+.flip { container: card / size; }
+@container card (max-height: 480px) {
+  .flip .face { padding-top: 50px; padding-bottom: 30px; gap: 8px; }
+  .flip .word { font-size: clamp(34px, 15cqh, 72px); }
+  .flip .face .intro-word { font-size: clamp(32px, 15cqh, 60px); }
+  .flip .meaning { font-size: clamp(24px, 9cqh, 44px); }
+  .flip .face .meaning.intro-meaning { font-size: clamp(17px, 6.5cqh, 25px); }
+  .flip .meta { font-size: 16px; }
+  .flip .example { font-size: 16px; line-height: 1.45; }
+  .flip .sound { margin-top: 2px; padding: 8px 16px; }
+}
+@container card (max-height: 360px) {
+  .flip .face { padding-top: 46px; padding-bottom: 20px; gap: 6px; }
+  .flip .example { font-size: 15px; }
+}
+/* vẫn phải cuộn (mặt sau có khung mở rộng): thanh cuộn mảnh cùng tông thẻ, không dùng thanh xám mặc định */
+.face { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+.face.front { scrollbar-color: var(--line) transparent; }
+.face::-webkit-scrollbar { width: 6px; }
+.face::-webkit-scrollbar-track { background: transparent; }
+.face::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 99px; }
+.face.front::-webkit-scrollbar-thumb { background: var(--line); }
