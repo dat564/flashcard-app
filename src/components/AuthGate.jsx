@@ -2,17 +2,49 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Brain } from "lucide-react";
 import { supabase, isSyncConfigured, DEVICE_ID } from "../lib/supabaseClient";
 import { claimDevice, sessionCheck, watchDevice } from "../lib/device";
-import { loadFromServer, unloadStorage, onSaveState } from "../lib/storageCloud";
+import {
+  loadFromServer,
+  loadFromDevice,
+  refreshFromServer,
+  noteOffline,
+  unloadStorage,
+  onSaveState,
+  pendingKeptOnDevice,
+} from "../lib/storageCloud";
+import { deleteSnapshot } from "../lib/outbox";
 import { freshProgress } from "../lib/storage";
 import { clearReminderSnapshot, setBadge } from "../lib/reminderRuntime";
 import { translateAuthError } from "../lib/authErrors";
 import "../styles/auth.css";
 
 const CHECK_MS = 60 * 1000;
+// Tài khoản vào app lần gần nhất trên máy này: mở app là dựng ngay từ bản lưu trên máy của tài khoản đó.
+const LAST_UID_KEY = "toeic-recall-last-uid";
+const readLastUid = () => {
+  try {
+    return localStorage.getItem(LAST_UID_KEY) || "";
+  } catch {
+    return "";
+  }
+};
+const writeLastUid = (uid) => {
+  try {
+    if (uid) localStorage.setItem(LAST_UID_KEY, uid);
+    else localStorage.removeItem(LAST_UID_KEY);
+  } catch {
+    /* bỏ qua */
+  }
+};
+// Lỗi do mạng (thử lại sau được), khác với phiên hết hạn / bị thu hồi thật
+const isNetworkError = (e) =>
+  (typeof navigator !== "undefined" && navigator.onLine === false) ||
+  e?.name === "AuthRetryableFetchError" ||
+  /failed to fetch|load failed|network|fetch/i.test(String(e?.message || ""));
 const MSG = {
   pending: "Tài khoản đang chờ quản trị viên duyệt. Bạn sẽ đăng nhập được sau khi được duyệt.",
   rejected: "Tài khoản này không được duyệt hoặc đã bị thu hồi quyền truy cập.",
   kicked: "Tài khoản vừa được đăng nhập trên thiết bị khác nên thiết bị này đã bị đăng xuất.",
+  expired: "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
 };
 
 function SaveBanner() {
@@ -21,7 +53,9 @@ function SaveBanner() {
   if (s !== "error") return null;
   return (
     <div className="save-banner" role="alert">
-      Chưa lưu được tiến độ lên máy chủ (mất mạng?). Đừng đóng trang, app sẽ tự thử lại.
+      {pendingKeptOnDevice()
+        ? "Chưa lưu được lên máy chủ (mất mạng?). Tiến độ đang giữ tạm trên máy này và sẽ tự gửi khi có mạng."
+        : "Chưa lưu được tiến độ lên máy chủ (mất mạng?). Đừng đóng trang, app sẽ tự thử lại."}
     </div>
   );
 }
@@ -39,15 +73,25 @@ export default function AuthGate({ children }) {
   const [info, setInfo] = useState(false); // true = thông báo trung tính, false = lỗi
   const claiming = useRef(false);
   const userRef = useRef(null);
+  const needSync = useRef(false); // đang dùng bản trên máy, chưa xác minh + tải bản mới từ máy chủ
+  const syncing = useRef(false);
+
+  // Không còn quyền dùng tài khoản trên máy này: bỏ bản tiến độ đã lưu trên máy
+  const forgetDevice = useCallback((uid) => {
+    if (uid) deleteSnapshot(uid);
+    if (!uid || readLastUid() === uid) writeLastUid("");
+  }, []);
 
   const dropSession = useCallback(async (text, neutral = false) => {
+    forgetDevice(userRef.current?.id);
     userRef.current = null;
+    needSync.current = false;
     unloadStorage();
     setMsg(text);
     setInfo(neutral);
     setStatus("out");
     await supabase.auth.signOut({ scope: "local" }).catch(() => {}); // chỉ máy này, không thu hồi phiên máy mới
-  }, []);
+  }, [forgetDevice]);
 
   // Kiểm tra quyền + thiết bị, rồi nạp dữ liệu. Trả về null nếu vào được, hoặc nội dung lý do không vào được.
   const enter = useCallback(async (user, takeover, onProgress) => {
@@ -58,11 +102,57 @@ export default function AuthGate({ children }) {
     if (takeover || c.device === "none") await claimDevice();
     onProgress?.("Đang tải dữ liệu học…");
     await loadFromServer(user.id, freshProgress);
+    writeLastUid(user.id);
     return null;
   }, []);
 
+  // Sau khi mở từ bản trên máy: xác minh phiên / quyền / thiết bị rồi gộp với bản trên máy chủ.
+  // Lỗi mạng thì giữ nguyên, thử lại ở lần verify sau (mỗi phút, khi có mạng lại, khi mở lại app).
+  const sync = useCallback(async () => {
+    const uid = userRef.current?.id;
+    if (!needSync.current || syncing.current || !uid) return;
+    syncing.current = true;
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (userRef.current?.id !== uid) return;
+      const user = data.session?.user;
+      if (!user) {
+        if (error && isNetworkError(error)) return noteOffline();
+        return await dropSession(MSG.expired, true);
+      }
+      if (user.id !== uid) return await dropSession(MSG.expired, true);
+      userRef.current = user;
+      const c = await sessionCheck();
+      if (userRef.current?.id !== uid) return;
+      if (c.status === "pending") return await dropSession(MSG.pending, true);
+      if (c.status !== "approved") return await dropSession(MSG.rejected);
+      if (c.device === "no") return await dropSession(MSG.kicked);
+      if (c.device === "none") await claimDevice();
+      if (await refreshFromServer(freshProgress)) needSync.current = false;
+      else noteOffline();
+    } catch {
+      noteOffline(); // mất mạng: dùng tiếp bản trên máy
+    } finally {
+      syncing.current = false;
+    }
+  }, [dropSession]);
+
   const boot = useCallback(async () => {
     setStatus("loading");
+    // Đã từng vào app trên máy này: dựng ngay từ bản lưu trên máy, không chờ mạng
+    const lastUid = readLastUid();
+    if (lastUid) {
+      try {
+        if (await loadFromDevice(lastUid, freshProgress)) {
+          userRef.current = { id: lastUid };
+          needSync.current = true;
+          setStatus("in");
+          return;
+        }
+      } catch {
+        /* không đọc được bản trên máy: đi đường thường */
+      }
+    }
     try {
       const { data } = await supabase.auth.getSession();
       const user = data.session?.user;
@@ -80,6 +170,7 @@ export default function AuthGate({ children }) {
 
   const verify = useCallback(async () => {
     if (claiming.current || !userRef.current) return;
+    if (needSync.current) return sync();
     try {
       const c = await sessionCheck();
       if (claiming.current || !userRef.current) return;
@@ -89,20 +180,22 @@ export default function AuthGate({ children }) {
     } catch {
       /* mất mạng: giữ nguyên, lần sau thử lại */
     }
-  }, [dropSession]);
+  }, [dropSession, sync]);
 
   useEffect(() => {
     if (!isSyncConfigured) return undefined;
     boot();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
+        forgetDevice(userRef.current?.id);
+        needSync.current = false;
         userRef.current = null;
         unloadStorage();
         setStatus((s) => (s === "offline" ? s : "out"));
       }
     });
     return () => sub.subscription.unsubscribe();
-  }, [boot]);
+  }, [boot, forgetDevice]);
 
   // Đã đăng xuất / bị đá ra: máy này không được nhắc học cho tài khoản cũ nữa
   useEffect(() => {
@@ -113,6 +206,7 @@ export default function AuthGate({ children }) {
 
   useEffect(() => {
     if (status !== "in" || !userRef.current) return undefined;
+    if (needSync.current) sync();
     const onVisible = () => document.visibilityState === "visible" && verify();
     const id = setInterval(verify, CHECK_MS);
     window.addEventListener("online", verify);
@@ -126,7 +220,7 @@ export default function AuthGate({ children }) {
       document.removeEventListener("visibilitychange", onVisible);
       stop();
     };
-  }, [status, verify, dropSession]);
+  }, [status, verify, sync, dropSession]);
 
   const submit = async (e) => {
     e.preventDefault();

@@ -12,6 +12,8 @@ export const getReviews = B.getReviews;
 export const importReviews = B.importReviews;
 export const clearReviews = B.clearReviews;
 export const __resetStorageForTests = B.__resetStorageForTests;
+// tiến độ trong RAM bị thay bằng bản gộp với máy chủ (chỉ bản tài khoản; bản trình duyệt không bao giờ gọi)
+export const onDataReplaced = B.onDataReplaced || (() => () => {});
 // bản lưu cũ có thể thiếu trường mới → trộn với bản mặc định
 export const loadProgress = () => {
   const p = B.loadProgress();

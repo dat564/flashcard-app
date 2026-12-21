@@ -66,8 +66,8 @@ npm run deploy   # kiểm tra dữ liệu → chạy test → build → đẩy d
 - Âm thanh: file mp3 giọng người dựng sẵn (`public/audio`), dự phòng từ điển online rồi giọng trình duyệt. Mỗi lần đọc dùng phần tử `Audio` mới; file lỗi hoặc không phát được trong ~1,5 giây thì tự chuyển sang giọng trình duyệt. Mỗi lần bấm chỉ nghe **một** nguồn (mp3 hoặc giọng trình duyệt, không bao giờ cả hai); mp3 đến muộn sau khi đã chuyển giọng sẽ bị dừng.
 - Danh sách từ riêng: nhập từ file `.docx`, `.csv`, `.tsv`, `.txt`.
 - Thống kê, chuỗi ngày, heatmap, dự báo ôn tập; xuất/nhập tiến độ JSON (kèm nhật ký ôn) và nhắc sao lưu khi quá 7 ngày.
-- Lưu trữ **theo tài khoản** trên Supabase (mỗi lần chấm chỉ ghi thẻ thay đổi); mất mạng giữa chừng thì tự gửi lại. Mỗi tài khoản dùng trên một thiết bị tại một thời điểm, tài khoản mới cần admin duyệt.
-- PWA: cài lên màn hình chính; giao diện, kho từ và audio đã nghe được lưu sẵn. Vẫn cần mạng để đăng nhập và tải tiến độ khi mở app.
+- Lưu trữ **theo tài khoản** trên Supabase (mỗi lần chấm chỉ ghi thẻ thay đổi); mất mạng giữa chừng thì tự gửi lại. Phần chưa gửi được (thẻ đổi, cài đặt/thống kê, lượt ôn mới, lượt hoàn tác) được giữ tạm trong IndexedDB trên máy (`src/lib/outbox.js`) và xóa ngay khi gửi xong; nếu đóng tab lúc mất mạng thì lần đăng nhập sau trên máy đó gộp lại với dữ liệu máy chủ (bản nào mới hơn thắng) rồi gửi tiếp. Mỗi tài khoản dùng trên một thiết bị tại một thời điểm, tài khoản mới cần admin duyệt.
+- PWA: cài lên màn hình chính; giao diện, kho từ và audio đã nghe được lưu sẵn. **Mở app không chờ mạng**: từ lần thứ hai trên cùng máy, app dựng ngay từ bản tiến độ lưu trên máy rồi mới kiểm tra phiên, quyền duyệt, thiết bị và tải bản mới từ máy chủ ở nền (bản mới hơn thắng). Trong lúc chưa xác minh được, mọi thay đổi chỉ giữ trên máy, không ghi lên máy chủ. Lần đăng nhập đầu tiên trên một máy vẫn cần mạng.
 - **Tổng kết sau mỗi phiên**: số thẻ nhớ, tách từ mới / thẻ ôn lại (kèm tỉ lệ nhớ lại), thời gian học thực (khoảng nghỉ trên 60 giây chỉ tính 60 giây), danh sách từ cần chú ý (bấm để nghe), kết quả của lượt hỏi lại, số thẻ đến hạn hôm nay/ngày mai, chuỗi ngày và tuần. Hiện cả khi kết thúc sớm (nếu đã chấm ít nhất một thẻ) và ở chế độ luyện tập (có ghi rõ không đổi lịch ôn).
 - **Tỉ lệ nhớ thực tế** (Thống kê): trong các lượt ôn lại thẻ đã học, bạn nhớ được bao nhiêu % (7 ngày / 30 ngày / tất cả + biểu đồ 8 tuần), so với mức nhớ mục tiêu bằng khoảng tin cậy Wilson 95%; chỉ kết luận "thấp hơn / cao hơn" khi cả khoảng nằm hẳn một phía, và đề xuất mức mục tiêu mới (nút áp dụng) nếu thấp hơn. Nhật ký ôn có trường `n` (1 = học mới, 0 = ôn lại).
 - **Nhắc học & mục tiêu tuần** (Thống kê → "Nhắc học & mục tiêu tuần"):
@@ -98,7 +98,7 @@ Mỗi từ có dạng:
 `public_words_original.json` là bản dữ liệu gốc ban đầu, không được app sử dụng.
 
 ## Lưu ý về tiến độ học
-Tiến độ lưu theo tài khoản trên Supabase (bảng `cards`, `reviews`, `user_kv`); trình duyệt chỉ giữ bản sao trong bộ nhớ của tab đang mở.
+Tiến độ lưu theo tài khoản trên Supabase (bảng `cards`, `reviews`, `user_kv`); trên máy (IndexedDB `toeic-outbox`) giữ bản đã được máy chủ xác nhận để mở app nhanh, cùng hàng chờ phần chưa gửi được. Bản trên máy bị xóa khi đăng xuất, bị thiết bị khác chiếm, bị hủy duyệt hoặc phiên hết hạn; hàng chờ chưa gửi thì vẫn giữ để lần đăng nhập sau gửi tiếp.
 Nên dùng **Thống kê → Xuất tiến độ** để có file JSON dự phòng (chứa cả nhật ký ôn và tham số FSRS cá nhân). App nhắc khi quá 7 ngày chưa sao lưu.
 Test không bao giờ gọi Supabase thật: `vite.config.js` xóa cấu hình trong `.env` khi chạy `npm test`.
 

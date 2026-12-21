@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { flushSaves, getSaveState, onSaveState } from "../lib/storageCloud";
+import { flushSaves, getSaveState, onSaveState, pendingKeptOnDevice } from "../lib/storageCloud";
 import { translateAuthError } from "../lib/authErrors";
 import "../styles/auth.css";
 
@@ -27,7 +27,10 @@ export default function AuthPanel() {
     setMsg("");
     try {
       const ok = await flushSaves();
-      if (!ok && !window.confirm("Còn tiến độ chưa lưu được lên máy chủ. Đăng xuất sẽ làm mất phần đó. Vẫn đăng xuất?")) return;
+      const warn = pendingKeptOnDevice()
+        ? "Còn tiến độ chưa lưu được lên máy chủ. Phần đó được giữ trên máy này và sẽ gửi khi bạn đăng nhập lại tại đây. Vẫn đăng xuất?"
+        : "Còn tiến độ chưa lưu được lên máy chủ. Đăng xuất sẽ làm mất phần đó. Vẫn đăng xuất?";
+      if (!ok && !window.confirm(warn)) return;
       await supabase.auth.signOut({ scope: "local" });
     } catch (e) {
       setMsg(translateAuthError(e));
