@@ -193,11 +193,17 @@ export default function AuthGate({ children }) {
 
   if (status === "loading")
     return (
-      <div className="auth-gate">
-        <div className="auth-gate-card auth-loading" role="status" aria-live="polite">
-          <span className="auth-spinner" aria-hidden="true" />
-          <p className="auth-hint">Đang tải dữ liệu của bạn…</p>
-        </div>
+      <div className="auth-boot" role="status" aria-live="polite">
+        <img
+          className="auth-boot-logo"
+          src={`${import.meta.env.BASE_URL}icon-192.png`}
+          width="84"
+          height="84"
+          alt=""
+        />
+        <h1>TOEIC Recall</h1>
+        <p>Đang tải dữ liệu của bạn…</p>
+        <div className="auth-boot-bar" aria-hidden="true"><i /></div>
       </div>
     );
 

@@ -20,13 +20,19 @@ export const startOfDay = (t) => {
 export const swipeAt = () => Math.min(SWIPE_AT, window.innerWidth * 0.22);
 
 export function setMeta(name, content) {
-  let m = document.querySelector(`meta[name="${name}"]`);
-  if (!m) {
-    m = document.createElement("meta");
+  const all = document.querySelectorAll(`meta[name="${name}"]`);
+  if (!all.length) {
+    const m = document.createElement("meta");
     m.name = name;
+    m.content = content;
     document.head.appendChild(m);
+    return;
   }
-  m.content = content;
+  // index.html có thể khai báo nhiều bản theo media (sáng/tối): ghi đè hết, bỏ điều kiện media
+  all.forEach((m) => {
+    m.content = content;
+    m.removeAttribute("media");
+  });
 }
 
 // Khóa trộn ổn định theo id: cùng id luôn ra cùng thứ tự, nhưng các từ liền kề

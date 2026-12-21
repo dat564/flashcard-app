@@ -6,14 +6,15 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1120" media="(prefers-color-scheme: dark)" />
     <title>TOEIC Recall — Flashcards</title>
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="TOEIC Recall" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <!-- Font tải nền, không chặn việc hiển thị app (mất mạng thì dùng font hệ thống) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,6 +70,27 @@
           --s-muted: #9aa0c0;
           --s-accent: #8b82ff;
           --s-track: #2a2f4a;
+        }
+      }
+      /* PWA trên iOS: thanh trạng thái trong suốt, chữ trắng. Giao diện sáng thì lót một dải màu
+         dưới thanh trạng thái để chữ trắng vẫn đọc được. */
+      @media (display-mode: standalone) {
+        html[data-theme="light"] body::before,
+        html:not([data-theme]) body::before {
+          content: "";
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: env(safe-area-inset-top, 0px);
+          background: #4f46e5;
+          z-index: 10000;
+          pointer-events: none;
+        }
+      }
+      @media (display-mode: standalone) and (prefers-color-scheme: dark) {
+        html:not([data-theme]) body::before {
+          display: none;
         }
       }
       #splash.hide {
@@ -168,8 +190,15 @@
       /* Áp giao diện đã lưu ngay từ đầu để màn hình chờ không bị nháy sáng → tối */
       try {
         var t = localStorage.getItem("toeic-recall-theme");
-        if (t === "light" || t === "dark")
+        if (t === "light" || t === "dark") {
           document.documentElement.setAttribute("data-theme", t);
+          /* theme-color khớp giao diện đã lưu ngay từ lúc mở, không đợi React */
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute("content", t === "dark" ? "#0f1120" : "#ffffff");
+            metas[i].removeAttribute("media");
+          }
+        }
       } catch (e) {}
     </script>
   </head>
