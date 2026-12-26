@@ -65,8 +65,9 @@
 .rate:hover { transform: translateY(-3px); }
 .rate.again b { color: var(--again); }
 .rate.again:hover { border-color: var(--again); background: color-mix(in srgb, var(--again) 8%, var(--surface)); }
-.rate.good b { color: var(--good); }
-.rate.good:hover { border-color: var(--good); background: color-mix(in srgb, var(--good) 8%, var(--surface)); }
+/* pha với --ink để chữ sáng hơn trên nền tối, đậm hơn trên nền sáng */
+.rate.good b { color: color-mix(in srgb, var(--easy) 75%, var(--ink)); }
+.rate.good:hover { border-color: var(--easy); background: color-mix(in srgb, var(--easy) 12%, var(--surface)); }
 
 /* start / empty state */
 .start {
@@ -130,7 +131,7 @@
 .typed-fb.ok b { color: var(--easy); }
 .typed-fb.no b { color: var(--again); }
 .rate.suggest { outline: none; }
-.rate.suggest.good { border-color: var(--good); box-shadow: 0 0 0 2px var(--good); }
+.rate.suggest.good { border-color: var(--easy); box-shadow: 0 0 0 2px var(--easy); }
 .rate.suggest.again { border-color: var(--again); box-shadow: 0 0 0 2px var(--again); }
 .type-toggle { align-self: center; flex: none; border: 0; padding: 4px 8px; margin: -8px 0; font-size: 13px; background: transparent; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
 
