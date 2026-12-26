@@ -16,7 +16,6 @@ export default function FlashCard({
   label,
   speak,
   example, // câu ví dụ đang dùng (xoay vòng); mặc định w.example
-  hard, // từ khó: hiện thêm khung trợ giúp ở mặt sau
 }) {
   const ex = example || w.example;
   const sound = <SoundButton onPlay={() => speak(w.word)} />;
@@ -68,7 +67,7 @@ export default function FlashCard({
               <div className="meta">{metaOf(w)}</div>
               <div className="meaning intro-meaning">{w.meaning}</div>
               {ex && <div className="example">{ex}</div>}
-              <WordExtras w={w} example={ex} hard={hard} />
+              <WordExtras w={w} />
               {sound}
             </>
           ) : enVi ? (
@@ -80,7 +79,7 @@ export default function FlashCard({
                 {w.pos ? `  ·  ${w.pos}` : ""}
                 {TOPIC_LABEL[w.t] ? `  ·  ${TOPIC_LABEL[w.t]}` : ""}
               </div>
-              <WordExtras w={w} example={ex} hard={hard} />
+              <WordExtras w={w} />
             </>
           ) : (
             <>
@@ -88,7 +87,7 @@ export default function FlashCard({
               <div className="meta">{metaOf(w)}</div>
               {ex && <div className="example">{ex}</div>}
               {TOPIC_LABEL[w.t] && <div className="meta small">{TOPIC_LABEL[w.t]}</div>}
-              <WordExtras w={w} example={ex} hard={hard} />
+              <WordExtras w={w} />
               {sound}
             </>
           )}

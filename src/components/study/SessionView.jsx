@@ -115,7 +115,6 @@ export default function SessionView({ study, data, speech }) {
                   listen={listen && !intro}
                   intro={intro}
                   example={example}
-                  hard={badge === "hard"}
                   blank={blank}
                   badge={badge}
                   label={label}
