@@ -207,7 +207,7 @@
     line-height: 1.55;
     padding: 12px 14px;
     border-radius: var(--r);
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--back-box);
     font-style: normal;
   }
   .front .example {

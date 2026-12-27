@@ -1,22 +1,30 @@
 /* Biến màu, reset, khung app, thanh điều hướng, vùng nội dung */
 :root {
-  --bg: #f4f5f7;
+  --bg: #f7f8fb;
   --surface: #ffffff;
   --surface-2: #eceef2;
   --ink: #17191f;
   --muted: #5d6472;
   --line: #dfe2e8;
-  --accent: #3f3cc4; /* chữ, viền, biểu tượng */
-  --fill: #3f3cc4; /* nền nút (chữ trắng) */
-  --fill-hover: #3431a8;
-  --accent-soft: #ebebfa;
+  --accent: #4f52e6; /* chữ, viền, biểu tượng */
+  --fill: #5558ee; /* nền nút (chữ trắng) */
+  --fill-hover: #4649dc;
+  --accent-soft: #ecedff;
   --again: #c4323a;
   --hard: #a85a08;
   --good: #3b6df0;
   --easy: #18794e;
   --shadow: 0 1px 2px rgba(23, 25, 31, 0.05), 0 8px 24px -14px rgba(23, 25, 31, 0.18);
   --card-front: #ffffff;
-  --card-back: #2b2a78;
+  /* mặt sau thẻ: giao diện sáng thì nền sáng, chữ đậm */
+  --card-back: #e9ebff;
+  --back-ink: #23264d;
+  --back-muted: #555a80;
+  --back-box: #ffffff;
+  --back-line: #d3d7fb;
+  --extras-bg: #fff3cf;
+  --extras-ink: #7a4d00;
+  --extras-label: #5c4a1e;
   --halo: rgba(255, 255, 255, 0.9);
   /* bo góc: nút nhỏ / nút, ô nhập / thẻ */
   --r-sm: 8px;

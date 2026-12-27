@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111216" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1b1d26" media="(prefers-color-scheme: dark)" />
     <title>TOEIC Recall — Flashcards</title>
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
@@ -33,7 +33,7 @@
         --s-bg2: #eef0ff;
         --s-ink: #171a2e;
         --s-muted: #6a6f8a;
-        --s-accent: #3f3cc4;
+        --s-accent: #5558ee;
         --s-track: #e6e8f2;
         position: fixed;
         inset: 0;
@@ -55,20 +55,20 @@
         transition: opacity 0.35s ease, visibility 0.35s ease;
       }
       html[data-theme="dark"] #splash {
-        --s-bg1: #111216;
+        --s-bg1: #1b1d26;
         --s-bg2: #1b1d3d;
         --s-ink: #eceefb;
         --s-muted: #9aa0c0;
-        --s-accent: #a3a1ff;
+        --s-accent: #b0b1ff;
         --s-track: #2a2f4a;
       }
       @media (prefers-color-scheme: dark) {
         html:not([data-theme="light"]) #splash {
-          --s-bg1: #111216;
+          --s-bg1: #1b1d26;
           --s-bg2: #1b1d3d;
           --s-ink: #eceefb;
           --s-muted: #9aa0c0;
-          --s-accent: #a3a1ff;
+          --s-accent: #b0b1ff;
           --s-track: #2a2f4a;
         }
       }
@@ -83,7 +83,7 @@
           left: 0;
           right: 0;
           height: env(safe-area-inset-top, 0px);
-          background: #3f3cc4;
+          background: #5558ee;
           z-index: 10000;
           pointer-events: none;
         }
@@ -195,7 +195,7 @@
           /* theme-color khớp giao diện đã lưu ngay từ lúc mở, không đợi React */
           var metas = document.querySelectorAll('meta[name="theme-color"]');
           for (var i = 0; i < metas.length; i++) {
-            metas[i].setAttribute("content", t === "dark" ? "#111216" : "#ffffff");
+            metas[i].setAttribute("content", t === "dark" ? "#1b1d26" : "#ffffff");
             metas[i].removeAttribute("media");
           }
         }

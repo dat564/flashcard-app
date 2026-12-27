@@ -1,21 +1,25 @@
 /* Giao diện tối + bộ chọn giao diện */
 :root[data-theme="dark"] {
-  --bg: #111216; --surface: #1a1b21; --surface-2: #24262e;
-  --ink: #eceef2; --muted: #a0a6b3; --line: #30323c;
-  --accent: #a3a1ff; --fill: #5653d6; --fill-hover: #6562e3; --accent-soft: #282849;
+  --bg: #1b1d26; --surface: #262935; --surface-2: #323644;
+  --ink: #eceef2; --muted: #b0b6c5; --line: #3d4252;
+  --accent: #b0b1ff; --fill: #5f61ee; --fill-hover: #6e70f5; --accent-soft: #363a63;
   --again: #ff7b7f; --hard: #f0a93b; --good: #8aa4ff; --easy: #4cc38a;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-  --card-front: #1a1b21; --card-back: #2b2a63; --halo: rgba(17, 18, 22, 0.9);
+  --card-front: #262935; --card-back: #4547b8; --halo: rgba(27, 29, 38, 0.9);
+  --back-ink: #ffffff; --back-muted: rgba(255, 255, 255, 0.85); --back-box: rgba(255, 255, 255, 0.16); --back-line: rgba(255, 255, 255, 0.28);
+  --extras-bg: rgba(0, 0, 0, 0.24); --extras-ink: #ffe08a; --extras-label: #ffffff;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-  --bg: #111216; --surface: #1a1b21; --surface-2: #24262e;
-    --ink: #eceef2; --muted: #a0a6b3; --line: #30323c;
-    --accent: #a3a1ff; --fill: #5653d6; --fill-hover: #6562e3; --accent-soft: #282849;
+  --bg: #1b1d26; --surface: #262935; --surface-2: #323644;
+    --ink: #eceef2; --muted: #b0b6c5; --line: #3d4252;
+    --accent: #b0b1ff; --fill: #5f61ee; --fill-hover: #6e70f5; --accent-soft: #363a63;
     --again: #ff7b7f; --hard: #f0a93b; --good: #8aa4ff; --easy: #4cc38a;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
-    --card-front: #1a1b21; --card-back: #2b2a63; --halo: rgba(17, 18, 22, 0.9);
+    --card-front: #262935; --card-back: #4547b8; --halo: rgba(27, 29, 38, 0.9);
+  --back-ink: #ffffff; --back-muted: rgba(255, 255, 255, 0.85); --back-box: rgba(255, 255, 255, 0.16); --back-line: rgba(255, 255, 255, 0.28);
+  --extras-bg: rgba(0, 0, 0, 0.24); --extras-ink: #ffe08a; --extras-label: #ffffff;
     color-scheme: dark;
   }
 }

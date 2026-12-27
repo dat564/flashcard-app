@@ -26,13 +26,13 @@
   border-radius: var(--r-lg);
   text-align: left;
   color: #fff;
-  background: var(--card-back);
+  background: var(--fill);
 }
 .home-today:active { background: var(--fill-hover); }
 .home-today-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .home-nums { display: flex; gap: 32px; }
 .home-nums strong { display: block; font-size: 44px; line-height: 1; letter-spacing: -0.03em; }
-.home-nums span { display: block; margin-top: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.82); }
+.home-nums span { display: block; margin-top: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.92); }
 .home-done { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.45; }
 .home-done > svg { flex: none; }
 .home-go {
@@ -43,11 +43,11 @@
   padding: 12px 16px;
   border-radius: var(--r);
   background: #fff;
-  color: #2b2a78;
+  color: #4649dc;
   font-size: 15px;
   font-weight: 700;
 }
-.home-prog small { display: block; margin-top: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.82); }
+.home-prog small { display: block; margin-top: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.92); }
 .home-bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); overflow: hidden; }
 .home-bar i { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: #fff; }
 

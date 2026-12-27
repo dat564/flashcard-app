@@ -27,19 +27,19 @@
   box-shadow: var(--shadow);
 }
 .face.front { background: var(--card-front); border: 1px solid var(--line); }
-.face.back { background: var(--card-back); color: #fff; transform: rotateY(180deg); }
+.face.back { background: var(--card-back); color: var(--back-ink); border: 1px solid var(--back-line); transform: rotateY(180deg); }
 .badge { position: absolute; top: 22px; left: 24px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; }
 .front .badge.new { background: var(--accent-soft); color: var(--accent); }
 .front .badge.review { background: rgba(30, 165, 111, 0.14); color: var(--easy); }
-.back .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.back .badge { background: var(--back-box); color: var(--back-ink); }
 
 .word { font-size: clamp(44px, 9vw, 88px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; overflow-wrap: anywhere; }
 .word.vi { font-size: clamp(32px, 6vw, 56px); letter-spacing: -0.02em; line-height: 1.2; }
 .meta { font-size: 18px; color: var(--muted); font-weight: 500; white-space: pre; }
-.back .meta { color: rgba(255, 255, 255, 0.78); }
+.back .meta { color: var(--back-muted); }
 .meta.small { font-size: 15px; margin-top: 4px; }
 .meaning { font-size: clamp(30px, 5.5vw, 52px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-.example { font-size: 18px; line-height: 1.6; max-width: 560px; color: rgba(255, 255, 255, 0.88); }
+.example { font-size: 18px; line-height: 1.6; max-width: 560px; color: var(--back-ink); }
 .front .example { color: var(--muted); }
 .sound {
   white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
@@ -47,7 +47,7 @@
   border: 1px solid var(--line); background: var(--surface);
   color: var(--accent); font-weight: 600; font-size: 14px;
 }
-.back .sound { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.back .sound { background: var(--back-box); color: var(--back-ink); border-color: var(--back-line); }
 .sound:hover { border-color: var(--accent); }
 .flip-hint { position: absolute; bottom: 22px; font-size: 13px; color: var(--muted); opacity: 0.8; }
 
@@ -143,10 +143,10 @@
 .extras {
   margin-top: 10px; padding: 12px 20px; max-width: 560px; border-radius: var(--r);
   display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
-  background: rgba(0, 0, 0, 0.2); color: #ffe08a; font-size: 16px; line-height: 1.4;
+  background: var(--extras-bg); color: var(--extras-ink); font-size: 16px; line-height: 1.4;
 }
 .extras b { font-size: 19px; font-weight: 700; }
-.extras-label { color: #fff; font-size: 13px; font-weight: 600; }
+.extras-label { color: var(--extras-label); font-size: 13px; font-weight: 600; }
 /* mặt sau có thêm khung mở rộng: cho cuộn thay vì tràn khỏi thẻ */
 .face.back { overflow-y: auto; justify-content: safe center; }
 
@@ -168,9 +168,9 @@
   .flip .example { font-size: 15px; }
 }
 /* vẫn phải cuộn (mặt sau có khung mở rộng): thanh cuộn mảnh cùng tông thẻ, không dùng thanh xám mặc định */
-.face { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+.face { scrollbar-width: thin; scrollbar-color: var(--back-line) transparent; }
 .face.front { scrollbar-color: var(--line) transparent; }
 .face::-webkit-scrollbar { width: 6px; }
 .face::-webkit-scrollbar-track { background: transparent; }
-.face::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 99px; }
+.face::-webkit-scrollbar-thumb { background: var(--back-line); border-radius: 99px; }
 .face.front::-webkit-scrollbar-thumb { background: var(--line); }
