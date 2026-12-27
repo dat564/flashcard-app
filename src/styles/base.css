@@ -1,23 +1,27 @@
 /* Biến màu, reset, khung app, thanh điều hướng, vùng nội dung */
 :root {
-  --bg: #f4f6fb;
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --surface-2: #f1f4f9;
-  --ink: #20283b;
-  --muted: #68748a;
-  --line: #e2e7f0;
-  --accent: #5964d8;
-  --accent-2: #7882eb;
-  --accent-soft: #eef0ff;
-  --again: #e5484d;
-  --hard: #e8890c;
+  --surface-2: #eceef2;
+  --ink: #17191f;
+  --muted: #5d6472;
+  --line: #dfe2e8;
+  --accent: #3f3cc4; /* chữ, viền, biểu tượng */
+  --fill: #3f3cc4; /* nền nút (chữ trắng) */
+  --fill-hover: #3431a8;
+  --accent-soft: #ebebfa;
+  --again: #c4323a;
+  --hard: #a85a08;
   --good: #3b6df0;
-  --easy: #1ea56f;
-  --shadow: 0 1px 2px rgba(31, 43, 67, 0.035),
-    0 16px 40px -18px rgba(31, 43, 67, 0.16);
+  --easy: #18794e;
+  --shadow: 0 1px 2px rgba(23, 25, 31, 0.05), 0 8px 24px -14px rgba(23, 25, 31, 0.18);
   --card-front: #ffffff;
-  --card-back: linear-gradient(155deg, #4f46e5 0%, #6d63f5 100%);
+  --card-back: #2b2a78;
   --halo: rgba(255, 255, 255, 0.9);
+  /* bo góc: nút nhỏ / nút, ô nhập / thẻ */
+  --r-sm: 8px;
+  --r: 10px;
+  --r-lg: 14px;
   color-scheme: light;
 }
 
@@ -30,6 +34,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 button, input, select { font: inherit; color: inherit; }
@@ -58,24 +63,24 @@ kbd {
   position: sticky; top: 0; z-index: 20;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   padding: 14px 28px;
-  background: var(--bg);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 10px; padding: 15px !important; font-size: 17px; letter-spacing: -0.01em; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: -0.01em; }
 .logo {
-  width: 34px; height: 34px; border-radius: 11px;
+  width: 34px; height: 34px; border-radius: var(--r);
   display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background: var(--fill);
 }
-.tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; }
+.tabs { display: flex; gap: 4px; }
 .tabs button {
   display: flex; align-items: center; gap: 7px;
-  border: 0; background: transparent; padding: 8px 16px; border-radius: 999px;
+  border: 0; background: transparent; padding: 9px 16px; border-radius: var(--r-sm);
   font-weight: 600; font-size: 14px; color: var(--muted);
   transition: background 0.15s, color 0.15s;
 }
-.tabs button:hover { color: var(--ink); }
-.tabs button.on { background: var(--accent); color: #fff; }
+.tabs button:hover { color: var(--ink); background: var(--surface-2); }
+.tabs button.on { background: var(--accent-soft); color: var(--accent); }
 .nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -86,12 +91,12 @@ kbd {
 .chip.btn:hover { border-color: var(--accent); }
 .icon-btn {
   width: 38px; height: 38px; display: grid; place-items: center;
-  border-radius: 12px; border: 1px solid var(--line);
+  border-radius: var(--r); border: 1px solid var(--line);
   background: var(--surface); color: var(--muted);
   transition: color 0.15s, border-color 0.15s;
 }
 .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
-.icon-btn.sm { width: 32px; height: 32px; border-radius: 10px; }
+.icon-btn.sm { width: 32px; height: 32px; border-radius: var(--r-sm); }
 
 .main {
   flex: 1; width: 100%;

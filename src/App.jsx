@@ -123,8 +123,8 @@ export default function App() {
       />
       {subPage && (
         <div className="subbar">
-          <button onClick={() => setTab("home")}>
-            <ArrowLeft size={18} /> Trang chủ
+          <button onClick={() => setTab("home")} aria-label="Về trang chủ">
+            <ArrowLeft size={22} />
           </button>
           <b>{SUB_TITLES[tab]}</b>
         </div>

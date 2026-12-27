@@ -45,5 +45,6 @@
 
 .link-btn {
   display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
-  color: var(--accent); font-weight: 600; font-size: 14px; margin-top: 6px; text-decoration: underline;
+  color: var(--accent); font-weight: 600; font-size: 14px; padding: 0; cursor: pointer;
 }
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }

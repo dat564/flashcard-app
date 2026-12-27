@@ -1,11 +1,11 @@
 /* Chọn bộ từ, khối hero, danh sách riêng, cài đặt giọng đọc */
-.deck-select { position: relative; flex: none; width: 100%; max-width: 380px; margin: 0 auto 14px; }
+.deck-select { position: relative; flex: none; width: 100%; max-width: 300px; }
 .deck-select select {
   appearance: none; -webkit-appearance: none;
-  width: 100%; height: 48px; padding: 0 46px 0 18px; border-radius: 16px;
-  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
-  font-weight: 700; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
-  box-shadow: 0 8px 22px -14px rgba(23, 26, 46, 0.35); transition: border-color 0.15s;
+  width: 100%; height: 44px; padding: 0 42px 0 14px; border-radius: var(--r);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-weight: 600; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+  transition: border-color 0.15s;
 }
 .deck-select select:hover, .deck-select select:focus, .deck-select select:focus-visible { border-color: var(--accent); outline: none; }
 .deck-select option { background: var(--surface); color: var(--ink); padding: 10px 14px; font-weight: 600; }
@@ -18,10 +18,10 @@
   .deck-select select::picker-icon { display: none; }
   .deck-select select::picker(select) {
     box-sizing: border-box; width: anchor-size(width); margin-top: 8px; padding: 6px;
-    border: 1px solid var(--line); border-radius: 18px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
     box-shadow: 0 18px 40px -16px rgba(23, 26, 46, 0.35); max-height: 50vh;
   }
-  .deck-select option { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; cursor: pointer; transition: background 0.12s; }
+  .deck-select option { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: var(--r); font-size: 14.5px; cursor: pointer; transition: background 0.12s; }
   .deck-select option:hover, .deck-select option:focus-visible { background: var(--accent-soft); outline: none; }
   .deck-select option:checked { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
   .deck-select option::checkmark { order: 1; margin-left: auto; color: var(--accent); }
@@ -29,30 +29,24 @@
 }
 .deck-select svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--accent); pointer-events: none; }
 
-/* logo + tên app ở đầu tab Học (chỉ mobile) */
-.start-brand { display: none; }
-
-/* ---------- khối chính của màn hình bắt đầu ---------- */
+/* ---------- khối số liệu (màn nghỉ giữa phiên) ---------- */
 .hero { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
-.hero-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 360px; }
-.hero-nums div {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px;
-  border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
-}
-.hero-nums strong { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; color: var(--accent); }
-.hero-nums span { font-size: 12.5px; color: var(--muted); }
+.hero-nums { display: flex; gap: 40px; }
+.hero-nums div { display: flex; flex-direction: column; gap: 2px; }
+.hero-nums strong { font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
+.hero-nums span { font-size: 14px; color: var(--muted); }
 
 /* ---------- danh sách riêng ---------- */
 .dropzone {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  padding: 34px 20px; border: 2px dashed var(--line); border-radius: 22px;
+  padding: 34px 20px; border: 2px dashed var(--line); border-radius: var(--r-lg);
   background: var(--surface-2); color: var(--accent); cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 }
 .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
 .dropzone b { color: var(--ink); font-size: 16px; }
 .dropzone span { color: var(--muted); font-size: 13.5px; max-width: 560px; line-height: 1.5; }
-.list-card { margin-top: 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.list-card { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
 .list-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; flex-wrap: wrap; }
 .list-head b { display: block; font-size: 16px; }
 .list-head small { color: var(--muted); font-size: 13px; }
@@ -62,8 +56,7 @@
 /* ---------- cài đặt giọng đọc ---------- */
 .panel.wide { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--muted); margin: 12px 0; }
-.field select { height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
-.solid { padding: 12px 22px; border: 0; border-radius: 14px; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.solid { padding: 12px 22px; border: 0; border-radius: var(--r); font-weight: 700; font-size: 14px; color: #fff; background: var(--fill); }
 .solid:disabled { opacity: 0.6; }
 @media (max-width: 760px) {
   .glow { width: 34vw; }
@@ -73,18 +66,11 @@
 }
 
 /* Nhịp học theo ngày thi */
-.pace-box { margin: .75rem 0; padding: .7rem .9rem; border-radius: 12px; background: var(--card-alt, rgba(99,102,241,.08)); font-size: .92rem; line-height: 1.45; }
-.pace-box .link-btn { display: block; margin-top: .35rem; }
 .plan-line { margin: .6rem 0; font-weight: 500; line-height: 1.45; }
 .check-row { display: flex; gap: .5rem; align-items: flex-start; line-height: 1.4; }
 
 /* Bản đồ chinh phục: quả địa cầu */
 .globe-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin: 8px 0; }
-.panel.wide.conquest {
-  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface-2) 62%, var(--surface)));
-  border-color: color-mix(in srgb, var(--accent) 13%, var(--line));
-  box-shadow: var(--shadow);
-}
 .conquest > h3 { color: var(--ink); }
 .conquest > h3 svg { color: var(--accent); }
 .conquest > .plan-line { color: var(--muted); }
@@ -111,6 +97,6 @@
 .spin-btn:hover { border-color: var(--accent); }
 .region-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0; }
 .region-chip { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; }
-.region-chip span { color: #d98a00; font-size: 11px; letter-spacing: 1px; }
+.region-chip span { color: #d98a00; font-size: 12px; letter-spacing: 1px; }
 .region-chip.on { border-color: var(--accent); background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, var(--surface))); color: var(--accent); }
 .region-chip.s3:not(.on) { border-color: var(--good, #22a06b); }

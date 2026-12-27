@@ -9,7 +9,7 @@
   display: grid;
   gap: 4px;
   padding: 8px;
-  border-radius: 22px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
@@ -22,7 +22,7 @@
   width: 100%;
   padding: 12px 14px;
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--r);
   background: transparent;
   color: var(--ink);
   text-align: left;
@@ -65,9 +65,9 @@
     padding: 8px 18px;
   }
   .more-sheet {
-    top: 62px;
+    top: 54px;
     left: 50%;
-    margin-left: -170px;
+    margin-left: -111px; /* mép phải thẳng với nút "Thêm" */
     width: 340px;
   }
 }

@@ -76,7 +76,7 @@ export default function ExamGoal({ progress, setProgress, data, newLimit, setNew
       {data.isMain && (
         <p className="muted">
           Chưa học:{" "}
-          {counts.map(([p, n]) => `${n} ${PRIORITY_LABEL[p].toLowerCase()}`).join(" · ")}. Thứ tự học từ
+          {counts.map(([p, n]) => `${n} ${PRIORITY_LABEL[p].toLowerCase().replace("toeic", "TOEIC")}`).join(" · ")}. Thứ tự học từ
           mới mặc định là "Ưu tiên TOEIC".
         </p>
       )}

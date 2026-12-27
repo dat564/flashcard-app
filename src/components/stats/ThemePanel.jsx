@@ -9,7 +9,7 @@ const OPTIONS = [
 export default function ThemePanel({ theme, setTheme, pwa }) {
   const { installed, installEvt, isIOS, installApp } = pwa;
   return (
-    <div className="panel wide">
+    <div className="panel">
       <h3>Giao diện</h3>
       <div className="seg">
         {OPTIONS.map(([k, label, Icon]) => (

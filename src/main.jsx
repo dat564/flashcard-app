@@ -1,6 +1,5 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "./styles.css";
 import { loadWords } from "./lib/words";
 import { initStorage } from "./lib/storage";
 import { requestPersistence } from "./lib/persist";

@@ -1,9 +1,3 @@
-/* Các khung cài đặt luôn lấy màu nền theo giao diện (phòng khi có CSS khác đặt .panel màu trắng) */
-.panel {
-  background: var(--surface) !important;
-  color: var(--ink);
-}
-
 /* Sửa lệch/tràn ngang ở trang Thống kê trên mobile:
    cột lưới "1fr" không co nhỏ hơn nội dung nên đẩy khung ra ngoài; minmax(0, 1fr) cho phép co lại. */
 .panels,

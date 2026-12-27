@@ -15,20 +15,19 @@ body { overscroll-behavior-x: none; -webkit-tap-highlight-color: transparent; }
   .study { gap: 16px; padding-top: 0; }
   .session-bar { gap: 8px; }
   .count { min-width: 44px; }
-  .flip { height: clamp(320px, 56dvh, 460px); border-radius: 26px; }
-  .face { border-radius: 26px; padding: 48px 20px 52px; gap: 10px; }
+  .flip { height: clamp(320px, 56dvh, 460px); border-radius: var(--r-lg); }
+  .face { border-radius: var(--r-lg); padding: 48px 20px 52px; gap: 10px; }
   .badge { top: 16px; left: 18px; }
   .word { font-size: clamp(38px, 12vw, 60px); }
   .word.vi { font-size: clamp(28px, 8vw, 40px); }
   .meaning { font-size: clamp(26px, 8vw, 38px); }
   .meta { font-size: 16px; }
   .example { font-size: 16px; }
-  .rate { padding: 16px 8px 14px; border-radius: 16px; }
+  .rate { padding: 16px 8px 14px; border-radius: var(--r); }
   .rate b { font-size: 16px; }
   .gesture-hint { font-size: 12.5px; }
-  .start { padding: 36px 18px 24px; border-radius: 26px; }
+  .start { padding: 36px 18px 24px; border-radius: var(--r-lg); }
   .start h2 { font-size: 26px; }
-  .mini-stats { gap: 18px; flex-wrap: wrap; justify-content: center; }
   .toast { width: calc(100% - 28px); justify-content: space-between; bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (hover: none) { .kb-hint { display: none; } }

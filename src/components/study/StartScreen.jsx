@@ -1,13 +1,14 @@
 import {
-  Brain,
-  Check,
   ChevronDown,
+  ChevronRight,
+  Globe,
   Library,
   Pencil,
   Plus,
   RotateCcw,
   Shuffle,
   Target,
+  TriangleAlert,
   Undo2,
 } from "lucide-react";
 import { PRACTICE_MAX } from "../../lib/constants";
@@ -36,7 +37,6 @@ export default function StartScreen({
     isMain,
     deck,
     todayStats,
-    dueCount,
     reviewCount,
     deferredCount,
     newPaused,
@@ -59,7 +59,7 @@ export default function StartScreen({
     todayNew.length > 0
       ? [1, 2, 3]
           .filter((p) => pCount[p] > 0)
-          .map((p) => `${pCount[p]} ${PRIORITY_LABEL[p].toLowerCase()}`)
+          .map((p) => `${pCount[p]} ${PRIORITY_LABEL[p].toLowerCase().replace("toeic", "TOEIC")}`)
           .join(" · ")
       : "";
   // Nhịp học theo ngày thi
@@ -69,203 +69,207 @@ export default function StartScreen({
     : null;
   const paceN = pace ? Math.min(100, Math.max(5, pace.perDay)) : 0;
 
+  const newCount = Math.min(remainingNew, newWords.length);
+  const learnedPct = deck.length ? Math.round((deckLearned / deck.length) * 100) : 0;
+
+  // Mở Thống kê & cài đặt và cuộn tới đúng nhóm (id đặt trong StatsTab)
+  const openStats = (id) => {
+    setTab("stats");
+    setTimeout(() => document.getElementById(id)?.scrollIntoView?.(), 80);
+  };
+
+  // Các kiểu luyện tập: [khóa, biểu tượng, tên, mô tả, hành động]
+  const practice = [
+    nothingDue &&
+      newWords.length > 0 && [
+        "more",
+        Plus,
+        `Học thêm ${Math.min(newLimit, newWords.length)} từ mới`,
+        "Được tính vào lịch ôn",
+        () => study.startStudy("more"),
+      ],
+    blankPool.length > 0 && [
+      "quiz",
+      Pencil,
+      "Điền từ vào câu",
+      "Trắc nghiệm kiểu Part 5",
+      quizApi.startQuiz,
+    ],
+    hardIds.length > 0 && [
+      "hard",
+      Target,
+      `Ôn ${hardIds.length} từ khó`,
+      "Những từ bạn hay quên",
+      () => study.startStudy("hard"),
+    ],
+    lastIds.length > 0 && [
+      "last",
+      RotateCcw,
+      "Học lại phiên vừa rồi",
+      `${lastIds.length} thẻ`,
+      () => study.startStudy("last"),
+    ],
+    practiceCount > 0 && [
+      "learned",
+      Shuffle,
+      "Ôn ngẫu nhiên",
+      `${Math.min(PRACTICE_MAX, practiceCount)} từ đã học`,
+      () => study.startStudy("learned"),
+    ],
+    !isMain && [
+      "all",
+      Library,
+      "Ôn lại cả danh sách",
+      `${deck.length} từ`,
+      () => study.startStudy("all"),
+    ],
+    isMain && [
+      "map",
+      Globe,
+      "Bản đồ chinh phục",
+      "Xem chủ đề nào còn yếu",
+      () => openStats("s-progress"),
+    ],
+  ].filter(Boolean);
+
   return (
-    <div className="start">
-      <div className="start-brand">
-        <span className="logo">
-          <Brain size={20} />
-        </span>
-        <b>TOEIC Recall</b>
-      </div>
-
-      <div className="deck-select">
-        <select
-          aria-label="Chọn bộ từ"
-          value={deckId}
-          onChange={(e) =>
-            e.target.value === "__add__"
-              ? setTab("mine")
-              : chooseDeck(e.target.value)
-          }
-        >
-          <option value="main">Kho chung · {words.length} từ</option>
-          {lists.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name} · {l.words.length} từ
-            </option>
-          ))}
-          <option value="__add__">＋ Thêm danh sách mới…</option>
-        </select>
-        <ChevronDown size={18} />
-      </div>
-
-      <div className="hero">
-        <div className="start-icon">
-          <Check size={30} />
+    <div className="desk">
+      <header className="desk-head">
+        <h1>{nothingDue ? "Hôm nay bạn đã xong" : "Sẵn sàng học chưa?"}</h1>
+        <div className="deck-select">
+          <select
+            aria-label="Chọn bộ từ"
+            value={deckId}
+            onChange={(e) =>
+              e.target.value === "__add__"
+                ? setTab("mine")
+                : chooseDeck(e.target.value)
+            }
+          >
+            <option value="main">Kho chung · {words.length} từ</option>
+            {lists.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name} · {l.words.length} từ
+              </option>
+            ))}
+            <option value="__add__">＋ Thêm danh sách mới…</option>
+          </select>
+          <ChevronDown size={18} />
         </div>
-        <h2>{nothingDue ? "Hôm nay bạn đã xong!" : "Sẵn sàng học chưa?"}</h2>
-        {nothingDue ? (
-          <p>
-            Không còn thẻ nào cần ôn hôm nay. Quay lại ngày mai để ôn tiếp, hoặc học
-            thêm ngay bên dưới nếu bạn còn hứng.
-          </p>
-        ) : (
-          <div className="hero-nums">
-            <div>
-              <strong>{reviewCount}</strong>
-              <span>thẻ đến hạn</span>
+      </header>
+
+      <div className="desk-grid">
+        <div className="desk-col">
+          <div className="today-card">
+            <div className="today-top">
+              {nothingDue ? (
+                <p className="today-done">
+                  Không còn thẻ nào cần ôn hôm nay. Mai quay lại ôn tiếp, hoặc học thêm ở mục Luyện tập bên dưới.
+                </p>
+              ) : (
+                <>
+                  <div className="hero-nums">
+                    <div>
+                      <strong>{reviewCount}</strong>
+                      <span>thẻ đến hạn</span>
+                    </div>
+                    <div>
+                      <strong>{newCount}</strong>
+                      <span>từ mới</span>
+                    </div>
+                  </div>
+                  <button className="primary" onClick={() => study.startStudy()}>
+                    Bắt đầu học
+                  </button>
+                </>
+              )}
             </div>
-            <div>
-              <strong>{Math.min(remainingNew, newWords.length)}</strong>
-              <span>từ mới</span>
+            {deferredCount > 0 && (
+              <p>Còn {deferredCount} thẻ đến hạn được để sang ngày mai (giới hạn ôn mỗi ngày).</p>
+            )}
+            {newPaused && (
+              <p>Đang tạm dừng từ mới vì thẻ ôn đang dồn nhiều. Ôn bớt rồi từ mới sẽ tự bật lại.</p>
+            )}
+            {isMain && todayNewBreakdown && <p>Từ mới hôm nay: {todayNewBreakdown}</p>}
+            {undo && (
+              <p>
+                <button className="link-btn" onClick={study.undoLast}>
+                  <Undo2 size={14} /> Hoàn tác thẻ vừa rồi
+                </button>
+              </p>
+            )}
+            <div className="today-prog">
+              <div>
+                <span>
+                  Đã làm quen <b>{deckLearned}</b>/{deck.length} từ
+                </span>
+                <span>
+                  Đã ôn hôm nay: <b>{todayStats.reviewed || 0}</b>
+                </span>
+              </div>
+              <div className="track">
+                <i style={{ width: `${learnedPct}%` }} />
+              </div>
             </div>
           </div>
-        )}
-        {deferredCount > 0 && (
-          <p className="muted hero-sub">
-            Còn {deferredCount} thẻ đến hạn được để sang ngày mai (giới hạn ôn mỗi ngày).
-          </p>
-        )}
-        {newPaused && (
-          <p className="muted hero-sub">
-            Đang tạm dừng từ mới vì thẻ ôn đang dồn nhiều. Ôn bớt rồi từ mới sẽ tự bật lại.
-          </p>
-        )}
-        {isMain && todayNewBreakdown && (
-          <p className="muted hero-sub">
-            Từ mới hôm nay: {todayNewBreakdown}
-          </p>
-        )}
-        <button
-          className="primary"
-          onClick={() => study.startStudy()}
-          disabled={nothingDue}
-        >
-          {nothingDue ? "Đã hoàn thành" : "Bắt đầu học"}
-        </button>
-      </div>
 
-      {isMain && pace && pace.status !== "past" && (
-        <div className="pace-box">
-          <b>Kế hoạch thi:</b> {paceText(pace, goalTier)}
-          {pace.perDay > 0 && paceN !== newLimit && applyPace && (
-            <button className="link-btn" onClick={() => applyPace(paceN)}>
-              Đặt {paceN} từ mới/ngày
-            </button>
+          {practice.length > 0 && (
+            <div>
+              <h2>Luyện tập</h2>
+              <div className="plist">
+                {practice.map(([key, Icon, label, desc, onClick]) => (
+                  <button key={key} onClick={onClick}>
+                    <Icon size={20} />
+                    <span>
+                      <b>{label}</b>
+                      <small>{desc}</small>
+                    </span>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </div>
+              <p className="desk-note">
+                Học thêm từ mới được tính vào lịch ôn; các kiểu ôn lại thẻ ở đây chỉ để luyện, không đổi lịch.
+              </p>
+            </div>
           )}
         </div>
-      )}
-      {isMain && (!pace || pace.status === "past") && (
-        <button className="link-btn" onClick={() => setTab("stats")}>
-          Đặt ngày thi để app tính số từ mới mỗi ngày →
-        </button>
-      )}
 
-      {isMain && (
-        <button className="link-btn" onClick={() => setTab("stats")}>
-          Bản đồ chinh phục: xem chủ đề nào còn yếu →
-        </button>
-      )}
-
-      {week && <WeekStrip week={week} />}
-
-      {backupStale && (
-        <button className="backup-nag" onClick={() => setTab("stats")}>
-          ⚠ Bạn chưa sao lưu tiến độ trong 7 ngày qua. Bấm để sao lưu.
-        </button>
-      )}
-
-      {blankPool.length > 0 && (
-        <button className="mode-btn" onClick={quizApi.startQuiz}>
-          <Pencil size={16} /> Điền từ vào câu (kiểu Part 5)
-        </button>
-      )}
-
-      {((nothingDue && newWords.length > 0) ||
-        lastIds.length > 0 ||
-        practiceCount > 0 ||
-        !isMain) && (
-        <div className="more-box">
-          <div className="more-title">
-            {nothingDue ? "Muốn học thêm?" : "Hoặc luyện tập thêm"}
-          </div>
-          <div className="more-actions">
-            {nothingDue && newWords.length > 0 && (
-              <button
-                className="more-btn strong"
-                onClick={() => study.startStudy("more")}
-              >
-                <Plus size={16} /> Học thêm {Math.min(newLimit, newWords.length)}{" "}
-                từ mới
-              </button>
-            )}
-            {hardIds.length > 0 && (
-              <button
-                className="more-btn hard"
-                onClick={() => study.startStudy("hard")}
-              >
-                <Target size={15} /> Ôn {hardIds.length} từ khó
-              </button>
-            )}
-            {lastIds.length > 0 && (
-              <button
-                className="more-btn"
-                onClick={() => study.startStudy("last")}
-              >
-                <RotateCcw size={15} /> Học lại phiên vừa rồi · {lastIds.length}{" "}
-                thẻ
-              </button>
-            )}
-            {practiceCount > 0 && (
-              <button
-                className="more-btn"
-                onClick={() => study.startStudy("learned")}
-              >
-                <Shuffle size={15} /> Ôn ngẫu nhiên{" "}
-                {Math.min(PRACTICE_MAX, practiceCount)} từ đã học
-              </button>
-            )}
-            {!isMain && (
-              <button
-                className="more-btn"
-                onClick={() => study.startStudy("all")}
-              >
-                <Library size={15} /> Ôn lại cả danh sách · {deck.length} từ
-              </button>
-            )}
-          </div>
-          <div className="more-note">
-            “Học thêm từ mới” được tính vào lịch ôn. Các chế độ còn lại chỉ để
-            luyện tập, không làm thay đổi lịch ôn.
-          </div>
-        </div>
-      )}
-
-      {undo && (
-        <button className="link-btn" onClick={study.undoLast}>
-          <Undo2 size={14} /> Hoàn tác thẻ vừa rồi
-        </button>
-      )}
-
-      <div className="mini-stats">
-        <div>
-          <strong>{streak.cur}</strong>
-          <span>Ngày liên tiếp</span>
-        </div>
-        <div>
-          <strong>{dueCount}</strong>
-          <span>Đến hạn</span>
-        </div>
-        <div>
-          <strong>{todayStats.reviewed || 0}</strong>
-          <span>Đã ôn hôm nay</span>
-        </div>
-        <div>
-          <strong>
-            {deckLearned}/{deck.length}
-          </strong>
-          <span>Đã làm quen</span>
-        </div>
+        <aside className="desk-col">
+          {week && <WeekStrip week={week} streak={streak.cur} />}
+          {isMain && (
+            <div className="plan">
+              <b>Kế hoạch thi</b>
+              {pace && pace.status !== "past" ? (
+                <>
+                  {paceText(pace, goalTier)}
+                  {pace.perDay > 0 && paceN !== newLimit && applyPace && (
+                    <div>
+                      <button className="link-btn" onClick={() => applyPace(paceN)}>
+                        Đặt {paceN} từ mới/ngày
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  Đặt ngày thi để app tính số từ mới nên học mỗi ngày.
+                  <div>
+                    <button className="link-btn" onClick={() => openStats("s-plan")}>
+                      Đặt ngày thi
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {backupStale && (
+            <button className="backup-nag" onClick={() => openStats("s-data")}>
+              <TriangleAlert size={18} />
+              Bạn chưa sao lưu tiến độ trong 7 ngày qua. Bấm để sao lưu.
+            </button>
+          )}
+        </aside>
       </div>
     </div>
   );

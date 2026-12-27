@@ -255,7 +255,7 @@ export default function ExamTab({ active, progress, setProgress, speech, setToas
         <button className="primary" disabled={!data.units.length} onClick={startMini}>
           <Timer size={16} /> Thi thử mini
         </button>
-        <button className="more" disabled={!mistakeCount} onClick={startReview}>
+        <button className="secondary" disabled={!mistakeCount} onClick={startReview}>
           <RotateCcw size={16} /> Ôn câu sai{mistakeCount ? ` (${mistakeCount})` : ""}
         </button>
       </div>

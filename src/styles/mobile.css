@@ -10,7 +10,7 @@
     display: block;
     padding: 6px;
     border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-    border-radius: 26px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--bg) 62%, transparent);
     -webkit-backdrop-filter: blur(22px) saturate(180%);
     backdrop-filter: blur(22px) saturate(180%);
@@ -29,10 +29,6 @@
   .nav .nav-right {
     display: none !important;
   }
-  /* bỏ biểu tượng tròn (dấu tick xanh) ở đầu thẻ bắt đầu học */
-  .start-icon {
-    display: none;
-  }
 
   .tabs {
     display: grid;
@@ -49,7 +45,7 @@
     justify-content: center;
     gap: 3px;
     padding: 8px 4px 7px;
-    border-radius: 20px;
+    border-radius: var(--r-lg);
     font-size: 11px;
     font-weight: 600;
     line-height: 1.1;
@@ -162,7 +158,7 @@
   }
   .flip {
     height: 100%;
-    border-radius: 28px;
+    border-radius: var(--r-lg);
   }
   .actions {
     flex: none;
@@ -177,39 +173,11 @@
 
   /* THẺ ĐẸP HƠN */
   .face {
-    border-radius: 28px;
+    border-radius: var(--r-lg);
     padding: 56px 22px 52px;
     gap: 10px;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgba(23, 26, 46, 0.05),
-      0 22px 44px -22px rgba(23, 26, 46, 0.35);
-  }
-  .face::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      120% 55% at 100% 0%,
-      color-mix(in srgb, var(--accent) 14%, transparent),
-      transparent 62%
-    );
-  }
-  .face.back::before {
-    background: radial-gradient(
-      120% 55% at 100% 0%,
-      rgba(255, 255, 255, 0.22),
-      transparent 62%
-    );
-  }
-  .face.front {
-    background: linear-gradient(
-      180deg,
-      var(--card-front) 0%,
-      color-mix(in srgb, var(--accent) 4%, var(--card-front)) 100%
-    );
-    border-color: color-mix(in srgb, var(--accent) 14%, var(--line));
+    box-shadow: var(--shadow);
   }
   .face > :not(.badge):not(.flip-hint) {
     position: relative;
@@ -238,7 +206,7 @@
     font-size: 15px;
     line-height: 1.55;
     padding: 12px 14px;
-    border-radius: 14px;
+    border-radius: var(--r);
     background: rgba(255, 255, 255, 0.12);
     font-style: normal;
   }
@@ -247,15 +215,10 @@
   }
   .sound {
     margin-top: 10px;
-    padding: 9px 16px;
-    font-size: 13.5px;
-    box-shadow: 0 6px 16px -10px rgba(23, 26, 46, 0.35);
   }
   .flip-hint {
     bottom: 16px;
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   /* NÚT CHẤM ĐIỂM gọn */
@@ -264,7 +227,7 @@
   }
   .rate {
     padding: 11px 8px 10px;
-    border-radius: 18px;
+    border-radius: var(--r-lg);
     gap: 2px;
   }
   .rate b {
@@ -274,158 +237,15 @@
     font-size: 11px;
   }
 
-  /* MÀN HÌNH BẮT ĐẦU: bố cục trang chủ, vừa 1 màn */
+  /* màn nghỉ giữa phiên + kết quả quiz */
   .start {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: 12px;
-    padding: 0 0 4px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+    padding: 24px 18px;
   }
-  .start .deck-select {
-    max-width: none;
-    margin: 0;
-  }
-  .hero {
-    gap: 12px;
-    padding: 22px 18px 18px;
-    border-radius: 26px;
-    border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-    background: linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%,
-      var(--surface) 70%
-    );
-    box-shadow: 0 18px 40px -26px color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-  .hero h2 {
-    font-size: 24px;
-  }
-  .hero p,
-  .start p {
-    font-size: 14px;
-    max-width: 320px;
-  }
-  .hero-nums {
-    max-width: none;
-  }
-  .hero .primary {
+  .start .primary {
     width: 100%;
-    max-width: none;
-    margin-top: 4px;
-    padding: 15px 24px;
-    font-size: 16px;
-  }
-  .mode-btn {
-    width: 100%;
-    justify-content: center;
-    margin: 0;
-    padding: 14px 20px;
-    background: var(--surface);
-  }
-
-  /* luyện tập thêm: nút full-width */
-  .more-box {
-    align-items: stretch;
-    margin: 0;
-    padding: 0;
-    border-top: 0;
-    gap: 8px;
-  }
-  .more-title {
-    text-align: left;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding-left: 4px;
-  }
-  .more-actions {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .more-btn {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 13px 16px;
-    font-size: 14px;
-    background: var(--surface);
-  }
-  .more-btn.strong {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  }
-  .more-note {
-    max-width: none;
-    text-align: left;
-    padding-left: 4px;
-    font-size: 11.5px;
-  }
-  .start .link-btn {
-    align-self: center;
-  }
-
-  /* thống kê nhanh */
-  .mini-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    margin-top: 6px;
-    padding-top: 0;
-    border-top: 0;
-  }
-  .mini-stats div {
-    align-items: center;
-    text-align: center;
-    padding: 10px 4px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-  }
-  .mini-stats strong {
-    font-size: 18px;
-  }
-  .mini-stats span {
-    font-size: 10.5px;
-    line-height: 1.25;
-  }
-
-  /* màn kết quả quiz (cũng dùng .start) */
-  .start > .start-icon + h2 {
-    margin-top: auto;
-    font-size: 24px;
-  }
-  .start > .primary {
-    width: 100%;
-    margin-top: 10px;
-  }
-  .start > .link-btn:last-child {
-    margin-bottom: auto;
-  }
-
-  /* cả cụm nội dung canh giữa theo chiều dọc */
-  .start > .start-brand + * {
-    margin-top: auto;
-  }
-  .start > .start-brand {
-    display: flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 10px;
-    flex: none;
-    margin: 0;
-    padding: 2px 4px;
-    font-size: 18px;
-    letter-spacing: -0.01em;
-  }
-  .start > :last-child {
-    margin-bottom: auto;
   }
 
   /* QUIZ điền từ */
@@ -435,7 +255,7 @@
     overflow-y: auto;
     padding: 50px 16px 16px;
     gap: 14px;
-    border-radius: 26px;
+    border-radius: var(--r-lg);
   }
   .q-sent {
     font-size: clamp(18px, 5.2vw, 22px);
@@ -448,7 +268,7 @@
   .opt {
     padding: 12px 14px;
     font-size: 15.5px;
-    border-radius: 14px;
+    border-radius: var(--r);
   }
   .q-next {
     max-width: none;
@@ -481,9 +301,6 @@
   }
   .gesture-hint {
     display: none;
-  }
-  .hero {
-    padding: 16px 14px 14px;
   }
 }
 .main:has(> .home) {

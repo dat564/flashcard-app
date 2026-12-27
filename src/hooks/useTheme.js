@@ -25,7 +25,7 @@ export function useTheme() {
     if (theme === "auto") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", theme);
     const dark = theme === "dark" || (theme === "auto" && sysDark);
-    setMeta("theme-color", dark ? "#0f1120" : "#ffffff");
+    setMeta("theme-color", dark ? "#111216" : "#ffffff");
   }, [theme, sysDark]);
 
   useEffect(() => {
